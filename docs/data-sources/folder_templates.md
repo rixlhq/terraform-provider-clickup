@@ -3,12 +3,12 @@
 page_title: "clickup_folder_templates Data Source - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Retrieves the folder templates defined in a ClickUp workspace (team).
 ---
 
 # clickup_folder_templates (Data Source)
 
-
+Retrieves the folder templates defined in a ClickUp workspace (team).
 
 ## Example Usage
 

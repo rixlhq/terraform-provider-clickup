@@ -3,12 +3,12 @@
 page_title: "clickup_space Resource - terraform-provider-clickup"
 subcategory: "Spaces"
 description: |-
-  
+  Manages a ClickUp space within a workspace (team), including its name, privacy, assignees, and enabled features.
 ---
 
 # clickup_space (Resource)
 
-
+Manages a ClickUp space within a workspace (team), including its name, privacy, assignees, and enabled features.
 
 ## Example Usage
 

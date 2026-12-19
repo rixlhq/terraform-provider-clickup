@@ -3,12 +3,12 @@
 page_title: "clickup_task Data Source - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  
+  Retrieves a ClickUp task by ID as raw JSON, including its fields, tags, and assignees. Returns the API response in the result string; use jsondecode() to parse it.
 ---
 
 # clickup_task (Data Source)
 
-
+Retrieves a ClickUp task by ID as raw JSON, including its fields, tags, and assignees. Returns the API response in the `result` string; use `jsondecode()` to parse it.
 
 ## Example Usage
 

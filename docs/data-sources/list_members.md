@@ -3,12 +3,12 @@
 page_title: "clickup_list_members Data Source - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Retrieves the members who have access to a ClickUp list.
 ---
 
 # clickup_list_members (Data Source)
 
-
+Retrieves the members who have access to a ClickUp list.
 
 ## Example Usage
 

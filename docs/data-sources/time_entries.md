@@ -3,12 +3,12 @@
 page_title: "clickup_time_entries Data Source - terraform-provider-clickup"
 subcategory: "Time Tracking"
 description: |-
-  
+  Retrieves ClickUp time entries for a workspace (team) with date, assignee, location, and billable filters as raw JSON. Returns the API response in the result string; use jsondecode() to parse it.
 ---
 
 # clickup_time_entries (Data Source)
 
-
+Retrieves ClickUp time entries for a workspace (team) with date, assignee, location, and billable filters as raw JSON. Returns the API response in the `result` string; use `jsondecode()` to parse it.
 
 ## Example Usage
 

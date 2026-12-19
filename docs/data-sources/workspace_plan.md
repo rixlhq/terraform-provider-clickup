@@ -3,12 +3,12 @@
 page_title: "clickup_workspace_plan Data Source - terraform-provider-clickup"
 subcategory: "Workspace & Teams"
 description: |-
-  
+  Retrieves the plan details for a ClickUp workspace (team).
 ---
 
 # clickup_workspace_plan (Data Source)
 
-
+Retrieves the plan details for a ClickUp workspace (team).
 
 ## Example Usage
 

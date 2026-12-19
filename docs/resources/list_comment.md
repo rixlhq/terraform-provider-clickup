@@ -3,12 +3,12 @@
 page_title: "clickup_list_comment Resource - terraform-provider-clickup"
 subcategory: "Communication"
 description: |-
-  
+  Manages a comment on a ClickUp list, with optional assignee, notifications, and resolution state.
 ---
 
 # clickup_list_comment (Resource)
 
-
+Manages a comment on a ClickUp list, with optional assignee, notifications, and resolution state.
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_space_views Data Source - terraform-provider-clickup"
 subcategory: "Views"
 description: |-
-  
+  Retrieves the views belonging to a ClickUp space.
 ---
 
 # clickup_space_views (Data Source)
 
-
+Retrieves the views belonging to a ClickUp space.
 
 ## Example Usage
 

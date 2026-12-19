@@ -3,12 +3,12 @@
 page_title: "clickup_chat_view_comments Data Source - terraform-provider-clickup"
 subcategory: "Communication"
 description: |-
-  
+  Retrieves the comments on a ClickUp chat view.
 ---
 
 # clickup_chat_view_comments (Data Source)
 
-
+Retrieves the comments on a ClickUp chat view.
 
 ## Example Usage
 

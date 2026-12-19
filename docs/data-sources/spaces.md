@@ -3,12 +3,12 @@
 page_title: "clickup_spaces Data Source - terraform-provider-clickup"
 subcategory: "Spaces"
 description: |-
-  
+  Retrieves the spaces in a ClickUp workspace (team).
 ---
 
 # clickup_spaces (Data Source)
 
-
+Retrieves the spaces in a ClickUp workspace (team).
 
 ## Example Usage
 

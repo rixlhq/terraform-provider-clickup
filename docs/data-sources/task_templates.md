@@ -3,12 +3,12 @@
 page_title: "clickup_task_templates Data Source - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  
+  Retrieves the task templates defined in a ClickUp workspace (team).
 ---
 
 # clickup_task_templates (Data Source)
 
-
+Retrieves the task templates defined in a ClickUp workspace (team).
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_accessible_custom_fields Data Source - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  
+  Retrieves the custom fields available to a ClickUp list, including their IDs, names, types, and options.
 ---
 
 # clickup_accessible_custom_fields (Data Source)
 
-
+Retrieves the custom fields available to a ClickUp list, including their IDs, names, types, and options.
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_user Data Source - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  
+  Retrieves a ClickUp user in a workspace (team) by ID, including their profile and role information.
 ---
 
 # clickup_user (Data Source)
 
-
+Retrieves a ClickUp user in a workspace (team) by ID, including their profile and role information.
 
 ## Example Usage
 

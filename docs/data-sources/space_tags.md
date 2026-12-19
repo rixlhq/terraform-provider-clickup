@@ -3,12 +3,12 @@
 page_title: "clickup_space_tags Data Source - terraform-provider-clickup"
 subcategory: "Spaces"
 description: |-
-  
+  Retrieves the tags defined in a ClickUp space.
 ---
 
 # clickup_space_tags (Data Source)
 
-
+Retrieves the tags defined in a ClickUp space.
 
 ## Example Usage
 

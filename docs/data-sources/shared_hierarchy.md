@@ -3,12 +3,12 @@
 page_title: "clickup_shared_hierarchy Data Source - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  
+  Retrieves the ClickUp spaces, folders, and lists shared with the configured user in a workspace (team).
 ---
 
 # clickup_shared_hierarchy (Data Source)
 
-
+Retrieves the ClickUp spaces, folders, and lists shared with the configured user in a workspace (team).
 
 ## Example Usage
 

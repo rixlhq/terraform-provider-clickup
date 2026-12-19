@@ -3,12 +3,12 @@
 page_title: "clickup_bulk_time_in_status Data Source - terraform-provider-clickup"
 subcategory: "Time Tracking"
 description: |-
-  
+  Retrieves time-in-status totals for multiple ClickUp tasks as raw JSON. Returns the API response in the result string; use jsondecode() to parse it.
 ---
 
 # clickup_bulk_time_in_status (Data Source)
 
-
+Retrieves time-in-status totals for multiple ClickUp tasks as raw JSON. Returns the API response in the `result` string; use `jsondecode()` to parse it.
 
 ## Example Usage
 

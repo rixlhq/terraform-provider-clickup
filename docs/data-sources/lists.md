@@ -3,12 +3,12 @@
 page_title: "clickup_lists Data Source - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Retrieves the lists inside a ClickUp folder.
 ---
 
 # clickup_lists (Data Source)
 
-
+Retrieves the lists inside a ClickUp folder.
 
 ## Example Usage
 

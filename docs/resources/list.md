@@ -3,12 +3,12 @@
 page_title: "clickup_list Resource - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Manages a ClickUp list inside a folder, including its name, content, status, priority, assignees, and due date.
 ---
 
 # clickup_list (Resource)
 
-
+Manages a ClickUp list inside a folder, including its name, content, status, priority, assignees, and due date.
 
 ## Example Usage
 

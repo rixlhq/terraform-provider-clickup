@@ -3,12 +3,12 @@
 page_title: "clickup_running_time_entry Data Source - terraform-provider-clickup"
 subcategory: "Time Tracking"
 description: |-
-  
+  Retrieves the currently running ClickUp time entry for a workspace (team), if one exists.
 ---
 
 # clickup_running_time_entry (Data Source)
 
-
+Retrieves the currently running ClickUp time entry for a workspace (team), if one exists.
 
 ## Example Usage
 

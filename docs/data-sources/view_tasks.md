@@ -3,12 +3,12 @@
 page_title: "clickup_view_tasks Data Source - terraform-provider-clickup"
 subcategory: "Views"
 description: |-
-  
+  Retrieves the tasks shown in a ClickUp view as raw JSON. Returns the API response in the result string; use jsondecode() to parse it.
 ---
 
 # clickup_view_tasks (Data Source)
 
-
+Retrieves the tasks shown in a ClickUp view as raw JSON. Returns the API response in the `result` string; use `jsondecode()` to parse it.
 
 ## Example Usage
 

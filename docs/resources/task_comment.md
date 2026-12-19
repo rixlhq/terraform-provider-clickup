@@ -3,12 +3,12 @@
 page_title: "clickup_task_comment Resource - terraform-provider-clickup"
 subcategory: "Communication"
 description: |-
-  
+  Manages a comment on a ClickUp task, supporting plain-text or Markdown content and optional notifications.
 ---
 
 # clickup_task_comment (Resource)
 
-
+Manages a comment on a ClickUp task, supporting plain-text or Markdown content and optional notifications.
 
 ## Example Usage
 

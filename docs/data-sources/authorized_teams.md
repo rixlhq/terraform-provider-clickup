@@ -3,12 +3,12 @@
 page_title: "clickup_authorized_teams Data Source - terraform-provider-clickup"
 subcategory: "Workspace & Teams"
 description: |-
-  
+  Retrieves the ClickUp workspaces (teams) that the configured API token can access.
 ---
 
 # clickup_authorized_teams (Data Source)
 
-
+Retrieves the ClickUp workspaces (teams) that the configured API token can access.
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_view Resource - terraform-provider-clickup"
 subcategory: "Views"
 description: |-
-  
+  Manages a ClickUp view at the workspace (team) level, including its type, grouping, sorting, filters, and columns.
 ---
 
 # clickup_view (Resource)
 
-
+Manages a ClickUp view at the workspace (team) level, including its type, grouping, sorting, filters, and columns.
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_folder_view Resource - terraform-provider-clickup"
 subcategory: "Views"
 description: |-
-  
+  Manages a ClickUp view scoped to a folder, including its layout, filters, sorting, grouping, and visible columns.
 ---
 
 # clickup_folder_view (Resource)
 
-
+Manages a ClickUp view scoped to a folder, including its layout, filters, sorting, grouping, and visible columns.
 
 ## Example Usage
 

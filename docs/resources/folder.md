@@ -3,12 +3,12 @@
 page_title: "clickup_folder Resource - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Manages a ClickUp folder within a space. Use folders to group lists and organize projects inside a ClickUp workspace.
 ---
 
 # clickup_folder (Resource)
 
-
+Manages a ClickUp folder within a space. Use folders to group lists and organize projects inside a ClickUp workspace.
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_list Data Source - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Retrieves a ClickUp list by ID, including its metadata and status settings.
 ---
 
 # clickup_list (Data Source)
 
-
+Retrieves a ClickUp list by ID, including its metadata and status settings.
 
 ## Example Usage
 

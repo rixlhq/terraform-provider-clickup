@@ -3,12 +3,12 @@
 page_title: "clickup_custom_items Data Source - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  
+  Retrieves the custom task types (custom items) defined in a ClickUp workspace (team).
 ---
 
 # clickup_custom_items (Data Source)
 
-
+Retrieves the custom task types (custom items) defined in a ClickUp workspace (team).
 
 ## Example Usage
 
