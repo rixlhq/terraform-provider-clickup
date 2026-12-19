@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0](https://github.com/rixlhq/terraform-provider-clickup/compare/v1.1.0...v1.2.0) (2026-12-19)
+
+
+### Features
+
+* **docs:** add Registry guides, examples, and subcategories ([bcc18af](https://github.com/rixlhq/terraform-provider-clickup/commit/bcc18afeff160d76aef58da68d836b76dad19bfc))
+* **docs:** regenerate Registry docs for new guides and examples ([7e3b7ae](https://github.com/rixlhq/terraform-provider-clickup/commit/7e3b7aeed87854f1f0b9c683c5fccfd189893cfd))
+* **provider:** add Registry descriptions for resources and data sources ([0bcad41](https://github.com/rixlhq/terraform-provider-clickup/commit/0bcad414390d4ef9ed102026e5554121798d68c8))
+* **tools:** replace Python docs subcategory tool with Go command ([cff8805](https://github.com/rixlhq/terraform-provider-clickup/commit/cff88052e21d478bb57075baf8432a6f8458b6cf))
+
 ## [1.1.0](https://github.com/rixlhq/terraform-provider-clickup/compare/v1.0.0...v1.1.0) (2026-12-19)
 
 
