@@ -8,7 +8,7 @@
 [![Go Version](https://img.shields.io/badge/Go-1.27+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Manage ClickUp Workspaces, Spaces, Lists, Tasks, Webhooks, Goals, and Chat Channels as Code.**
+**Terraform & OpenTofu provider to manage ClickUp Workspaces, Spaces, Folders, Lists, Tasks, Views, Goals / OKRs, Time Tracking, Webhooks, Chat Channels, Guests, and Permissions as Code.**
 
 [Documentation](https://registry.terraform.io/providers/rixlhq/clickup/latest/docs) | [Terraform Registry](https://registry.terraform.io/providers/rixlhq/clickup/latest) | [ClickUp API Docs](https://developer.clickup.com/) | [Report an Issue](https://github.com/rixlhq/terraform-provider-clickup/issues)
 
@@ -18,7 +18,7 @@
 
 ## Overview
 
-The **ClickUp Terraform Provider** allows DevOps, platform engineers, and workspace administrators to manage and automate [ClickUp](https://clickup.com) organizations declaratively using **HashiCorp Terraform** and **OpenTofu**.
+The **ClickUp Terraform Provider** allows DevOps, platform engineers, and workspace administrators to manage and automate [ClickUp](https://clickup.com) organizations declaratively using **HashiCorp Terraform** and **OpenTofu** — including **Views**, **Goals/OKRs**, **Time Tracking**, **Guests**, and **Permissions**.
 
 Define your workspace hierarchy, project templates, permission assignments, event-driven webhooks, and team communication channels in version-controlled Infrastructure as Code (IaC).
 
@@ -29,6 +29,7 @@ Define your workspace hierarchy, project templates, permission assignments, even
 - **Plan-Time Validation**: Early validation of attribute constraints, regex formats (endpoints, emails), mutual exclusivity, and allowed enum values before `apply`.
 - **Structured Error Reporting**: Direct visibility into ClickUp validation errors and `ECODE` failure codes without raw JSON dumps.
 - **Full Hierarchy Support**: Spaces, Folders, Lists, Tasks, Views, Goals, Key Results, Checklists, Time Tracking, and Webhooks.
+- **Import & Migration Ready**: Adopt existing ClickUp resources with `terraform import` or declarative `import` blocks, and supported across both Terraform and OpenTofu.
 
 ---
 
@@ -226,7 +227,7 @@ mise run generate
 
 ## Documentation
 
-Full resource schemas, arguments, and attribute references are available on the [Terraform Registry Documentation](https://registry.terraform.io/providers/rixlhq/clickup/latest/docs).
+Full resource schemas, arguments, and attribute references — plus guides for **Getting Started**, **Authentication**, **Importing Existing Resources**, and **API Coverage** — are available on the [Terraform Registry Documentation](https://registry.terraform.io/providers/rixlhq/clickup/latest/docs).
 
 ---
 

@@ -62,8 +62,18 @@ run = [
 ]
 
 [tasks.docs]
-description = "Generate Terraform Registry docs from the ClickUp OpenAPI spec"
-run = ["tfplugindocs generate --provider-name terraform-provider-clickup"]
+description = "Generate Terraform Registry docs from the provider schema, examples, and templates"
+run = [
+  "tfplugindocs generate --provider-name terraform-provider-clickup",
+  "python3 tools/apply_doc_subcategories.py",
+]
+
+[tasks.docs-check]
+description = "Verify Registry docs subcategories, examples, and HCL formatting"
+run = [
+  "python3 tools/apply_doc_subcategories.py --check",
+  "terraform fmt -check -recursive -diff examples/",
+]
 
 [tasks.generate-v3]
 description = "Generate the typed V3 API client from ClickUp_PUBLIC_API_V3.yaml using ogen"
