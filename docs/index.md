@@ -50,6 +50,9 @@ See the [Authentication Guide](guides/authentication.md) for token generation, O
 
 - [Getting Started](guides/getting-started.md) — end-to-end setup for Terraform and OpenTofu covering the workspace hierarchy, tasks, webhooks, and chat channels.
 - [Authentication](guides/authentication.md) — Personal API tokens, OAuth access tokens, environment variables, and endpoint overrides.
+- [Managing Views](guides/managing-views.md) — create Workspace, Space, Folder, and List views with `clickup_view`, `clickup_space_view`, `clickup_folder_view`, and `clickup_list_view`, including columns, filters, grouping, sorting, settings, parent location, and team sidebar.
+- [Goals and OKRs](guides/goals-and-okrs.md) — manage ClickUp Goals and Key Results with `clickup_goal` and `clickup_key_result`, including owners, progress, linked tasks and Lists, and Goal data sources.
+- [Time Tracking](guides/time-tracking.md) — log time with `clickup_time_entry` and `clickup_task_time`, and query time entries, running timers, tracked task time, tags, and time-in-status data sources.
 - [Importing Existing Resources](guides/importing-existing-resources.md) — bring existing ClickUp Spaces, Folders, Lists, Tasks, Views, Webhooks, and guests under Terraform management with `import` blocks and `terraform import`.
 - [API Coverage](guides/api-coverage.md) — complete mapping of ClickUp API V2 and V3 endpoints to provider resources and data sources.
 

@@ -14,7 +14,7 @@ Manages a key result on a ClickUp goal.
 
 ```terraform
 resource "clickup_key_result" "provider_coverage" {
-  goal_id     = "9a8b7c6d-1234-5678-90ab-cdef12345678"
+  goal_id     = clickup_goal.quarterly.goal_id
   name        = "Cover 90% of priority API endpoints"
   owners      = [123456]
   type        = "number"
