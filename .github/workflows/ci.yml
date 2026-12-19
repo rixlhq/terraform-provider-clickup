@@ -47,5 +47,5 @@ jobs:
             run: CGO_ENABLED=0 go build -o ./build/terraform-provider-clickup .
       - name: Check docs and examples
         run: |
-          python3 tools/apply_doc_subcategories.py --check
+          go run ./tools/docsubcategories --check
           terraform fmt -check -recursive -diff examples/
