@@ -51,6 +51,9 @@ func (d *genericDataSource) Metadata(_ context.Context, req datasource.MetadataR
 // Schema retrieves the generic data source schema.
 func (d *genericDataSource) Schema(ctx context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	d.schema = d.schemaFunc(ctx)
+	if d.schema.MarkdownDescription == "" {
+		d.schema.MarkdownDescription = dataSourceDescription(d.name)
+	}
 	resp.Schema = d.schema
 }
 

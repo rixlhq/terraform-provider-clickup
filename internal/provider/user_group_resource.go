@@ -41,6 +41,7 @@ func newUserGroupResource() resource.Resource {
 // userGroupSchema returns the schema for the clickup_user_group resource.
 func userGroupSchema(_ context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: resourceDescription("user_group"),
 		Attributes: map[string]schema.Attribute{
 			"group_id": schema.StringAttribute{
 				Computed: true,

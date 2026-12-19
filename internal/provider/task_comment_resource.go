@@ -45,6 +45,7 @@ func newTaskCommentResource() resource.Resource {
 // taskCommentSchema returns the schema for the clickup_task_comment resource.
 func taskCommentSchema(_ context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: resourceDescription("task_comment"),
 		Attributes: map[string]schema.Attribute{
 			"comment_id": schema.StringAttribute{
 				Computed: true,

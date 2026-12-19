@@ -57,6 +57,7 @@ func (r *webhookResource) Metadata(_ context.Context, req resource.MetadataReque
 //nolint:goconst // repeated Terraform attribute names are intentional
 func (r *webhookResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
+		MarkdownDescription: resourceDescription("webhook"),
 		Attributes: map[string]schema.Attribute{
 			"webhook_id": schema.StringAttribute{
 				Computed: true,

@@ -36,6 +36,7 @@ func newListCommentResource() resource.Resource {
 // listCommentSchema returns the schema for the clickup_list_comment resource.
 func listCommentSchema(_ context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: resourceDescription("list_comment"),
 		Attributes: map[string]schema.Attribute{
 			"comment_id": schema.StringAttribute{
 				Computed: true,

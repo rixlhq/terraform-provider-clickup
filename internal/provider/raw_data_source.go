@@ -83,7 +83,10 @@ func (d *rawJSONDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 		Computed:            true,
 		MarkdownDescription: "The raw JSON response from the ClickUp API. Use jsondecode() to parse it.",
 	}
-	d.schema = datasource_schema.Schema{Attributes: attrs}
+	d.schema = datasource_schema.Schema{
+		MarkdownDescription: dataSourceDescription(d.name),
+		Attributes:          attrs,
+	}
 	resp.Schema = d.schema
 }
 

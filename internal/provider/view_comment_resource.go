@@ -33,6 +33,7 @@ func newViewCommentResource() resource.Resource {
 // viewCommentSchema returns the schema for the clickup_view_comment resource.
 func viewCommentSchema(_ context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: resourceDescription("view_comment"),
 		Attributes: map[string]schema.Attribute{
 			"comment_id": schema.StringAttribute{
 				Computed: true,
