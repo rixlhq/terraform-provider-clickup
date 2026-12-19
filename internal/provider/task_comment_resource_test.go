@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"regexp"
 	"sync"
 	"testing"
 
@@ -23,8 +22,7 @@ func TestAccTaskComment_basic(t *testing.T) {
 	resolved := false
 
 	ts.Register("POST", "/v2/task/123/comment", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":             "tc1",
 			"comment_text":   commentText,
 			"assignee":       1,
@@ -33,11 +31,15 @@ func TestAccTaskComment_basic(t *testing.T) {
 			"resolved":       resolved,
 			"date":           1234567890000,
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("GET", "/v2/task/123/comment", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"comments": []any{
 				map[string]any{
 					"id":             "tc1",
@@ -50,6 +52,11 @@ func TestAccTaskComment_basic(t *testing.T) {
 				},
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("PUT", "/v2/comment/tc1", func(w http.ResponseWriter, r *http.Request) {
@@ -64,13 +71,17 @@ func TestAccTaskComment_basic(t *testing.T) {
 				resolved = r
 			}
 		}
-		w.WriteHeader(http.StatusOK)
-		body, _ = json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":           "tc1",
 			"comment_text": commentText,
 			"resolved":     resolved,
 			"date":         1234567890000,
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("DELETE", "/v2/comment/tc1", func(w http.ResponseWriter, r *http.Request) {
@@ -225,36 +236,4 @@ resource "clickup_task_comment" "test" {
 	if _, ok := payload["comment_text"]; ok {
 		t.Fatalf("expected create body to omit comment_text, got %v", payload)
 	}
-}
-
-func TestAccValidation_TaskCommentMutuallyExclusive(t *testing.T) {
-	baseConfig := `
-provider "clickup" {
-  base_url  = "https://example.com/api"
-  api_token = "pk_test"
-}
-`
-	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps: []resource.TestStep{
-			{
-				Config: baseConfig + `
-resource "clickup_task_comment" "test" {
-  task_id          = "123"
-  comment_text     = "hello"
-  comment_markdown = "**bold**"
-}
-`,
-				ExpectError: regexp.MustCompile(`Invalid Attribute Combination`),
-			},
-			{
-				Config: baseConfig + `
-resource "clickup_task_comment" "test" {
-  task_id = "123"
-}
-`,
-				ExpectError: regexp.MustCompile(`Invalid Attribute Combination`),
-			},
-		},
-	})
 }

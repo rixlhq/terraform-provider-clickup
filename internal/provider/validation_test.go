@@ -99,3 +99,35 @@ resource "clickup_webhook" "test" {
 		},
 	})
 }
+
+func TestAccValidation_TaskCommentMutuallyExclusive(t *testing.T) {
+	baseConfig := `
+provider "clickup" {
+  base_url  = "https://example.com/api"
+  api_token = "pk_test"
+}
+`
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: baseConfig + `
+resource "clickup_task_comment" "test" {
+  task_id          = "123"
+  comment_text     = "hello"
+  comment_markdown = "**bold**"
+}
+`,
+				ExpectError: regexp.MustCompile(`Invalid Attribute Combination`),
+			},
+			{
+				Config: baseConfig + `
+resource "clickup_task_comment" "test" {
+  task_id = "123"
+}
+`,
+				ExpectError: regexp.MustCompile(`Invalid Attribute Combination`),
+			},
+		},
+	})
+}

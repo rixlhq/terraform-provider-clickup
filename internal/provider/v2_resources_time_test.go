@@ -19,8 +19,7 @@ func TestAccTimeEntry_basic(t *testing.T) {
 
 	desc := "working"
 	ts.Register("POST", "/v2/team/123/time_entries", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":          "te1",
 			"description": desc,
 			"start":       1700000000000,
@@ -29,11 +28,15 @@ func TestAccTimeEntry_basic(t *testing.T) {
 			"billable":    false,
 			"tags":        []any{},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("GET", "/v2/team/123/time_entries/te1", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":          "te1",
 			"description": desc,
 			"start":       1700000000000,
@@ -42,6 +45,11 @@ func TestAccTimeEntry_basic(t *testing.T) {
 			"billable":    false,
 			"tags":        []any{},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("PUT", "/v2/team/123/time_entries/te1", func(w http.ResponseWriter, r *http.Request) {
@@ -50,8 +58,7 @@ func TestAccTimeEntry_basic(t *testing.T) {
 		if d, ok := payload["description"].(string); ok {
 			desc = d
 		}
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":          "te1",
 			"description": desc,
 			"start":       1700000000000,
@@ -60,6 +67,11 @@ func TestAccTimeEntry_basic(t *testing.T) {
 			"billable":    false,
 			"tags":        []any{},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("DELETE", "/v2/team/123/time_entries/te1", func(w http.ResponseWriter, _ *http.Request) {
@@ -119,8 +131,7 @@ func TestAccKeyResult_basic(t *testing.T) {
 	defer ts.Close()
 
 	ts.Register("POST", "/v2/goal/123/key_result", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"key_result": map[string]any{
 				"id":            "kr1",
 				"name":          "my-kr",
@@ -131,6 +142,11 @@ func TestAccKeyResult_basic(t *testing.T) {
 				"unit":          "%",
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	krCurrent := 0
@@ -139,8 +155,7 @@ func TestAccKeyResult_basic(t *testing.T) {
 		krMu.Lock()
 		current := krCurrent
 		krMu.Unlock()
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"goal": map[string]any{
 				"id": "123",
 				"key_results": []any{
@@ -156,14 +171,18 @@ func TestAccKeyResult_basic(t *testing.T) {
 				},
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("PUT", "/v2/key_result/kr1", func(w http.ResponseWriter, _ *http.Request) {
 		krMu.Lock()
 		krCurrent = 75
 		krMu.Unlock()
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"key_result": map[string]any{
 				"id":            "kr1",
 				"name":          "my-kr",
@@ -171,6 +190,11 @@ func TestAccKeyResult_basic(t *testing.T) {
 				"note":          "progress",
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("DELETE", "/v2/key_result/kr1", func(w http.ResponseWriter, _ *http.Request) {

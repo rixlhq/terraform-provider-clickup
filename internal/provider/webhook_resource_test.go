@@ -27,8 +27,7 @@ func TestAccWebhook_basic(t *testing.T) {
 		_, _ = w.Write([]byte(`{"id":"wh-1"}`))
 	})
 	ts.Register("GET", "/v2/team/123/webhook", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"webhooks": []any{
 				map[string]any{
 					"id":        "wh-1",
@@ -44,6 +43,11 @@ func TestAccWebhook_basic(t *testing.T) {
 				},
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("PUT", "/v2/webhook/wh-1", func(w http.ResponseWriter, r *http.Request) {
