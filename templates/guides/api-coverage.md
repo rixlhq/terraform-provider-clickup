@@ -12,7 +12,11 @@ The Terraform Provider for ClickUp covers **33 resources** and **52 data sources
 - **V2 client**: dynamic REST client used by most resources and data sources (base URL default `https://api.clickup.com/api`).
 - **V3 client**: generated, strictly typed client used by `clickup_chat_channel` and `clickup_audit_logs` (base URL default `https://api.clickup.com/`).
 
-Use `python3 tools/audit_coverage.py ClickUp_PUBLIC_API_V2.prepared.json` in the repository to list endpoints that are not yet implemented.
+To list ClickUp API endpoints that are not yet implemented, generate the prepared spec and generator config from the repository root with `mise run generate`, then run:
+
+```sh
+python3 tools/audit_coverage.py ClickUp_PUBLIC_API_V2.prepared.json generator_config.yml
+```
 
 ---
 
@@ -86,7 +90,6 @@ Use `python3 tools/audit_coverage.py ClickUp_PUBLIC_API_V2.prepared.json` in the
 | `clickup_task_templates` | Data source | `GET /v2/team/{team_id}/taskTemplate` |
 | `clickup_task_members` | Data source | `GET /v2/task/{task_id}/member` |
 | `clickup_filtered_team_tasks` | Data source | `GET /v2/team/{team_id}/task` |
-| `clickup_tracked_time` | Data source | `GET /v2/task/{task_id}/time` |
 
 ## Communication
 
@@ -129,6 +132,7 @@ Use `python3 tools/audit_coverage.py ClickUp_PUBLIC_API_V2.prepared.json` in the
 | `clickup_running_time_entry` | Data source | `GET /v2/team/{team_id}/time_entries/current` |
 | `clickup_time_entry_tags` | Data source | `GET /v2/team/{team_id}/time_entries/tags` |
 | `clickup_time_entry_history` | Data source | `GET /v2/team/{team_id}/time_entries/{timer_id}/history` |
+| `clickup_tracked_time` | Data source | `GET /v2/task/{task_id}/time` |
 | `clickup_bulk_time_in_status` | Data source | `GET /v2/task/bulk_time_in_status` |
 | `clickup_task_time_in_status` | Data source | `GET /v2/task/{task_id}/time_in_status` |
 
@@ -158,3 +162,4 @@ Use `python3 tools/audit_coverage.py ClickUp_PUBLIC_API_V2.prepared.json` in the
 - Association resources (`clickup_task_tag`, `clickup_task_dependency`, `clickup_task_custom_field`, `clickup_task_link`, `clickup_task_guest`, `clickup_folder_guest`, `clickup_list_guest`, `clickup_list_task`) are POST/DELETE only and do not support `terraform import`.
 - Several data sources return the raw JSON response in a `result` attribute; use `jsondecode()` in HCL to access fields.
 - See [Importing Existing Resources](importing-existing-resources.md) for supported import ID formats.
+- See [Managing Views](managing-views.md), [Goals and OKRs](goals-and-okrs.md), and [Time Tracking](time-tracking.md) for complete configuration guides.
