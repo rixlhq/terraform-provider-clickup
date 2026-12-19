@@ -85,7 +85,10 @@ Most resources use a single ClickUp ID. Resources scoped under a parent use a co
 | `clickup_list_comment` | `list_id:comment_id` | `901234567:123456` |
 | `clickup_view_comment` | `view_id:comment_id` | `view_123:123456` |
 | `clickup_comment_reply` | `parent_comment_id:comment_id` | `comment_123:123456` |
-| `clickup_view` / `clickup_folder_view` / `clickup_list_view` / `clickup_space_view` | `view_id` | `901234567` |
+| `clickup_view` | `view_id` | `901234567` |
+| `clickup_folder_view` | `view_id` | `901234567` |
+| `clickup_list_view` | `view_id` | `901234567` |
+| `clickup_space_view` | `view_id` | `901234567` |
 | `clickup_goal` | `goal_id` | `9a8b7c6d-1234-5678-90ab-cdef12345678` |
 | `clickup_key_result` | `goal_id:key_result_id` | `9a8b7c6d-1234-5678-90ab-cdef12345678:123456` |
 | `clickup_time_entry` | `team_id:timer_id` | `123456:timer_123` |
@@ -121,3 +124,13 @@ terraform state rm clickup_task.infra_task
 ```
 
 Use the alternative when you also want to avoid refreshing the resource during the next plan.
+
+---
+
+## Related Guides
+
+- [Getting Started](getting-started.md)
+- [Managing Views](managing-views.md)
+- [Goals and OKRs](goals-and-okrs.md)
+- [Time Tracking](time-tracking.md)
+- [API Coverage](api-coverage.md)

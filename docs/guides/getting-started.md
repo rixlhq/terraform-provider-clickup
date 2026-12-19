@@ -135,10 +135,12 @@ resource "clickup_chat_channel" "devops" {
 }
 ```
 
-- **Views**: `clickup_view`, `clickup_folder_view`, `clickup_list_view`, and `clickup_space_view`.
-- **Goals / OKRs**: `clickup_goal` and `clickup_key_result`.
-- **Time tracking**: `clickup_time_entry` and `clickup_task_time`.
+- **Views**: `clickup_view`, `clickup_folder_view`, `clickup_list_view`, and `clickup_space_view` — see [Managing Views](managing-views.md).
+- **Goals / OKRs**: `clickup_goal` and `clickup_key_result` — see [Goals and OKRs](goals-and-okrs.md).
+- **Time tracking**: `clickup_time_entry` and `clickup_task_time` — see [Time Tracking](time-tracking.md).
 - **Communication**: `clickup_task_comment`, `clickup_list_comment`, `clickup_view_comment`, and `clickup_comment_reply`.
+
+The `clickup_chat_channel` resource uses the ClickUp Public API V3 and takes `workspace_id` as a string; the V2 webhook resource takes a numeric `team_id`.
 
 ---
 
@@ -148,11 +150,11 @@ Data sources cover nearly the full ClickUp V2 API surface, for example:
 
 ```hcl
 data "clickup_spaces" "all" {
-  team_id = 123456
+  team_id = tonumber(local.team_id)
 }
 
 data "clickup_tasks" "open" {
-  list_id = 901234567
+  list_id = tonumber(clickup_list.sprint.id)
 }
 
 output "open_task_count" {
@@ -160,7 +162,7 @@ output "open_task_count" {
 }
 ```
 
-Some data sources return the raw JSON response in a `result` string; parse it with `jsondecode()`.
+Note that some data source attributes are numeric even when the matching resource uses strings, which is why the example uses `tonumber()` for `team_id` and `list_id`. Some data sources return the raw JSON response in a `result` string; parse it with `jsondecode()`.
 
 ---
 
@@ -172,7 +174,10 @@ Bring resources created in the ClickUp UI under Terraform management using `terr
 
 ## Next Steps
 
-- [Authentication Guide](authentication.md)
-- [Importing Existing Resources](importing-existing-resources.md)
-- [API Coverage](api-coverage.md)
+- [Authentication Guide](authentication.md) — tokens, environment variables, and API endpoint overrides.
+- [Managing Views](managing-views.md) — Workspace, Space, Folder, and List views with columns, filters, grouping, and sorting.
+- [Goals and OKRs](goals-and-okrs.md) — Goals, Key Results, owners, progress, and Goal data sources.
+- [Time Tracking](time-tracking.md) — time entries, task time intervals, running timers, and time-in-status data sources.
+- [Importing Existing Resources](importing-existing-resources.md) — adopt existing ClickUp objects with `import` blocks or `terraform import`.
+- [API Coverage](api-coverage.md) — map ClickUp API V2 and V3 endpoints to provider resources and data sources.
 - Browse the full resource and data source reference in the sidebar.
