@@ -65,13 +65,13 @@ run = [
 description = "Generate Terraform Registry docs from the provider schema, examples, and templates"
 run = [
   "tfplugindocs generate --provider-name terraform-provider-clickup",
-  "python3 tools/apply_doc_subcategories.py",
+  "go run ./tools/docsubcategories",
 ]
 
 [tasks.docs-check]
 description = "Verify Registry docs subcategories, examples, and HCL formatting"
 run = [
-  "python3 tools/apply_doc_subcategories.py --check",
+  "go run ./tools/docsubcategories --check",
   "terraform fmt -check -recursive -diff examples/",
 ]
 

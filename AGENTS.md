@@ -69,11 +69,11 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
 
 ## Documentation & examples
 
-- Registry docs are generated with `mise run docs` (`tfplugindocs` plus `python3 tools/apply_doc_subcategories.py`). Do not hand-edit generated files under `docs/`; edit `templates/`, `examples/`, or provider schema descriptions instead.
+- Registry docs are generated with `mise run docs` (`tfplugindocs` plus `go run ./tools/docsubcategories`). Do not hand-edit generated files under `docs/`; edit `templates/`, `examples/`, or provider schema descriptions instead.
 - Whenever a resource or data source is added/changed:
   - Resource: add `examples/resources/clickup_<name>/resource.tf`, plus `import.sh` for importable resources.
   - Data source: add `examples/data-sources/clickup_<name>/data-source.tf`.
-  - Update the subcategory mapping in `tools/apply_doc_subcategories.py`.
+  - Update the subcategory mapping in `tools/docsubcategories/subcategories.go`.
   - Update `templates/index.md.tmpl`, `templates/guides/api-coverage.md`, and `README.md` as needed.
 - Run `mise run docs-check` after docs changes (also enforced in lefthook and CI).
 

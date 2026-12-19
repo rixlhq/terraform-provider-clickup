@@ -21,8 +21,8 @@ pre-commit:
         - "examples/**"
         - "templates/**"
         - "README.md"
-        - "tools/apply_doc_subcategories.py"
-      run: mise exec -- python3 tools/apply_doc_subcategories.py --check
+        - "tools/docsubcategories/**"
+      run: mise exec -- go run ./tools/docsubcategories --check
     terraform-fmt:
       glob: "examples/**/*.tf"
       run: mise exec -- terraform fmt -check -diff {staged_files}
