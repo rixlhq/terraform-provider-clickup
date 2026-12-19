@@ -3,12 +3,12 @@
 page_title: "clickup_filtered_team_tasks Data Source - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  
+  Retrieves ClickUp tasks across a workspace (team) filtered by status, assignees, tags, due dates, and other criteria.
 ---
 
 # clickup_filtered_team_tasks (Data Source)
 
-
+Retrieves ClickUp tasks across a workspace (team) filtered by status, assignees, tags, due dates, and other criteria.
 
 ## Example Usage
 

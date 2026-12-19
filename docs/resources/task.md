@@ -3,12 +3,12 @@
 page_title: "clickup_task Resource - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  
+  Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields.
 ---
 
 # clickup_task (Resource)
 
-
+Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields.
 
 ## Example Usage
 

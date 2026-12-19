@@ -3,12 +3,12 @@
 page_title: "clickup_goal Data Source - terraform-provider-clickup"
 subcategory: "Goals & OKRs"
 description: |-
-  
+  Retrieves a single ClickUp goal by ID, including its owners, key results, and due date.
 ---
 
 # clickup_goal (Data Source)
 
-
+Retrieves a single ClickUp goal by ID, including its owners, key results, and due date.
 
 ## Example Usage
 

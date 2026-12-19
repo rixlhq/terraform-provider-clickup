@@ -3,12 +3,12 @@
 page_title: "clickup_view Data Source - terraform-provider-clickup"
 subcategory: "Views"
 description: |-
-  
+  Retrieves a ClickUp view by ID as raw JSON, including its filters, grouping, and settings. Returns the API response in the result string; use jsondecode() to parse it.
 ---
 
 # clickup_view (Data Source)
 
-
+Retrieves a ClickUp view by ID as raw JSON, including its filters, grouping, and settings. Returns the API response in the `result` string; use `jsondecode()` to parse it.
 
 ## Example Usage
 

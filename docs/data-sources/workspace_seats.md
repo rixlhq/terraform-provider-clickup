@@ -3,12 +3,12 @@
 page_title: "clickup_workspace_seats Data Source - terraform-provider-clickup"
 subcategory: "Workspace & Teams"
 description: |-
-  
+  Retrieves the seat and member usage details for a ClickUp workspace (team).
 ---
 
 # clickup_workspace_seats (Data Source)
 
-
+Retrieves the seat and member usage details for a ClickUp workspace (team).
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_goal Resource - terraform-provider-clickup"
 subcategory: "Goals & OKRs"
 description: |-
-  
+  Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date.
 ---
 
 # clickup_goal (Resource)
 
-
+Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date.
 
 ## Example Usage
 

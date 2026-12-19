@@ -3,12 +3,12 @@
 page_title: "clickup_time_entry_history Data Source - terraform-provider-clickup"
 subcategory: "Time Tracking"
 description: |-
-  
+  Retrieves the change history of a ClickUp time entry.
 ---
 
 # clickup_time_entry_history (Data Source)
 
-
+Retrieves the change history of a ClickUp time entry.
 
 ## Example Usage
 

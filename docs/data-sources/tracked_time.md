@@ -3,12 +3,12 @@
 page_title: "clickup_tracked_time Data Source - terraform-provider-clickup"
 subcategory: "Time Tracking"
 description: |-
-  
+  Retrieves the tracked time entries recorded for a ClickUp task.
 ---
 
 # clickup_tracked_time (Data Source)
 
-
+Retrieves the tracked time entries recorded for a ClickUp task.
 
 ## Example Usage
 

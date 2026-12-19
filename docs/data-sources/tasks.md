@@ -3,12 +3,12 @@
 page_title: "clickup_tasks Data Source - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  
+  Retrieves the tasks in a ClickUp list.
 ---
 
 # clickup_tasks (Data Source)
 
-
+Retrieves the tasks in a ClickUp list.
 
 ## Example Usage
 

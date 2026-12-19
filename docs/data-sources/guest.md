@@ -3,12 +3,12 @@
 page_title: "clickup_guest Data Source - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  
+  Retrieves a ClickUp guest in a workspace (team) by ID, including their permissions and shared items.
 ---
 
 # clickup_guest (Data Source)
 
-
+Retrieves a ClickUp guest in a workspace (team) by ID, including their permissions and shared items.
 
 ## Example Usage
 

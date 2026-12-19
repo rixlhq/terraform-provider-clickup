@@ -3,12 +3,12 @@
 page_title: "clickup_webhook Resource - terraform-provider-clickup"
 subcategory: "Webhooks"
 description: |-
-  
+  Manages a ClickUp webhook for a workspace (team), subscribing an HTTP endpoint to ClickUp task, list, folder, space, or goal events.
 ---
 
 # clickup_webhook (Resource)
 
-
+Manages a ClickUp webhook for a workspace (team), subscribing an HTTP endpoint to ClickUp task, list, folder, space, or goal events.
 
 ## Example Usage
 

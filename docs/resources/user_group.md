@@ -3,12 +3,12 @@
 page_title: "clickup_user_group Resource - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  
+  Manages a ClickUp user group in a workspace (team), including its name, handle, and member additions and removals.
 ---
 
 # clickup_user_group (Resource)
 
-
+Manages a ClickUp user group in a workspace (team), including its name, handle, and member additions and removals.
 
 ## Example Usage
 

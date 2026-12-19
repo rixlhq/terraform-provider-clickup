@@ -3,12 +3,12 @@
 page_title: "clickup_list_comments Data Source - terraform-provider-clickup"
 subcategory: "Communication"
 description: |-
-  
+  Retrieves the comments on a ClickUp list.
 ---
 
 # clickup_list_comments (Data Source)
 
-
+Retrieves the comments on a ClickUp list.
 
 ## Example Usage
 

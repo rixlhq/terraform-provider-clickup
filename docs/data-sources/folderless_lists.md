@@ -3,12 +3,12 @@
 page_title: "clickup_folderless_lists Data Source - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Retrieves the lists in a ClickUp space that are not inside a folder.
 ---
 
 # clickup_folderless_lists (Data Source)
 
-
+Retrieves the lists in a ClickUp space that are not inside a folder.
 
 ## Example Usage
 

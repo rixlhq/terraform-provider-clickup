@@ -3,12 +3,12 @@
 page_title: "clickup_time_entry Data Source - terraform-provider-clickup"
 subcategory: "Time Tracking"
 description: |-
-  
+  Retrieves a single ClickUp time entry by ID in a workspace (team).
 ---
 
 # clickup_time_entry (Data Source)
 
-
+Retrieves a single ClickUp time entry by ID in a workspace (team).
 
 ## Example Usage
 

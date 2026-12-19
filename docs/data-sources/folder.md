@@ -3,12 +3,12 @@
 page_title: "clickup_folder Data Source - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Retrieves a ClickUp folder by ID as raw JSON. Returns the API response in the result string; use jsondecode() to parse it.
 ---
 
 # clickup_folder (Data Source)
 
-
+Retrieves a ClickUp folder by ID as raw JSON. Returns the API response in the `result` string; use `jsondecode()` to parse it.
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_webhooks Data Source - terraform-provider-clickup"
 subcategory: "Webhooks"
 description: |-
-  
+  Retrieves the webhooks configured in a ClickUp workspace (team).
 ---
 
 # clickup_webhooks (Data Source)
 
-
+Retrieves the webhooks configured in a ClickUp workspace (team).
 
 ## Example Usage
 

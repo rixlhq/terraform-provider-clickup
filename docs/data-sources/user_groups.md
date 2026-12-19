@@ -3,12 +3,12 @@
 page_title: "clickup_user_groups Data Source - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  
+  Retrieves the user groups defined in the ClickUp workspaces accessible to the API token.
 ---
 
 # clickup_user_groups (Data Source)
 
-
+Retrieves the user groups defined in the ClickUp workspaces accessible to the API token.
 
 ## Example Usage
 

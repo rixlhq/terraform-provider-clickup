@@ -3,12 +3,12 @@
 page_title: "clickup_time_entry_tags Data Source - terraform-provider-clickup"
 subcategory: "Time Tracking"
 description: |-
-  
+  Retrieves the time entry tags defined in a ClickUp workspace (team).
 ---
 
 # clickup_time_entry_tags (Data Source)
 
-
+Retrieves the time entry tags defined in a ClickUp workspace (team).
 
 ## Example Usage
 

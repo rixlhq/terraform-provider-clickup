@@ -3,12 +3,12 @@
 page_title: "clickup_task_time_in_status Data Source - terraform-provider-clickup"
 subcategory: "Time Tracking"
 description: |-
-  
+  Retrieves how long a ClickUp task has spent in each status as raw JSON. Returns the API response in the result string; use jsondecode() to parse it.
 ---
 
 # clickup_task_time_in_status (Data Source)
 
-
+Retrieves how long a ClickUp task has spent in each status as raw JSON. Returns the API response in the `result` string; use `jsondecode()` to parse it.
 
 ## Example Usage
 

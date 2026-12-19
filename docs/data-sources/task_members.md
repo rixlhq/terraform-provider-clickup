@@ -3,12 +3,12 @@
 page_title: "clickup_task_members Data Source - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  
+  Retrieves the members who have access to a ClickUp task.
 ---
 
 # clickup_task_members (Data Source)
 
-
+Retrieves the members who have access to a ClickUp task.
 
 ## Example Usage
 

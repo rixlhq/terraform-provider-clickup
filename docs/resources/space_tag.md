@@ -3,12 +3,12 @@
 page_title: "clickup_space_tag Resource - terraform-provider-clickup"
 subcategory: "Spaces"
 description: |-
-  
+  Manages a ClickUp space tag, including its name and foreground and background colors.
 ---
 
 # clickup_space_tag (Resource)
 
-
+Manages a ClickUp space tag, including its name and foreground and background colors.
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_goals Data Source - terraform-provider-clickup"
 subcategory: "Goals & OKRs"
 description: |-
-  
+  Retrieves the goals in a ClickUp workspace (team) as raw JSON. Returns the API response in the result string; use jsondecode() to parse it.
 ---
 
 # clickup_goals (Data Source)
 
-
+Retrieves the goals in a ClickUp workspace (team) as raw JSON. Returns the API response in the `result` string; use `jsondecode()` to parse it.
 
 ## Example Usage
 

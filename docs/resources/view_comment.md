@@ -3,12 +3,12 @@
 page_title: "clickup_view_comment Resource - terraform-provider-clickup"
 subcategory: "Communication"
 description: |-
-  
+  Manages a comment on a ClickUp view, with optional notifications and resolution state.
 ---
 
 # clickup_view_comment (Resource)
 
-
+Manages a comment on a ClickUp view, with optional notifications and resolution state.
 
 ## Example Usage
 

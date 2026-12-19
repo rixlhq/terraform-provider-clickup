@@ -3,12 +3,12 @@
 page_title: "clickup_threaded_comments Data Source - terraform-provider-clickup"
 subcategory: "Communication"
 description: |-
-  
+  Retrieves the threaded replies to a ClickUp comment.
 ---
 
 # clickup_threaded_comments (Data Source)
 
-
+Retrieves the threaded replies to a ClickUp comment.
 
 ## Example Usage
 

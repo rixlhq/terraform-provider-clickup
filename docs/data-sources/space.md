@@ -3,12 +3,12 @@
 page_title: "clickup_space Data Source - terraform-provider-clickup"
 subcategory: "Spaces"
 description: |-
-  
+  Retrieves a ClickUp space by ID, including its features and status settings.
 ---
 
 # clickup_space (Data Source)
 
-
+Retrieves a ClickUp space by ID, including its features and status settings.
 
 ## Example Usage
 

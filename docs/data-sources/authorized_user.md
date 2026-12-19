@@ -3,12 +3,12 @@
 page_title: "clickup_authorized_user Data Source - terraform-provider-clickup"
 subcategory: "Workspace & Teams"
 description: |-
-  
+  Retrieves the ClickUp user profile associated with the configured API token.
 ---
 
 # clickup_authorized_user (Data Source)
 
-
+Retrieves the ClickUp user profile associated with the configured API token.
 
 ## Example Usage
 

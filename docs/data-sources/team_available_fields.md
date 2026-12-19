@@ -3,12 +3,12 @@
 page_title: "clickup_team_available_fields Data Source - terraform-provider-clickup"
 subcategory: "Workspace & Teams"
 description: |-
-  
+  Retrieves the custom fields available across a ClickUp workspace (team).
 ---
 
 # clickup_team_available_fields (Data Source)
 
-
+Retrieves the custom fields available across a ClickUp workspace (team).
 
 ## Example Usage
 

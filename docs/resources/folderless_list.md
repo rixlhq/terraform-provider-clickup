@@ -3,12 +3,12 @@
 page_title: "clickup_folderless_list Resource - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Manages a ClickUp list that lives directly in a space without a folder.
 ---
 
 # clickup_folderless_list (Resource)
 
-
+Manages a ClickUp list that lives directly in a space without a folder.
 
 ## Example Usage
 

@@ -3,12 +3,12 @@
 page_title: "clickup_space_available_fields Data Source - terraform-provider-clickup"
 subcategory: "Spaces"
 description: |-
-  
+  Retrieves the custom fields available to a ClickUp space.
 ---
 
 # clickup_space_available_fields (Data Source)
 
-
+Retrieves the custom fields available to a ClickUp space.
 
 ## Example Usage
 

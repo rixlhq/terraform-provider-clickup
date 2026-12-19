@@ -3,12 +3,12 @@
 page_title: "clickup_team_views Data Source - terraform-provider-clickup"
 subcategory: "Views"
 description: |-
-  
+  Retrieves the views defined across a ClickUp workspace (team).
 ---
 
 # clickup_team_views (Data Source)
 
-
+Retrieves the views defined across a ClickUp workspace (team).
 
 ## Example Usage
 

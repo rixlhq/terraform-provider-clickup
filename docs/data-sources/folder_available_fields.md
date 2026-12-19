@@ -3,12 +3,12 @@
 page_title: "clickup_folder_available_fields Data Source - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  
+  Retrieves the custom fields available to a ClickUp folder.
 ---
 
 # clickup_folder_available_fields (Data Source)
 
-
+Retrieves the custom fields available to a ClickUp folder.
 
 ## Example Usage
 

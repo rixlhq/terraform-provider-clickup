@@ -3,12 +3,12 @@
 page_title: "clickup_list_view Resource - terraform-provider-clickup"
 subcategory: "Views"
 description: |-
-  
+  Manages a ClickUp view scoped to a list, including its layout, filters, sorting, grouping, and visible columns.
 ---
 
 # clickup_list_view (Resource)
 
-
+Manages a ClickUp view scoped to a list, including its layout, filters, sorting, grouping, and visible columns.
 
 ## Example Usage
 

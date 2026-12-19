@@ -3,12 +3,12 @@
 page_title: "clickup_custom_roles Data Source - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  
+  Retrieves the custom roles defined in a ClickUp workspace (team).
 ---
 
 # clickup_custom_roles (Data Source)
 
-
+Retrieves the custom roles defined in a ClickUp workspace (team).
 
 ## Example Usage
 
