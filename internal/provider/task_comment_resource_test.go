@@ -151,22 +151,25 @@ func TestAccTaskComment_markdown(t *testing.T) {
 		text := commentText
 		mu.Unlock()
 
-		w.WriteHeader(http.StatusOK)
-		resp, _ := json.Marshal(map[string]any{
+		resp, err := json.Marshal(map[string]any{
 			"id":           "tc-md",
 			"comment_text": text,
 			"notify_all":   false,
 			"resolved":     false,
 			"date":         1234567890000,
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(resp)
 	})
 	ts.Register("GET", "/v2/task/123/comment", func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		text := commentText
 		mu.Unlock()
-		w.WriteHeader(http.StatusOK)
-		resp, _ := json.Marshal(map[string]any{
+		resp, err := json.Marshal(map[string]any{
 			"comments": []any{
 				map[string]any{
 					"id":           "tc-md",
@@ -176,6 +179,11 @@ func TestAccTaskComment_markdown(t *testing.T) {
 				},
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(resp)
 	})
 	ts.Register("DELETE", "/v2/comment/tc-md", func(w http.ResponseWriter, r *http.Request) {
