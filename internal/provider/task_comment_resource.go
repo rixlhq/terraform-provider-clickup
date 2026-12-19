@@ -4,8 +4,13 @@ package provider
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
 
 // newTaskCommentResource returns a resource instance for managing task comments.
@@ -23,7 +28,7 @@ func newTaskCommentResource() resource.Resource {
 		readFromList:     true,
 		readListRoot:     "comments",
 		readListIDField:  "id",
-		createBodyFields: []string{"comment_text", "assignee", "group_assignee", "notify_all"},
+		createBodyFields: []string{"comment_text", "comment_markdown", "assignee", "group_assignee", "notify_all"},
 		updateBodyFields: []string{"comment_text", "resolved"},
 		createBodyDefaults: map[string]any{
 			"notify_all": false,
@@ -48,7 +53,22 @@ func taskCommentSchema(_ context.Context) schema.Schema {
 				Required: true,
 			},
 			"comment_text": schema.StringAttribute{
-				Required: true,
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "The plain-text content of the comment. Provide either `comment_text` or `comment_markdown`, not both.",
+				Validators: []validator.String{
+					stringvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("comment_markdown")),
+				},
+			},
+			"comment_markdown": schema.StringAttribute{
+				Optional:            true,
+				MarkdownDescription: "The Markdown content of the comment, converted to rich text formatting. Provide either `comment_text` or `comment_markdown`, not both. Changing this recreates the comment.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
+				Validators: []validator.String{
+					stringvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("comment_text")),
+				},
 			},
 			"assignee": schema.Int64Attribute{
 				Optional: true,
