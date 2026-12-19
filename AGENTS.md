@@ -67,6 +67,16 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
    - GitHub Actions: build, unit tests, lint, mock acceptance tests, and optional live-ClickUp job.
    - Final full `TF_ACC` run.
 
+## Documentation & examples
+
+- Registry docs are generated with `mise run docs` (`tfplugindocs` plus `python3 tools/apply_doc_subcategories.py`). Do not hand-edit generated files under `docs/`; edit `templates/`, `examples/`, or provider schema descriptions instead.
+- Whenever a resource or data source is added/changed:
+  - Resource: add `examples/resources/clickup_<name>/resource.tf`, plus `import.sh` for importable resources.
+  - Data source: add `examples/data-sources/clickup_<name>/data-source.tf`.
+  - Update the subcategory mapping in `tools/apply_doc_subcategories.py`.
+  - Update `templates/index.md.tmpl`, `templates/guides/api-coverage.md`, and `README.md` as needed.
+- Run `mise run docs-check` after docs changes (also enforced in lefthook and CI).
+
 ## Notes
 
 - The ClickUp OpenAPI spec is `3.1.0`, not "v2". Any client generator must support OpenAPI 3.1 or be preceded by a conversion step.
