@@ -21,19 +21,22 @@ func TestAccViewComment_basic(t *testing.T) {
 	resolved := false
 
 	ts.Register("POST", "/v2/view/123/comment", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":           "vc1",
 			"comment_text": commentText,
 			"notify_all":   false,
 			"resolved":     resolved,
 			"date":         1234567890000,
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("GET", "/v2/view/123/comment", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"comments": []any{
 				map[string]any{
 					"id":           "vc1",
@@ -44,6 +47,11 @@ func TestAccViewComment_basic(t *testing.T) {
 				},
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("PUT", "/v2/comment/vc1", func(w http.ResponseWriter, r *http.Request) {
@@ -58,13 +66,17 @@ func TestAccViewComment_basic(t *testing.T) {
 				resolved = r
 			}
 		}
-		w.WriteHeader(http.StatusOK)
-		body, _ = json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":           "vc1",
 			"comment_text": commentText,
 			"resolved":     resolved,
 			"date":         1234567890000,
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("DELETE", "/v2/comment/vc1", func(w http.ResponseWriter, r *http.Request) {

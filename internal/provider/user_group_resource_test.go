@@ -21,18 +21,21 @@ func TestAccUserGroup_basic(t *testing.T) {
 	members := []any{map[string]any{"id": 1, "username": "one"}, map[string]any{"id": 2, "username": "two"}}
 
 	ts.Register("POST", "/v2/team/123/group", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":      "g1",
 			"name":    groupName,
 			"handle":  "design",
 			"members": members,
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("GET", "/v2/group", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"groups": []any{
 				map[string]any{
 					"id":      "g1",
@@ -42,6 +45,11 @@ func TestAccUserGroup_basic(t *testing.T) {
 				},
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("PUT", "/v2/group/g1", func(w http.ResponseWriter, r *http.Request) {
@@ -62,8 +70,12 @@ func TestAccUserGroup_basic(t *testing.T) {
 				}
 			}
 		}
+		body, err := json.Marshal(map[string]any{"id": "g1", "name": groupName, "members": members})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 		w.WriteHeader(http.StatusOK)
-		body, _ = json.Marshal(map[string]any{"id": "g1", "name": groupName, "members": members})
 		_, _ = w.Write(body)
 	})
 	ts.Register("DELETE", "/v2/group/g1", func(w http.ResponseWriter, r *http.Request) {

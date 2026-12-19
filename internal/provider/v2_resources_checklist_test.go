@@ -22,22 +22,25 @@ func TestAccTaskChecklist_basic(t *testing.T) {
 	var clPos int64
 	var clMu sync.Mutex
 	ts.Register("POST", "/v2/task/123/checklist", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"checklist": map[string]any{
 				"id":       "cl1",
 				"name":     name,
 				"position": 0,
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("GET", "/v2/task/123", func(w http.ResponseWriter, _ *http.Request) {
 		clMu.Lock()
 		pos := clPos
 		clMu.Unlock()
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"id":   "123",
 			"name": "test-task",
 			"checklists": []any{
@@ -48,6 +51,11 @@ func TestAccTaskChecklist_basic(t *testing.T) {
 				},
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("PUT", "/v2/checklist/cl1", func(w http.ResponseWriter, r *http.Request) {
@@ -61,14 +69,18 @@ func TestAccTaskChecklist_basic(t *testing.T) {
 		if n, ok := payload["name"].(string); ok {
 			name = n
 		}
-		w.WriteHeader(http.StatusOK)
-		body, _ := json.Marshal(map[string]any{
+		body, err := json.Marshal(map[string]any{
 			"checklist": map[string]any{
 				"id":       "cl1",
 				"name":     name,
 				"position": clPos,
 			},
 		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
 	ts.Register("DELETE", "/v2/checklist/cl1", func(w http.ResponseWriter, _ *http.Request) {
