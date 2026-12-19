@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"regexp"
+	"sync"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -121,6 +123,129 @@ resource "clickup_task_comment" "test" {
 					resource.TestCheckResourceAttr("clickup_task_comment.test", "comment_text", "hello2"),
 					resource.TestCheckResourceAttr("clickup_task_comment.test", "resolved", "true"),
 				),
+			},
+		},
+	})
+}
+
+//nolint:funlen // acceptance test uses repeated Terraform/map literals
+func TestAccTaskComment_markdown(t *testing.T) {
+	ts := clickupclient.NewTestServer()
+	defer ts.Close()
+
+	var mu sync.Mutex
+	var createPayload map[string]any
+	commentText := ""
+
+	ts.Register("POST", "/v2/task/123/comment", func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		_ = r.Body.Close()
+		var payload map[string]any
+		_ = json.Unmarshal(body, &payload)
+
+		mu.Lock()
+		createPayload = payload
+		if markdown, ok := payload["comment_markdown"].(string); ok {
+			commentText = "rendered: " + markdown
+		}
+		text := commentText
+		mu.Unlock()
+
+		w.WriteHeader(http.StatusOK)
+		resp, _ := json.Marshal(map[string]any{
+			"id":           "tc-md",
+			"comment_text": text,
+			"notify_all":   false,
+			"resolved":     false,
+			"date":         1234567890000,
+		})
+		_, _ = w.Write(resp)
+	})
+	ts.Register("GET", "/v2/task/123/comment", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		text := commentText
+		mu.Unlock()
+		w.WriteHeader(http.StatusOK)
+		resp, _ := json.Marshal(map[string]any{
+			"comments": []any{
+				map[string]any{
+					"id":           "tc-md",
+					"comment_text": text,
+					"resolved":     false,
+					"date":         1234567890000,
+				},
+			},
+		})
+		_, _ = w.Write(resp)
+	})
+	ts.Register("DELETE", "/v2/comment/tc-md", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	config := fmt.Sprintf(`
+provider "clickup" {
+  base_url  = "%s"
+  api_token = "pk_test"
+}
+
+resource "clickup_task_comment" "test" {
+  task_id          = "123"
+  comment_markdown = "**bold**"
+}
+`, ts.URL)
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("clickup_task_comment.test", "comment_id", "tc-md"),
+					resource.TestCheckResourceAttr("clickup_task_comment.test", "comment_markdown", "**bold**"),
+					resource.TestCheckResourceAttr("clickup_task_comment.test", "comment_text", "rendered: **bold**"),
+				),
+			},
+		},
+	})
+
+	mu.Lock()
+	payload := createPayload
+	mu.Unlock()
+	if payload["comment_markdown"] != "**bold**" {
+		t.Fatalf("expected create body to contain comment_markdown, got %v", payload)
+	}
+	if _, ok := payload["comment_text"]; ok {
+		t.Fatalf("expected create body to omit comment_text, got %v", payload)
+	}
+}
+
+func TestAccValidation_TaskCommentMutuallyExclusive(t *testing.T) {
+	baseConfig := `
+provider "clickup" {
+  base_url  = "https://example.com/api"
+  api_token = "pk_test"
+}
+`
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: baseConfig + `
+resource "clickup_task_comment" "test" {
+  task_id          = "123"
+  comment_text     = "hello"
+  comment_markdown = "**bold**"
+}
+`,
+				ExpectError: regexp.MustCompile(`Invalid Attribute Combination`),
+			},
+			{
+				Config: baseConfig + `
+resource "clickup_task_comment" "test" {
+  task_id = "123"
+}
+`,
+				ExpectError: regexp.MustCompile(`Invalid Attribute Combination`),
 			},
 		},
 	})

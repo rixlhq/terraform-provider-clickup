@@ -17,12 +17,13 @@ description: |-
 
 ### Required
 
-- `comment_text` (String)
 - `task_id` (String)
 
 ### Optional
 
 - `assignee` (Number)
+- `comment_markdown` (String) The Markdown content of the comment, converted to rich text formatting. Provide either `comment_text` or `comment_markdown`, not both. Changing this recreates the comment.
+- `comment_text` (String) The plain-text content of the comment. Provide either `comment_text` or `comment_markdown`, not both.
 - `group_assignee` (String)
 - `notify_all` (Boolean)
 - `resolved` (Boolean)
