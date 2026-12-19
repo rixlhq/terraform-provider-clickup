@@ -18,35 +18,35 @@
 
 ## Overview
 
-The **ClickUp Terraform Provider** allows DevOps, platform engineers, and workspace administrators to manage and automate [ClickUp](https://clickup.com) organizations declaratively using **HashiCorp Terraform** and **OpenTofu** — including **Views**, **Goals/OKRs**, **Time Tracking**, **Guests**, and **Permissions**.
+The **ClickUp Terraform Provider** lets DevOps, platform engineers, and workspace administrators manage and automate [ClickUp](https://clickup.com) with **HashiCorp Terraform** or **OpenTofu**. Define Workspaces, Spaces, Folders, Lists, Tasks, Views, Goals / OKRs, Time Tracking, Webhooks, Chat Channels, Guests, Comments, and Permissions in version-controlled Infrastructure as Code (IaC).
 
-Define your workspace hierarchy, project templates, permission assignments, event-driven webhooks, and team communication channels in version-controlled Infrastructure as Code (IaC).
+The provider is built on HashiCorp's `terraform-plugin-framework` (protocol version 6) and exposes **33 resources** and **52 data sources** across the ClickUp Public API V2 and the typed V3 API.
 
 ### Key Features
 
-- **Protocol v6 & Plugin Framework Native**: Built on HashiCorp's `terraform-plugin-framework` for robust state handling without tri-state zero-value ambiguities.
-- **Dual API Architecture**: Fast Go REST client for [ClickUp API V2](https://developer.clickup.com/) combined with a strictly typed client for ClickUp API V3 (e.g. Chat Channels).
-- **Plan-Time Validation**: Early validation of attribute constraints, regex formats (endpoints, emails), mutual exclusivity, and allowed enum values before `apply`.
-- **Structured Error Reporting**: Direct visibility into ClickUp validation errors and `ECODE` failure codes without raw JSON dumps.
-- **Full Hierarchy Support**: Spaces, Folders, Lists, Tasks, Views, Goals, Key Results, Checklists, Time Tracking, and Webhooks.
-- **Import & Migration Ready**: Adopt existing ClickUp resources with `terraform import` or declarative `import` blocks, and supported across both Terraform and OpenTofu.
+- **Terraform & OpenTofu compatible**: Protocol version 6 provider that works with both tools.
+- **Dual API clients**: Go REST client for ClickUp API V2 (most resources and data sources) plus a generated, strictly typed client for ClickUp API V3 (`clickup_chat_channel` and `clickup_audit_logs`).
+- **Plan-time validation**: Attribute constraints, URL/email formats, mutual exclusivity, and allowed enum values are validated before `apply`.
+- **Clear ClickUp errors**: Structured API error reporting surfaces ClickUp validation messages, ECODE values, and trace IDs instead of raw JSON dumps.
+- **Rate-limit resilience**: Automatic retries with exponential backoff for rate-limited and transient V2 API responses.
+- **Full hierarchy & collaboration**: Workspaces, Spaces, Folders, Lists, Tasks, Views, Goals/OKRs, Time Tracking, Webhooks, Chat Channels, Comments, Guests, and Permissions.
+- **Import & migration ready**: Adopt existing standalone resources with `terraform import` or declarative `import` blocks (Terraform >= 1.5, OpenTofu >= 1.6). Association resources such as task tags and dependencies are create/delete-only and do not support import.
 
 ---
 
-## Getting Started
+## Quick Start
 
 ### Requirements
 
-- [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0 (or OpenTofu >= 1.6)
-- ClickUp Personal API Token (or OAuth token)
+- [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0, or [OpenTofu](https://opentofu.org/docs/intro/install/) >= 1.6
+- A ClickUp Personal API Token or OAuth access token with access to the Workspace you want to manage
 
 ### Provider Configuration
-
-Add the provider to your Terraform configuration:
 
 ```terraform
 terraform {
   required_version = ">= 1.0"
+
   required_providers {
     clickup = {
       source  = "rixlhq/clickup"
@@ -55,43 +55,32 @@ terraform {
   }
 }
 
-# Configure the provider with your ClickUp API token
-provider "clickup" {
-  api_token = var.clickup_api_token
-}
+# Reads CLICKUP_API_TOKEN when api_token is omitted.
+provider "clickup" {}
 ```
 
 ### Authentication
 
-Set your ClickUp Personal API Token via the `CLICKUP_API_TOKEN` environment variable:
+Generate a Personal API Token in ClickUp under **Settings > Apps > API Token**, then export it:
 
 ```sh
 export CLICKUP_API_TOKEN="pk_1234567_abcdef..."
 ```
 
-To generate a personal API token in ClickUp:
-1. Log into ClickUp and open **Settings**.
-2. Navigate to **Apps** > **API Token**.
-3. Click **Generate** and copy your token.
-
-#### Optional Endpoint Overrides
-
-For enterprise environments or testing:
+When `api_token` is omitted or empty, the provider reads `CLICKUP_API_TOKEN`. You can also set `api_token` explicitly in the provider block; OAuth access tokens can be supplied the same way. Explicit provider attributes take precedence over environment variables.
 
 | Argument | Environment Variable | Default | Description |
 |:---|:---|:---|:---|
 | `api_token` | `CLICKUP_API_TOKEN` | — | ClickUp API token (Sensitive) |
-| `base_url` | `CLICKUP_BASE_URL` | `https://api.clickup.com/api` | ClickUp V2 REST API endpoint |
-| `v3_base_url` | `CLICKUP_V3_BASE_URL` | `https://api.clickup.com/` | ClickUp V3 REST API endpoint |
+| `base_url` | `CLICKUP_BASE_URL` | `https://api.clickup.com/api` | ClickUp V2 REST API endpoint override |
+| `v3_base_url` | `CLICKUP_V3_BASE_URL` | `https://api.clickup.com/` | ClickUp V3 REST API endpoint override |
 
----
+`base_url` and `v3_base_url` are useful for enterprise proxies, staging gateways, and mock-server tests.
 
-## Example Usage
-
-### Provisioning a Project Workspace
+### Example Usage
 
 ```terraform
-# Fetch current authorized team / workspace
+# Look up the authorized Workspace (team) ID
 data "clickup_authorized_teams" "current" {}
 
 locals {
@@ -100,24 +89,26 @@ locals {
 
 # 1. Create a Space with project features
 resource "clickup_space" "engineering" {
-  team_id  = local.team_id
-  name     = "Engineering"
-  private  = false
+  team_id            = local.team_id
+  name               = "Engineering"
+  multiple_assignees = true
+  private            = false
+
   features = {
+    checklists         = { enabled = true }
+    custom_fields      = { enabled = true }
+    dependency_warning = { enabled = true }
     due_dates = {
-      enabled    = true
-      start_date = true
-      reminders  = true
+      enabled               = true
+      remap_closed_due_date = false
+      remap_due_dates       = false
+      start_date            = true
     }
-    time_tracking = {
-      enabled = true
-    }
-    checklists = {
-      enabled = true
-    }
-    custom_fields = {
-      enabled = true
-    }
+    portfolios         = { enabled = false }
+    remap_dependencies = { enabled = true }
+    tags               = { enabled = true }
+    time_estimates     = { enabled = true }
+    time_tracking      = { enabled = true }
   }
 }
 
@@ -129,7 +120,7 @@ resource "clickup_folder" "sprints" {
 
 # 3. Create a List inside the Folder
 resource "clickup_list" "sprint_active" {
-  folder_id = clickup_folder.sprints.id
+  folder_id = clickup_folder.sprints.folder_id
   name      = "Sprint 42"
   content   = "Active sprint items and deliverables"
 }
@@ -145,39 +136,50 @@ resource "clickup_task" "infra_task" {
 
 # 5. Create a Webhook for automated event notifications
 resource "clickup_webhook" "task_alerts" {
-  team_id  = local.team_id
+  team_id  = tonumber(local.team_id)
   endpoint = "https://hooks.example.com/clickup"
-  events   = [
-    "taskCreated",
-    "taskUpdated",
-    "taskDeleted"
-  ]
+  events   = ["taskCreated", "taskUpdated", "taskDeleted"]
   space_id = clickup_space.engineering.id
 }
 
 # 6. Create a Chat Channel (V3 API)
 resource "clickup_chat_channel" "devops" {
-  workspace_id = tostring(local.team_id)
+  workspace_id = local.team_id
   name         = "devops-alerts"
+  description  = "Deployment and incident notifications"
   visibility   = "PUBLIC"
 }
 ```
 
+For Views, Goals/OKRs, Time Tracking, comments, and importing existing resources, see the [Getting Started guide](docs/guides/getting-started.md).
+
 ---
 
-## Supported Resources & Data Sources
+## Resources & Data Sources
 
-| Domain | Resources | Data Sources |
-|:---|:---|:---|
-| **Workspace & Teams** | — | `clickup_authorized_teams`, `clickup_authorized_user`, `clickup_team_views`, `clickup_team_available_fields`, `clickup_workspace_plan`, `clickup_workspace_seats` |
-| **Spaces** | `clickup_space`, `clickup_space_tag`, `clickup_space_view` | `clickup_space`, `clickup_spaces`, `clickup_space_tags`, `clickup_space_views`, `clickup_space_available_fields` |
-| **Folders & Lists** | `clickup_folder`, `clickup_folder_view`, `clickup_list`, `clickup_folderless_list`, `clickup_list_view` | `clickup_folder`, `clickup_folders`, `clickup_folder_views`, `clickup_folder_templates`, `clickup_folderless_lists`, `clickup_list`, `clickup_lists`, `clickup_list_views`, `clickup_list_templates`, `clickup_list_members` |
-| **Tasks** | `clickup_task`, `clickup_task_checklist`, `clickup_checklist_item`, `clickup_task_tag`, `clickup_task_dependency`, `clickup_task_custom_field`, `clickup_task_link` | `clickup_task`, `clickup_tasks`, `clickup_task_templates`, `clickup_task_members`, `clickup_filtered_team_tasks`, `clickup_task_time_in_status` |
-| **Communication** | `clickup_chat_channel`, `clickup_task_comment`, `clickup_list_comment`, `clickup_view_comment`, `clickup_comment_reply` | `clickup_chat_view_comments`, `clickup_task_comments`, `clickup_list_comments`, `clickup_threaded_comments` |
-| **Webhooks** | `clickup_webhook` | `clickup_webhooks` |
-| **Goals & OKRs** | `clickup_goal`, `clickup_key_result` | `clickup_goal`, `clickup_goals` |
-| **Time Tracking** | `clickup_time_entry`, `clickup_task_time` | `clickup_time_entry`, `clickup_time_entries`, `clickup_running_time_entry`, `clickup_time_entry_tags`, `clickup_time_entry_history`, `clickup_tracked_time`, `clickup_bulk_time_in_status` |
-| **Access & Governance** | `clickup_task_guest`, `clickup_folder_guest`, `clickup_list_guest`, `clickup_team_user`, `clickup_team_guest`, `clickup_user_group` | `clickup_guest`, `clickup_user`, `clickup_user_groups`, `clickup_custom_roles`, `clickup_custom_items`, `clickup_audit_logs`, `clickup_shared_hierarchy`, `clickup_accessible_custom_fields` |
+The provider includes **33 resources** and **52 data sources** organized by ClickUp domain:
+
+- **Workspace & Teams**: Workspace and user lookups, plan and seat data, team Views, and available fields.
+- **Spaces, Folders & Lists**: Spaces, Space tags, Folders, Lists (including folderless Lists), and templates.
+- **Views**: Team, Space, Folder, and List Views, plus View tasks.
+- **Tasks**: Tasks, checklists, checklist items, tags, dependencies, links, custom field values, comments, and template/member queries.
+- **Communication**: Chat Channels (V3) and task, List, and View comments with threaded replies.
+- **Webhooks**: Webhook management and lookup.
+- **Goals & OKRs**: Goals and Key Results.
+- **Time Tracking**: Time entries, task time, running timers, tags, history, tracked time, and time-in-status queries.
+- **Access & Governance**: Guests, scoped guest access, Workspace users, user groups, custom roles, custom task types, shared hierarchy, audit logs (V3), and accessible custom fields.
+
+For the complete, versioned schema for every resource and data source, see the [Terraform Registry documentation](https://registry.terraform.io/providers/rixlhq/clickup/latest/docs). For the resource-by-resource mapping to ClickUp API V2 and V3 endpoints, see the [API Coverage guide](docs/guides/api-coverage.md).
+
+---
+
+## Documentation
+
+- [Getting Started](docs/guides/getting-started.md) — end-to-end setup for Terraform and OpenTofu covering the workspace hierarchy, tasks, webhooks, and chat channels.
+- [Authentication](docs/guides/authentication.md) — Personal API tokens, OAuth access tokens, environment variables, and endpoint overrides.
+- [Importing Existing Resources](docs/guides/importing-existing-resources.md) — `import` blocks, `terraform import`, and import ID formats.
+- [API Coverage](docs/guides/api-coverage.md) — mapping of ClickUp API V2 and V3 endpoints to provider resources and data sources.
+- [Terraform Registry Documentation](https://registry.terraform.io/providers/rixlhq/clickup/latest/docs) — full resource and data source schemas.
 
 ---
 
@@ -194,46 +196,47 @@ This repository uses [mise](https://mise.jdx.dev/) to manage tool versions and b
 ### Setup
 
 ```sh
-# Install development toolchain & configure git hooks
+# Install the toolchain and configure git hooks
 mise install
 ```
 
-### Local Commands
+### Common Tasks
 
 ```sh
-# Run format, lint, build, and tests
+# Default check: format, lint, build, and unit tests
 mise run
+
+# Build the provider
+mise run build
 
 # Run unit tests
 mise run test
 
-# Run acceptance tests with mock ClickUp API server
+# Run acceptance tests against the mock ClickUp server (sets TF_ACC=1)
 mise run testacc
 
-# Run linter
+# Run golangci-lint
 mise run lint
 
-# Check formatting
+# Check Go formatting (use `mise run fmt` to rewrite files)
 mise run fmt-check
 
-# Generate documentation for Terraform Registry
+# Generate Registry docs, then check docs subcategories and example formatting
 mise run docs
+mise run docs-check
 
-# Re-generate provider code from ClickUp OpenAPI spec
+# Regenerate provider code from the ClickUp OpenAPI V2 spec
 mise run generate
+
+# Regenerate the typed V3 API client from the ClickUp OpenAPI V3 spec
+mise run generate-v3
 ```
-
----
-
-## Documentation
-
-Full resource schemas, arguments, and attribute references — plus guides for **Getting Started**, **Authentication**, **Importing Existing Resources**, and **API Coverage** — are available on the [Terraform Registry Documentation](https://registry.terraform.io/providers/rixlhq/clickup/latest/docs).
 
 ---
 
 ## Contributing
 
-Contributions, bug reports, and feature requests are welcome! Please check out the [GitHub Issues](https://github.com/rixlhq/terraform-provider-clickup/issues) to report bugs or submit pull requests.
+Contributions, bug reports, and feature requests are welcome! Open an issue or pull request in [GitHub Issues](https://github.com/rixlhq/terraform-provider-clickup/issues). Use [Conventional Commits](https://www.conventionalcommits.org/) with a scope (for example `fix(space): ...`), and run `mise run` and `mise run docs-check` before submitting.
 
 ---
 
