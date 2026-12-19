@@ -5,7 +5,7 @@
 [![Terraform Registry](https://img.shields.io/badge/Terraform%20Registry-rixlhq%2Fclickup-623CE4?logo=terraform&logoColor=white)](https://registry.terraform.io/providers/rixlhq/clickup/latest)
 [![Release](https://img.shields.io/github/v/release/rixlhq/terraform-provider-clickup?sort=semver)](https://github.com/rixlhq/terraform-provider-clickup/releases)
 [![CI](https://github.com/rixlhq/terraform-provider-clickup/actions/workflows/ci.yml/badge.svg)](https://github.com/rixlhq/terraform-provider-clickup/actions/workflows/ci.yml)
-[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Go Version](https://img.shields.io/badge/Go-1.27+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Manage ClickUp Workspaces, Spaces, Lists, Tasks, Webhooks, Goals, and Chat Channels as Code.**
@@ -186,7 +186,7 @@ This repository uses [mise](https://mise.jdx.dev/) to manage tool versions and b
 
 ### Prerequisites
 
-- [Go](https://go.dev/doc/install) >= 1.26
+- [Go](https://go.dev/doc/install) >= 1.27
 - [mise](https://mise.jdx.dev/)
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0
 
