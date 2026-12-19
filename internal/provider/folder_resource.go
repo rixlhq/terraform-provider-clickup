@@ -48,6 +48,7 @@ func (r *folderResource) Metadata(_ context.Context, req resource.MetadataReques
 // Schema defines the schema and attributes for clickup_folder.
 func (r *folderResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
+		MarkdownDescription: resourceDescription("folder"),
 		Attributes: map[string]schema.Attribute{
 			"folder_id": schema.StringAttribute{
 				Computed: true,

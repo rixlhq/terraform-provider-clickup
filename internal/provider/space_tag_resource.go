@@ -35,6 +35,7 @@ func newSpaceTagResource() resource.Resource {
 // spaceTagSchema returns the schema for the clickup_space_tag resource.
 func spaceTagSchema(_ context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: resourceDescription("space_tag"),
 		Attributes: map[string]schema.Attribute{
 			"space_id": schema.StringAttribute{
 				Required: true,

@@ -86,7 +86,11 @@ func (r *genericResource) Metadata(_ context.Context, req resource.MetadataReque
 // schema computes and decorates the resource schema.
 // schema computes and decorates the resource schema.
 func (r *genericResource) schema(ctx context.Context) resource_schema.Schema {
-	return r.addMissingPathParamAttributes(r.schemaFunc(ctx))
+	s := r.addMissingPathParamAttributes(r.schemaFunc(ctx))
+	if s.MarkdownDescription == "" {
+		s.MarkdownDescription = resourceDescription(r.name)
+	}
+	return s
 }
 
 // Schema exposes the resource schema to Terraform.
