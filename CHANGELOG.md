@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.0](https://github.com/rixlhq/terraform-provider-clickup/compare/v1.0.0...v1.1.0) (2026-12-19)
+
+
+### Features
+
+* **task-comment:** support comment_markdown on create ([a8e974e](https://github.com/rixlhq/terraform-provider-clickup/commit/a8e974e9a19d7b4a8c033fe1b5295fa8a4e9f9d5))
+* **task-comment:** support comment_markdown on create ([43e32bf](https://github.com/rixlhq/terraform-provider-clickup/commit/43e32bf5fd4917a8eee529465a01537082a94583))
+
+
+### Bug Fixes
+
+* **test:** check json.Marshal errors in mock handlers ([49d22f1](https://github.com/rixlhq/terraform-provider-clickup/commit/49d22f1b20c4067c7e94d6de8da6c17c4657dc37))
+* **test:** check json.Marshal errors in task comment test ([65d250c](https://github.com/rixlhq/terraform-provider-clickup/commit/65d250c453efdcfc81fdd833340f4fc651f1336c))
+* **test:** check json.Marshal errors in task comment test ([ec133c6](https://github.com/rixlhq/terraform-provider-clickup/commit/ec133c6c8b50538f6728903f65a4c42f0ffa59b3))
+
 ## [1.0.0](https://github.com/rixlhq/terraform-provider-clickup/compare/v0.3.2...v1.0.0) (2026-10-19)
 
 
