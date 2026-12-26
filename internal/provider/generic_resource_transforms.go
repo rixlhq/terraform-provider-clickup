@@ -50,12 +50,6 @@ func listToAddRemObject(v any) any {
 }
 
 // extractListItemID extracts the identifier from a list item map.
-// extractListItemID extracts the identifier from a list item map.
-// extractListItemID extracts the identifier from a list item map.
-// extractListItemID extracts the identifier from a list item map.
-// extractListItemID extracts the identifier from a list item map.
-// extractListItemID extracts the identifier from a list item map.
-// extractListItemID extracts the identifier from a list item map.
 func extractListItemID(v any) any {
 	obj, ok := v.(map[string]any)
 	if !ok {

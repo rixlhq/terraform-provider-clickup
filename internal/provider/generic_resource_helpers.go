@@ -14,8 +14,6 @@ import (
 )
 
 // idFromValue retrieves the resource identifier string from a Terraform value.
-// idFromValue retrieves the resource identifier string from a Terraform value.
-// idFromValue retrieves the resource identifier string from a Terraform value.
 func (r *genericResource) idFromValue(v tftypes.Value) (string, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	obj, err := asObject(v)
@@ -38,8 +36,6 @@ func (r *genericResource) idFromValue(v tftypes.Value) (string, diag.Diagnostics
 }
 
 // idParam returns the path parameter placeholder name for this resource ID.
-// idParam returns the path parameter placeholder name for this resource ID.
-// idParam returns the path parameter placeholder name for this resource ID.
 func (r *genericResource) idParam() string {
 	if r.idField != "" {
 		return r.idField
@@ -52,8 +48,6 @@ func (r *genericResource) idParam() string {
 	return "id"
 }
 
-// buildPath replaces {param} placeholders in template with values from Terraform state.
-// buildPath replaces {param} placeholders in template with values from Terraform state.
 // buildPath replaces {param} placeholders in template with values from Terraform state.
 func (r *genericResource) buildPath(path string, v tftypes.Value) (string, diag.Diagnostics) {
 	var diags diag.Diagnostics
@@ -83,8 +77,6 @@ func (r *genericResource) buildPath(path string, v tftypes.Value) (string, diag.
 	return out, diags
 }
 
-// buildBody constructs the JSON request body for creating or updating a generic resource.
-// buildBody constructs the JSON request body for creating or updating a generic resource.
 // buildBody constructs the JSON request body for creating or updating a generic resource.
 func (r *genericResource) buildBody(ctx context.Context, v tftypes.Value, fields []string, defaults map[string]any, transforms map[string]func(any) any) ([]byte, diag.Diagnostics) {
 	var diags diag.Diagnostics
