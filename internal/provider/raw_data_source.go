@@ -165,7 +165,6 @@ func (d *rawJSONDataSource) Read(ctx context.Context, req datasource.ReadRequest
 }
 
 // buildPathAndQuery interpolates path parameters and constructs URL query parameters from config.
-// buildPathAndQuery interpolates path parameters and constructs URL query parameters from config.
 func (d *rawJSONDataSource) buildPathAndQuery(v tftypes.Value) (string, url.Values, error) {
 	obj, err := asObject(v)
 	if err != nil {

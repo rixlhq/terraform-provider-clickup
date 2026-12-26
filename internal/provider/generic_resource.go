@@ -69,26 +69,10 @@ type genericResource struct {
 }
 
 // Metadata sets the resource type name.
-// Metadata sets the resource type name.
-// Metadata sets the resource type name.
-// Metadata sets the resource type name.
-// Metadata sets the resource type name.
-// Metadata sets the resource type name.
-// Metadata sets the resource type name.
-// Metadata sets the resource type name.
-// Metadata sets the resource type name.
 func (r *genericResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_" + r.name
 }
 
-// schema computes and decorates the resource schema.
-// schema computes and decorates the resource schema.
-// schema computes and decorates the resource schema.
-// schema computes and decorates the resource schema.
-// schema computes and decorates the resource schema.
-// schema computes and decorates the resource schema.
-// schema computes and decorates the resource schema.
-// schema computes and decorates the resource schema.
 // schema computes and decorates the resource schema.
 func (r *genericResource) schema(ctx context.Context) resource_schema.Schema {
 	s := r.addMissingPathParamAttributes(r.schemaFunc(ctx))
@@ -99,26 +83,10 @@ func (r *genericResource) schema(ctx context.Context) resource_schema.Schema {
 }
 
 // Schema exposes the resource schema to Terraform.
-// Schema exposes the resource schema to Terraform.
-// Schema exposes the resource schema to Terraform.
-// Schema exposes the resource schema to Terraform.
-// Schema exposes the resource schema to Terraform.
-// Schema exposes the resource schema to Terraform.
-// Schema exposes the resource schema to Terraform.
-// Schema exposes the resource schema to Terraform.
-// Schema exposes the resource schema to Terraform.
 func (r *genericResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = r.schema(ctx)
 }
 
-// Configure sets the ClickUp client on the generic resource.
-// Configure sets the ClickUp client on the generic resource.
-// Configure sets the ClickUp client on the generic resource.
-// Configure sets the ClickUp client on the generic resource.
-// Configure sets the ClickUp client on the generic resource.
-// Configure sets the ClickUp client on the generic resource.
-// Configure sets the ClickUp client on the generic resource.
-// Configure sets the ClickUp client on the generic resource.
 // Configure sets the ClickUp client on the generic resource.
 func (r *genericResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
 	if req.ProviderData == nil {
@@ -132,14 +100,6 @@ func (r *genericResource) Configure(_ context.Context, req resource.ConfigureReq
 	r.client = pd.ClickUp
 }
 
-// Create creates a generic resource in ClickUp via POST.
-// Create creates a generic resource in ClickUp via POST.
-// Create creates a generic resource in ClickUp via POST.
-// Create creates a generic resource in ClickUp via POST.
-// Create creates a generic resource in ClickUp via POST.
-// Create creates a generic resource in ClickUp via POST.
-// Create creates a generic resource in ClickUp via POST.
-// Create creates a generic resource in ClickUp via POST.
 // Create creates a generic resource in ClickUp via POST.
 func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	if r.client == nil {
@@ -203,14 +163,6 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 }
 
-// Read refreshes the generic resource state from ClickUp.
-// Read refreshes the generic resource state from ClickUp.
-// Read refreshes the generic resource state from ClickUp.
-// Read refreshes the generic resource state from ClickUp.
-// Read refreshes the generic resource state from ClickUp.
-// Read refreshes the generic resource state from ClickUp.
-// Read refreshes the generic resource state from ClickUp.
-// Read refreshes the generic resource state from ClickUp.
 // Read refreshes the generic resource state from ClickUp.
 func (r *genericResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
 	if r.client == nil {

@@ -60,7 +60,6 @@ func (r *webhookResource) buildUpdateBody(ctx context.Context, data webhookResou
 }
 
 // eventsAsStrings extracts a string slice from a Terraform list of strings.
-// eventsAsStrings extracts a string slice from a Terraform list of strings.
 func (r *webhookResource) eventsAsStrings(_ context.Context, events types.List) []string {
 	if events.IsNull() || events.IsUnknown() {
 		return nil
@@ -89,7 +88,6 @@ func (r *webhookResource) refresh(ctx context.Context, data *webhookResourceMode
 	return true
 }
 
-// getWebhook fetches all team webhooks and finds the matching webhook ID.
 // getWebhook fetches all team webhooks and finds the matching webhook ID.
 func (r *webhookResource) getWebhook(ctx context.Context, teamID int64, webhookID string) (map[string]any, error) {
 	path := "/v2/team/" + strconv.FormatInt(teamID, 10) + "/webhook"
@@ -124,7 +122,6 @@ func (r *webhookResource) getWebhook(ctx context.Context, teamID int64, webhookI
 	return nil, errWebhookNotFound
 }
 
-// mapWebhookToModel maps raw webhook JSON fields into the Terraform model.
 // mapWebhookToModel maps raw webhook JSON fields into the Terraform model.
 func (r *webhookResource) mapWebhookToModel(ctx context.Context, wh map[string]any, data *webhookResourceModel) {
 	data.WebhookId = stringOrNull(wh["id"])
