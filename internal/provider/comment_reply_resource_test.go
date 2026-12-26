@@ -12,6 +12,7 @@ import (
 	"github.com/rixlhq/terraform-provider-clickup/internal/clickupclient"
 )
 
+//nolint:funlen // acceptance test covers create, update, and markdown replace
 func TestAccCommentReply_basic(t *testing.T) {
 	ts := clickupclient.NewTestServer()
 	defer ts.Close()

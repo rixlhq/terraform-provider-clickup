@@ -148,10 +148,10 @@ resource "clickup_view_comment" "test" {
 	})
 }
 
-//nolint:goconst // matches mock ClickUp assignee payload key
+// assigneeObj formats a mock ClickUp assignee payload.
 func assigneeObj(id *int) any {
 	if id == nil {
 		return nil
 	}
-	return map[string]any{"id": *id, "username": "user"}
+	return map[string]any{"id": *id}
 }

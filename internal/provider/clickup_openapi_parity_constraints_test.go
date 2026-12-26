@@ -1,107 +1,131 @@
 package provider_test
 
 import (
-	"net/http"
 	"testing"
 
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	rschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+
+	"github.com/rixlhq/terraform-provider-clickup/internal/provider/clickupcommon"
 )
 
-const attrCommentText = "comment_text"
+const (
+	bogusEnumValue  = "__INVALID__"
+	attrCommentText = "comment_text"
+)
 
-// missingValidatorAllowlist documents OpenAPI enum/bound constraints not yet enforced by validators.
-var missingValidatorAllowlist = map[string]string{}
+// relaxedConstraintAllowlist documents intentional validator relaxations or
+// upstream ClickUp OpenAPI constraint quirks where a strict validator is omitted.
+var relaxedConstraintAllowlist = map[string]string{}
 
 func TestClickUpOpenAPIConstraintParity(t *testing.T) {
 	t.Parallel()
 
+	v2 := loadParitySpec(t, "../../ClickUp_PUBLIC_API_V2.json")
 	v3 := loadParitySpec(t, "../../ClickUp_PUBLIC_API_V3.yaml")
 	dataSources := collectRegisteredDataSources(t)
 	resources := collectRegisteredResources(t)
 
-	checkAuditLogsV3Constraints(t, v3, dataSources["clickup_audit_logs"])
-	checkChatChannelV3Constraints(t, v3, resources["clickup_chat_channel"])
+	checkAutoDSConstraints(t, v2, clickupV2DataSourceOps, dataSources)
+	checkAutoDSConstraints(t, v3, clickupV3DataSourceOps, dataSources)
+	checkAutoResourceConstraints(t, v2, v3, resources)
 	checkHandWrittenV2Constraints(t, resources)
 }
 
-func checkAuditLogsV3Constraints(t *testing.T, v3 paritySpec, schema dschema.Schema) {
+func checkAutoDSConstraints(t *testing.T, spec paritySpec, dsOps map[string]openAPIOp, schemas map[string]dschema.Schema) {
 	t.Helper()
-	op, ok := loadOperation(t, v3, http.MethodPost, "/api/v3/workspaces/{workspace_id}/auditlogs", "clickup_audit_logs")
-	if !ok {
-		return
-	}
-	for _, param := range op.Parameters {
-		if param.In != "query" || param.Name != "limit" {
+	for dsName, opKey := range dsOps {
+		schema, ok := schemas[dsName]
+		if !ok {
 			continue
 		}
-		ps := resolveSchema(v3, param.Schema)
-		if ps.Minimum == nil || ps.Maximum == nil {
-			t.Fatal("V3 auditlogs limit query param missing min/max bounds")
-		}
-		intAttr, ok := schema.Attributes["limit"].(dschema.Int64Attribute)
+		op, ok := loadOperation(t, spec, opKey.method, opKey.path, dsName)
 		if !ok {
-			t.Fatalf("data.clickup_audit_logs.limit expected Int64Attribute, got %T", schema.Attributes["limit"])
+			continue
 		}
-		assertInt64Bounds(t, "data.clickup_audit_logs.limit", intAttr.Validators, *ps.Minimum, *ps.Maximum)
-	}
-	bodySchema, ok := extractRequestBodySchema(v3, op)
-	if !ok {
-		t.Fatal("V3 auditlogs missing requestBody schema")
-	}
-	props, _ := collectSchemaPropsAndRequired(v3, bodySchema)
-	appSchema := resolveSchema(v3, props["applicability"])
-	appEnums := appSchema.stringEnums()
-	if len(appEnums) == 0 {
-		t.Fatal("V3 auditlogs applicability schema missing string enum")
-	}
-	if _, skipped := missingValidatorAllowlist["data.clickup_audit_logs.applicability"]; !skipped {
-		strAttr, ok := schema.Attributes["applicability"].(dschema.StringAttribute)
-		if !ok {
-			t.Fatalf("data.clickup_audit_logs.applicability expected StringAttribute, got %T", schema.Attributes["applicability"])
+		for _, param := range op.Parameters {
+			if param.In != "query" && param.In != "path" {
+				continue
+			}
+			ps := resolveSchema(spec, param.Schema)
+			tfName := clickupcommon.TerraformIdentifier(param.Name)
+			attr, ok := schema.Attributes[tfName]
+			if !ok {
+				continue
+			}
+			assertAutoDSParamConstraint(t, "data."+dsName+"."+tfName, spec, ps, attr)
 		}
-		assertStringValidatorCases(t, "data.clickup_audit_logs.applicability", strAttr.Validators, appEnums, []string{"__INVALID__"})
+		if bodySchema, hasBody := extractRequestBodySchema(spec, op); hasBody {
+			props, _ := collectSchemaPropsAndRequired(spec, bodySchema)
+			for propName, propSchema := range props {
+				tfName := clickupcommon.TerraformIdentifier(propName)
+				attr, ok := schema.Attributes[tfName]
+				if !ok {
+					continue
+				}
+				assertAutoDSParamConstraint(t, "data."+dsName+"."+tfName, spec, resolveSchema(spec, propSchema), attr)
+			}
+		}
 	}
 }
 
-func checkChatChannelV3Constraints(t *testing.T, v3 paritySpec, schema rschema.Schema) {
+func checkAutoResourceConstraints(t *testing.T, v2, v3 paritySpec, schemas map[string]rschema.Schema) {
 	t.Helper()
-	op, ok := loadOperation(t, v3, http.MethodPost, "/api/v3/workspaces/{workspace_id}/chat/channels", "clickup_chat_channel")
-	if !ok {
-		return
+	for _, check := range clickupResourceWriteChecks {
+		schema, ok := schemas[check.resName]
+		if !ok {
+			continue
+		}
+		spec := v2
+		if check.spec == specV3 {
+			spec = v3
+		}
+		for _, opKey := range check.ops {
+			op, ok := loadOperation(t, spec, opKey.method, opKey.path, check.resName)
+			if !ok {
+				continue
+			}
+			bodySchema, ok := extractRequestBodySchema(spec, op)
+			if !ok {
+				continue
+			}
+			props, _ := collectSchemaPropsAndRequired(spec, bodySchema)
+			compareResourceConstraints(t, spec, check.resName, props, schema.Attributes)
+		}
 	}
-	bodySchema, ok := extractRequestBodySchema(v3, op)
-	if !ok {
-		t.Fatal("V3 createChatChannel missing requestBody schema")
-	}
-	props, _ := collectSchemaPropsAndRequired(v3, bodySchema)
+}
 
-	visSchema := resolveSchema(v3, props["visibility"])
-	visEnums := visSchema.stringEnums()
-	if len(visEnums) == 0 {
-		t.Fatal("V3 createChatChannel visibility missing string enum")
+func compareResourceConstraints(t *testing.T, spec paritySpec, prefix string, props map[string]paritySchema, attrs map[string]rschema.Attribute) {
+	t.Helper()
+	for propName, propSchema := range props {
+		full := prefix + "." + propName
+		if _, excluded := excludedResourceOpenAPIFields[full]; excluded {
+			continue
+		}
+		tfName := propName
+		if alias, ok := resourceFieldAliases[full]; ok {
+			tfName = alias
+		}
+		attr, ok := attrs[tfName]
+		if !ok {
+			continue
+		}
+		tfPath := prefix + "." + tfName
+		ps := resolveSchema(spec, propSchema)
+		if _, relaxed := relaxedConstraintAllowlist[tfPath]; !relaxed {
+			assertAutoResourceAttrConstraint(t, tfPath, spec, ps, attr)
+		}
+		childSchema := ps
+		if childSchema.isArray() && childSchema.Items != nil {
+			childSchema = resolveSchema(spec, *childSchema.Items)
+		}
+		childProps, _ := collectSchemaPropsAndRequired(spec, childSchema)
+		if len(childProps) > 0 {
+			if nested := resourceNestedAttrsOf(attr); nested != nil {
+				compareResourceConstraints(t, spec, full, childProps, nested)
+			}
+		}
 	}
-	visAttr, ok := schema.Attributes["visibility"].(rschema.StringAttribute)
-	if !ok {
-		t.Fatalf("clickup_chat_channel.visibility expected StringAttribute, got %T", schema.Attributes["visibility"])
-	}
-	assertStringValidatorCases(t, "clickup_chat_channel.visibility", visAttr.Validators, visEnums, []string{"__INVALID__"})
-
-	userIDsSchema := resolveSchema(v3, props["user_ids"])
-	if userIDsSchema.MaxItems == nil {
-		t.Fatal("V3 createChatChannel user_ids missing maxItems")
-	}
-	userIDsAttr, ok := schema.Attributes["user_ids"].(rschema.ListAttribute)
-	if !ok {
-		t.Fatalf("clickup_chat_channel.user_ids expected ListAttribute, got %T", schema.Attributes["user_ids"])
-	}
-	assertListSizeAtMost(t, "clickup_chat_channel.user_ids", userIDsAttr.Validators, *userIDsSchema.MaxItems)
-
-	nameAttr, ok := schema.Attributes["name"].(rschema.StringAttribute)
-	if !ok {
-		t.Fatalf("clickup_chat_channel.name expected StringAttribute, got %T", schema.Attributes["name"])
-	}
-	assertStringValidatorCases(t, "clickup_chat_channel.name", nameAttr.Validators, []string{"general"}, []string{""})
 }
 
 func checkHandWrittenV2Constraints(t *testing.T, resources map[string]rschema.Schema) {
@@ -126,6 +150,7 @@ func checkHandWrittenV2Constraints(t *testing.T, resources map[string]rschema.Sc
 		{"clickup_comment_reply", attrCommentText, []string{"Done"}, []string{""}},
 		{"clickup_webhook", "endpoint", []string{"https://example.com/hook", "hooks.example.com/cb"}, []string{"ftp://bad", ""}},
 		{"clickup_webhook", "status", []string{"active"}, []string{""}},
+		{"clickup_chat_channel", "name", []string{"general"}, []string{""}},
 	}
 	for _, tc := range enumChecks {
 		s, ok := resources[tc.resName]
