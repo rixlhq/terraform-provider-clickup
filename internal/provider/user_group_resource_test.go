@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 
 	"github.com/rixlhq/terraform-provider-clickup/internal/clickupclient"
 )
@@ -34,11 +35,32 @@ func TestAccUserGroup_basic(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
+	ts.Register("POST", "/v2/team/999/group", func(w http.ResponseWriter, _ *http.Request) {
+		body, err := json.Marshal(map[string]any{
+			"id":      "g2",
+			"name":    groupName,
+			"handle":  "design",
+			"members": members,
+		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(body)
+	})
+	ts.Register("DELETE", "/v2/group/g2", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
 	ts.Register("GET", "/v2/group", func(w http.ResponseWriter, r *http.Request) {
+		id := "g1"
+		if r.URL.Query().Get("team_id") == "999" {
+			id = "g2"
+		}
 		body, err := json.Marshal(map[string]any{
 			"groups": []any{
 				map[string]any{
-					"id":      "g1",
+					"id":      id,
 					"name":    groupName,
 					"handle":  "design",
 					"members": members,
@@ -132,6 +154,25 @@ resource "clickup_user_group" "test" {
 					resource.TestCheckResourceAttr("clickup_user_group.test", "name", "Renamed"),
 					resource.TestCheckResourceAttr("clickup_user_group.test", "members.add.#", "3"),
 				),
+			},
+			{
+				Config: baseConfig + `
+resource "clickup_user_group" "test" {
+  team_id = "999"
+  name    = "Renamed"
+  handle  = "design"
+  members = {
+    add = [1, 2, 3]
+    rem = []
+  }
+}
+`,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("clickup_user_group.test", plancheck.ResourceActionReplace),
+					},
+				},
+				Check: resource.TestCheckResourceAttr("clickup_user_group.test", "group_id", "g2"),
 			},
 		},
 	})
