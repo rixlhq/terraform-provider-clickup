@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.3.0](https://github.com/rixlhq/terraform-provider-clickup/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+
+### Features
+
+* **tools:** add OpenAPI drift checker CLI for ClickUp V2 and V3 ([86dcee6](https://github.com/rixlhq/terraform-provider-clickup/commit/86dcee64c944201524278828aee70a2c75589ae9))
+* **v3:** sync ClickUp API v3 OpenAPI baseline and typed client ([6be1b1f](https://github.com/rixlhq/terraform-provider-clickup/commit/6be1b1f9c0cf4b681d7a8958248f16f4e7651a0f))
+
+
+### Bug Fixes
+
+* **audit-logs:** align data source with typed V3 response schema ([f1c9872](https://github.com/rixlhq/terraform-provider-clickup/commit/f1c98729df9c69605fd6aa47b368cf34f9faeab0))
+* **chat-channel:** align resource with updated V3 API spec ([4813c79](https://github.com/rixlhq/terraform-provider-clickup/commit/4813c79993ff0d984db3a4caef58b0940f05cb36))
+* **clickupv3:** normalize null optional fields in chat channel responses ([cf83be8](https://github.com/rixlhq/terraform-provider-clickup/commit/cf83be8e7953e3835aa6ac408adcf47126bedee0))
+
 ## [1.2.0](https://github.com/rixlhq/terraform-provider-clickup/compare/v1.1.0...v1.2.0) (2026-12-19)
 
 
