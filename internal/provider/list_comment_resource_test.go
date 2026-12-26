@@ -19,16 +19,18 @@ func TestAccListComment_basic(t *testing.T) {
 
 	commentText := "hello"
 	assignee := 1
+	var groupAssignee *int
 	resolved := false
 
 	ts.Register("POST", "/v2/list/123/comment", func(w http.ResponseWriter, r *http.Request) {
 		body, err := json.Marshal(map[string]any{
-			"id":           "c1",
-			"comment_text": commentText,
-			"assignee":     assignee,
-			"notify_all":   false,
-			"resolved":     resolved,
-			"date":         1234567890000,
+			"id":             "c1",
+			"comment_text":   commentText,
+			"assignee":       assignee,
+			"group_assignee": groupAssignee,
+			"notify_all":     false,
+			"resolved":       resolved,
+			"date":           1234567890000,
 		})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -41,12 +43,13 @@ func TestAccListComment_basic(t *testing.T) {
 		body, err := json.Marshal(map[string]any{
 			"comments": []any{
 				map[string]any{
-					"id":           "c1",
-					"comment_text": commentText,
-					"assignee":     map[string]any{"id": assignee, "username": "one"},
-					"notify_all":   false,
-					"resolved":     resolved,
-					"date":         1234567890000,
+					"id":             "c1",
+					"comment_text":   commentText,
+					"assignee":       map[string]any{"id": assignee, "username": "one"},
+					"group_assignee": groupAssignee,
+					"notify_all":     false,
+					"resolved":       resolved,
+					"date":           1234567890000,
 				},
 			},
 		})
@@ -68,16 +71,21 @@ func TestAccListComment_basic(t *testing.T) {
 			if a, ok := payload["assignee"].(float64); ok {
 				assignee = int(a)
 			}
+			if ga, ok := payload["group_assignee"].(float64); ok {
+				v := int(ga)
+				groupAssignee = &v
+			}
 			if r, ok := payload["resolved"].(bool); ok {
 				resolved = r
 			}
 		}
 		body, err := json.Marshal(map[string]any{
-			"id":           "c1",
-			"comment_text": commentText,
-			"assignee":     assignee,
-			"resolved":     resolved,
-			"date":         1234567890000,
+			"id":             "c1",
+			"comment_text":   commentText,
+			"assignee":       assignee,
+			"group_assignee": groupAssignee,
+			"resolved":       resolved,
+			"date":           1234567890000,
 		})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -107,11 +115,12 @@ resource "clickup_list_comment" "test" {
 `
 	updateConfig := baseConfig + `
 resource "clickup_list_comment" "test" {
-  list_id      = "123"
-  comment_text = "hello2"
-  assignee     = 2
-  notify_all   = false
-  resolved     = true
+  list_id        = "123"
+  comment_text   = "hello2"
+  assignee       = 2
+  group_assignee = 9
+  notify_all     = false
+  resolved       = true
 }
 `
 
@@ -132,6 +141,7 @@ resource "clickup_list_comment" "test" {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("clickup_list_comment.test", "comment_text", "hello2"),
 					resource.TestCheckResourceAttr("clickup_list_comment.test", "assignee", "2"),
+					resource.TestCheckResourceAttr("clickup_list_comment.test", "group_assignee", "9"),
 					resource.TestCheckResourceAttr("clickup_list_comment.test", "resolved", "true"),
 				),
 			},

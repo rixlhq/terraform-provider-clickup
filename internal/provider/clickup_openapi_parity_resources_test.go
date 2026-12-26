@@ -100,19 +100,13 @@ var (
 		"clickup_task_custom_field.value":    "value",
 	}
 
-	// excludedResourceOpenAPIFields lists OpenAPI request properties not currently in Terraform schemas.
-	// Entries marked [GAP] are genuine discrepancies reported for follow-up; [PR #54] tracks open PR fixes.
+	// excludedResourceOpenAPIFields lists OpenAPI request properties intentionally omitted from Terraform schemas.
 	excludedResourceOpenAPIFields = map[string]string{
-		"clickup_chat_channel.content_format":     "[GAP] PATCH supports content_format (text/md, text/plain); not yet exposed",
-		"clickup_chat_channel.location":           "[GAP] PATCH supports location object (id, type); not yet exposed",
+		"clickup_chat_channel.content_format":     "[INTENTIONAL] PATCH-only write formatting hint (text/md, text/plain); not returned by GET",
+		"clickup_chat_channel.location":           "[INTENTIONAL] PATCH-only location move object; POST omits it and GET returns numeric parent type",
 		"clickup_folder.position":                 "[INTENTIONAL] PUT /position ordering omitted; only parent_folder_id managed",
 		"clickup_folder.custom_type_map":          "[INTENTIONAL] PUT /position custom task type remapping omitted",
 		"clickup_time_entry.stop":                 "[INTENTIONAL] duration/end used instead of stop alias",
-		"clickup_list_comment.group_assignee":     "[GAP] PUT /v2/comment/{comment_id} accepts group_assignee",
-		"clickup_view_comment.assignee":           "[GAP] PUT /v2/comment/{comment_id} accepts assignee",
-		"clickup_view_comment.group_assignee":     "[GAP] PUT /v2/comment/{comment_id} accepts group_assignee",
-		"clickup_comment_reply.comment_markdown":  "[GAP] POST /v2/comment/{comment_id}/reply accepts comment_markdown",
-		"clickup_comment_reply.notify_all":        "[GAP] POST /v2/comment/{comment_id}/reply accepts notify_all",
 		"clickup_task_custom_field.value_options": "[INTENTIONAL] optional date-field metadata omitted",
 	}
 
@@ -134,12 +128,15 @@ var (
 		"clickup_task_comment.assignee":     "Optional+Computed on create and update",
 		"clickup_task_comment.resolved":     "Optional+Computed; update-only field",
 		"clickup_list_comment.notify_all":   "defaults to false on create",
-		"clickup_list_comment.assignee":     "Optional+Computed; [PR #54] also adds assignee to updateBodyFields",
-		"clickup_list_comment.resolved":     "Optional+Computed; update-only field",
-		"clickup_view_comment.notify_all":   "defaults to false on create",
-		"clickup_view_comment.resolved":     "Optional+Computed; update-only field",
-		"clickup_comment_reply.assignee":    "Optional+Computed on create and update",
-		"clickup_comment_reply.resolved":    "Optional+Computed; update-only field",
+		"clickup_list_comment.assignee":       "Optional+Computed on create and update",
+		"clickup_list_comment.resolved":       "Optional+Computed; update-only field",
+		"clickup_view_comment.notify_all":     "defaults to false on create",
+		"clickup_view_comment.assignee":       "Optional+Computed; update-only field",
+		"clickup_view_comment.resolved":       "Optional+Computed; update-only field",
+		"clickup_comment_reply.comment_text":  "ExactlyOneOf with comment_markdown",
+		"clickup_comment_reply.notify_all":    "defaults to false on create",
+		"clickup_comment_reply.assignee":      "Optional+Computed on create and update",
+		"clickup_comment_reply.resolved":      "Optional+Computed; update-only field",
 	}
 )
 
@@ -186,7 +183,8 @@ func TestClickUpOpenAPIResourceParity(t *testing.T) {
 		props, _ := collectSchemaPropsAndRequired(v3, bodySchema)
 		for name := range props {
 			if name == "filter" {
-				// [GAP] V3 auditlogs POST body supports structured filter object; not yet exposed.
+				// [INTENTIONAL] V3 auditlogs filter is a complex nested object with 120+ eventType enums;
+				// callers can post-filter the JSON result or track separately.
 				continue
 			}
 			if _, exists := auditSchema.Attributes[name]; !exists {
