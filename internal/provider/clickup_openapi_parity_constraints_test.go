@@ -11,9 +11,7 @@ import (
 const attrCommentText = "comment_text"
 
 // missingValidatorAllowlist documents OpenAPI enum/bound constraints not yet enforced by validators.
-var missingValidatorAllowlist = map[string]string{
-	"data.clickup_audit_logs.applicability": "[GAP] V3 OpenAPI defines 7 enum values, but schema has no stringvalidator.OneOf",
-}
+var missingValidatorAllowlist = map[string]string{}
 
 func TestClickUpOpenAPIConstraintParity(t *testing.T) {
 	t.Parallel()

@@ -3,6 +3,7 @@ package provider_test
 import (
 	"fmt"
 	"net/http"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -52,6 +53,21 @@ data "clickup_audit_logs" "test" {
 					resource.TestCheckResourceAttr("data.clickup_audit_logs.test", "next_cursor", "cur-2"),
 					resource.TestCheckResourceAttrSet("data.clickup_audit_logs.test", "result"),
 				),
+			},
+		},
+	})
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: providerConfig + `
+data "clickup_audit_logs" "test" {
+  workspace_id  = "123"
+  applicability = "invalid-activity"
+}
+`,
+				ExpectError: regexp.MustCompile(`Attribute applicability value must be one of`),
 			},
 		},
 	})
