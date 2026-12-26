@@ -31,6 +31,20 @@ func (r *folderResource) buildUpdateBody(data folderResourceModel) ([]byte, erro
 	return json.Marshal(body)
 }
 
+// buildFolderMoveBody constructs the JSON payload for PUT /v2/folder/{folder_id}/position.
+// When parentFolderID is non-empty the folder is nested inside that parent;
+// otherwise spaceID moves it back to the top level of its space.
+func buildFolderMoveBody(parentFolderID, spaceID string) ([]byte, error) {
+	if parentFolderID != "" {
+		return json.Marshal(map[string]any{
+			"parent_folder_id": parentFolderID,
+		})
+	}
+	return json.Marshal(map[string]any{
+		"space_id": spaceID,
+	})
+}
+
 // folderParentID returns the parent folder ID from the ClickUp response.
 // The API uses "parent_folder" in read responses and "parent_folder_id" in
 // create/update request bodies, so both keys are checked.
@@ -83,6 +97,8 @@ func (r *folderResource) mapResponse(raw []byte, data *folderResourceModel) erro
 
 	if p := folderParentID(folder); p != "" {
 		data.ParentFolderId = types.StringValue(p)
+	} else {
+		data.ParentFolderId = types.StringNull()
 	}
 
 	if space, ok := folder["space"].(map[string]any); ok {
