@@ -18,13 +18,14 @@ func TestAccListComment_basic(t *testing.T) {
 	defer ts.Close()
 
 	commentText := "hello"
+	assignee := 1
 	resolved := false
 
 	ts.Register("POST", "/v2/list/123/comment", func(w http.ResponseWriter, r *http.Request) {
 		body, err := json.Marshal(map[string]any{
 			"id":           "c1",
 			"comment_text": commentText,
-			"assignee":     1,
+			"assignee":     assignee,
 			"notify_all":   false,
 			"resolved":     resolved,
 			"date":         1234567890000,
@@ -42,7 +43,7 @@ func TestAccListComment_basic(t *testing.T) {
 				map[string]any{
 					"id":           "c1",
 					"comment_text": commentText,
-					"assignee":     map[string]any{"id": 1, "username": "one"},
+					"assignee":     map[string]any{"id": assignee, "username": "one"},
 					"notify_all":   false,
 					"resolved":     resolved,
 					"date":         1234567890000,
@@ -64,6 +65,9 @@ func TestAccListComment_basic(t *testing.T) {
 			if text, ok := payload["comment_text"].(string); ok {
 				commentText = text
 			}
+			if a, ok := payload["assignee"].(float64); ok {
+				assignee = int(a)
+			}
 			if r, ok := payload["resolved"].(bool); ok {
 				resolved = r
 			}
@@ -71,6 +75,7 @@ func TestAccListComment_basic(t *testing.T) {
 		body, err := json.Marshal(map[string]any{
 			"id":           "c1",
 			"comment_text": commentText,
+			"assignee":     assignee,
 			"resolved":     resolved,
 			"date":         1234567890000,
 		})
@@ -104,7 +109,7 @@ resource "clickup_list_comment" "test" {
 resource "clickup_list_comment" "test" {
   list_id      = "123"
   comment_text = "hello2"
-  assignee     = 1
+  assignee     = 2
   notify_all   = false
   resolved     = true
 }
@@ -126,6 +131,7 @@ resource "clickup_list_comment" "test" {
 				Config: updateConfig,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("clickup_list_comment.test", "comment_text", "hello2"),
+					resource.TestCheckResourceAttr("clickup_list_comment.test", "assignee", "2"),
 					resource.TestCheckResourceAttr("clickup_list_comment.test", "resolved", "true"),
 				),
 			},

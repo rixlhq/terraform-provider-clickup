@@ -6,6 +6,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 )
 
 // newListCommentResource returns a resource instance for managing list comments.
@@ -22,7 +24,7 @@ func newListCommentResource() resource.Resource {
 		readListRoot:     "comments",
 		readListIDField:  "id",
 		createBodyFields: []string{"comment_text", "assignee", "notify_all"},
-		updateBodyFields: []string{"comment_text", "resolved"},
+		updateBodyFields: []string{"comment_text", "assignee", "resolved"},
 		createBodyDefaults: map[string]any{
 			"notify_all": false,
 		},
@@ -40,6 +42,9 @@ func listCommentSchema(_ context.Context) schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"comment_id": schema.StringAttribute{
 				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"list_id": schema.StringAttribute{
 				Required: true,

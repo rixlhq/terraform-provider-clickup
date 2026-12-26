@@ -6,6 +6,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 )
 
 // newViewCommentResource returns a resource instance for managing view comments.
@@ -37,6 +39,9 @@ func viewCommentSchema(_ context.Context) schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"comment_id": schema.StringAttribute{
 				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"view_id": schema.StringAttribute{
 				Required: true,
