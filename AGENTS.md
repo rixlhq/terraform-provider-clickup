@@ -45,11 +45,11 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
        fails on 3.1 `null` type. ogen fails on the raw spec and only works on the
        prepared spec with `ignore_not_implemented: ["all"]`, producing 252K lines
        with 138/413 ops skipped and critical schemas (views, custom_fields) as
-       `any`. Neither eliminates `prepare_openapi_spec.py`. A generated typed
+       `any`. Neither eliminates `tools/prepareopenapi`. A generated typed
        client is not a win for the current dynamic/generic V2 architecture.
-     - **V3** (`ClickUp_PUBLIC_API_V3.yaml`, OpenAPI 3.0, 23 paths, 228
-       component schemas): chat, docs, audit logs, ACLs, attachments — not
-       implemented yet. ogen generates cleanly from the raw spec with no
+     - **V3** (`ClickUp_PUBLIC_API_V3.yaml`, OpenAPI 3.0, 46 paths, 492
+       component schemas): chat, docs, audit logs, ACLs, attachments — partially
+       implemented. ogen generates cleanly from the raw spec with no
        preparation: 66K lines, 35/35 client operations, only 8 `any` types out
        of 156 schemas. Typed structs with getters (e.g.
        `ChatCreateChatChannel{Name, Description OptString, UserIds []string}`).
@@ -60,7 +60,7 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
      generated `internal/clickupv3` client. Re-evaluate oapi-codegen if V3
      grows 3.1 features.
 3. **PR-3: Complete remaining resources and data sources**
-   - Use `tools/audit_coverage.py` to drive coverage of the 57 missing endpoints.
+   - Use `go run ./tools/auditcoverage --target all` to track remaining V2 and V3 endpoint coverage.
    - Add generic and hand-written resources, with acceptance tests for each.
 4. **PR-4: Documentation, CI, and full e2e validation**
    - Run `tfplugindocs generate`, add examples.
@@ -81,4 +81,4 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
 
 - The ClickUp OpenAPI spec is `3.1.0`, not "v2". Any client generator must support OpenAPI 3.1 or be preceded by a conversion step.
 - The generated client is a low-level HTTP package only. It does not replace Terraform-specific response mapping and schema work.
-- `tools/audit_coverage.py <ClickUp_PUBLIC_API_V2.prepared.json>` is the source of truth for endpoint coverage.
+- `go run ./tools/auditcoverage --target all` is the source of truth for V2 and V3 endpoint coverage.

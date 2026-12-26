@@ -1,0 +1,109 @@
+// Command patchcodespec post-processes provider_code_spec.json to fix
+// terraform-plugin-codegen-openapi limitations for ClickUp task custom fields.
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+)
+
+const (
+	filePerm             = 0o644
+	customFieldValueDesc = "JSON-encoded custom field value. Use jsonencode() for non-string values."
+)
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) < 1 {
+		_, _ = fmt.Fprintf(stderr, "usage: patchcodespec <provider_code_spec.json>\n")
+		return 1
+	}
+	path := args[0]
+
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "error: read %s: %v\n", path, err)
+		return 1
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var spec map[string]any
+	if err := dec.Decode(&spec); err != nil {
+		_, _ = fmt.Fprintf(stderr, "error: decode %s: %v\n", path, err)
+		return 1
+	}
+
+	patchTaskCustomFields(spec)
+
+	out, err := json.MarshalIndent(spec, "", "  ")
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "error: marshal %s: %v\n", path, err)
+		return 1
+	}
+	out = append(out, '\n')
+	if err := os.WriteFile(path, out, filePerm); err != nil {
+		_, _ = fmt.Fprintf(stderr, "error: write %s: %v\n", path, err)
+		return 1
+	}
+	_, _ = fmt.Fprintf(stdout, "patched %s\n", path)
+	return 0
+}
+
+func patchTaskCustomFields(spec map[string]any) {
+	resources, _ := spec["resources"].([]any)
+	for _, item := range resources {
+		resource, ok := item.(map[string]any)
+		if !ok || resource["name"] != "task" {
+			continue
+		}
+		schema, _ := resource["schema"].(map[string]any)
+		attrs, _ := schema["attributes"].([]any)
+		for _, attrItem := range attrs {
+			attr, ok := attrItem.(map[string]any)
+			if !ok || attr["name"] != "custom_fields" {
+				continue
+			}
+			listNested, _ := attr["list_nested"].(map[string]any)
+			nested, ok := listNested["nested_object"].(map[string]any)
+			if !ok {
+				continue
+			}
+			nested["attributes"] = rewriteCustomFieldAttrs(nested["attributes"])
+		}
+	}
+}
+
+func rewriteCustomFieldAttrs(raw any) []any {
+	attrs, _ := raw.([]any)
+	out := make([]any, 0, len(attrs))
+	for _, item := range attrs {
+		attr, ok := item.(map[string]any)
+		if !ok {
+			out = append(out, item)
+			continue
+		}
+		switch attr["name"] {
+		case "value":
+			out = append(out, map[string]any{
+				"name": "value",
+				"string": map[string]any{
+					"computed_optional_required": "required",
+					"description":                customFieldValueDesc,
+				},
+			})
+		case "value_options":
+			// Drop the button-only value_options wrapper; it is not useful
+			// through the generic resource and complicates the schema.
+			continue
+		default:
+			out = append(out, attr)
+		}
+	}
+	return out
+}
