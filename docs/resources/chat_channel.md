@@ -34,7 +34,7 @@ resource "clickup_chat_channel" "devops" {
 
 - `description` (String) The description of the Channel.
 - `topic` (String) The topic of the Channel.
-- `user_ids` (List of String) User IDs to add to the channel (up to 100).
+- `user_ids` (List of String) User IDs to add to the channel (up to 100). Changing this recreates the channel.
 - `visibility` (String) The visibility of the Channel. One of `PUBLIC`, `PRIVATE`.
 
 ### Read-Only

@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -55,10 +56,9 @@ func keyResultSchema(_ context.Context) schema.Schema {
 				},
 			},
 			"name": schema.StringAttribute{
-				Required: true,
-				Validators: []validator.String{
-					stringvalidator.LengthAtLeast(1),
-				},
+				Required:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:    []validator.String{stringvalidator.LengthAtLeast(1)},
 			},
 			"type": schema.StringAttribute{
 				Required: true,
@@ -70,8 +70,9 @@ func keyResultSchema(_ context.Context) schema.Schema {
 				},
 			},
 			"owners": schema.ListAttribute{
-				ElementType: types.Int64Type,
-				Required:    true,
+				ElementType:   types.Int64Type,
+				Required:      true,
+				PlanModifiers: []planmodifier.List{listplanmodifier.RequiresReplace()},
 			},
 			"steps_start": schema.Int64Attribute{
 				Required: true,
@@ -96,12 +97,14 @@ func keyResultSchema(_ context.Context) schema.Schema {
 				},
 			},
 			"task_ids": schema.ListAttribute{
-				ElementType: types.StringType,
-				Optional:    true,
+				ElementType:   types.StringType,
+				Optional:      true,
+				PlanModifiers: []planmodifier.List{listplanmodifier.RequiresReplace()},
 			},
 			"list_ids": schema.ListAttribute{
-				ElementType: types.StringType,
-				Optional:    true,
+				ElementType:   types.StringType,
+				Optional:      true,
+				PlanModifiers: []planmodifier.List{listplanmodifier.RequiresReplace()},
 			},
 			"note": schema.StringAttribute{
 				Optional: true,

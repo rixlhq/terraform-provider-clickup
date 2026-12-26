@@ -27,7 +27,7 @@ func newTaskCommentResource() resource.Resource {
 		readListRoot:     "comments",
 		readListIDField:  "id",
 		createBodyFields: []string{"comment_text", "comment_markdown", "assignee", "group_assignee", "notify_all"},
-		updateBodyFields: []string{"comment_text", "resolved"},
+		updateBodyFields: []string{"comment_text", "assignee", "group_assignee", "resolved"},
 		createBodyDefaults: map[string]any{
 			"notify_all": false,
 		},
@@ -45,6 +45,9 @@ func taskCommentSchema(_ context.Context) schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"comment_id": schema.StringAttribute{
 				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"task_id": schema.StringAttribute{
 				Required: true,

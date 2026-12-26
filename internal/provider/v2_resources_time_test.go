@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 
 	"github.com/rixlhq/terraform-provider-clickup/internal/clickupclient"
 )
@@ -130,11 +131,24 @@ func TestAccKeyResult_basic(t *testing.T) {
 	ts := clickupclient.NewTestServer()
 	defer ts.Close()
 
-	ts.Register("POST", "/v2/goal/123/key_result", func(w http.ResponseWriter, _ *http.Request) {
+	krName := "my-kr"
+	krCurrent := 0
+	var krMu sync.Mutex
+	ts.Register("POST", "/v2/goal/123/key_result", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		name := "my-kr"
+		if n, ok := payload["name"].(string); ok {
+			name = n
+		}
+		krMu.Lock()
+		krName = name
+		krCurrent = 0
+		krMu.Unlock()
 		body, err := json.Marshal(map[string]any{
 			"key_result": map[string]any{
 				"id":            "kr1",
-				"name":          "my-kr",
+				"name":          name,
 				"type":          "number",
 				"steps_start":   0,
 				"steps_end":     100,
@@ -149,11 +163,9 @@ func TestAccKeyResult_basic(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
 	})
-	krCurrent := 0
-	var krMu sync.Mutex
 	ts.Register("GET", "/v2/goal/123", func(w http.ResponseWriter, _ *http.Request) {
 		krMu.Lock()
-		current := krCurrent
+		name, current := krName, krCurrent
 		krMu.Unlock()
 		body, err := json.Marshal(map[string]any{
 			"goal": map[string]any{
@@ -161,7 +173,7 @@ func TestAccKeyResult_basic(t *testing.T) {
 				"key_results": []any{
 					map[string]any{
 						"id":            "kr1",
-						"name":          "my-kr",
+						"name":          name,
 						"type":          "number",
 						"steps_start":   0,
 						"steps_end":     100,
@@ -201,56 +213,35 @@ func TestAccKeyResult_basic(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	})
 
-	cfg := fmt.Sprintf(`
-provider "clickup" {
-  base_url  = "%s"
-  api_token = "pk_test"
-}
-resource "clickup_key_result" "test" {
-  goal_id     = "123"
-  name        = "my-kr"
-  type        = "number"
-  owners      = [1]
-  steps_start = 0
-  steps_end   = 100
-  unit        = "%%"
-}
-`, ts.URL)
-
-	updateCfg := fmt.Sprintf(`
-provider "clickup" {
-  base_url  = "%s"
-  api_token = "pk_test"
-}
-resource "clickup_key_result" "test" {
-  goal_id       = "123"
-  name          = "my-kr"
-  type          = "number"
-  owners        = [1]
-  steps_start   = 0
-  steps_end     = 100
-  unit          = "%%"
-  steps_current = 75
-  note          = "progress"
-}
-`, ts.URL)
+	krCfg := func(name, extra string) string {
+		return fmt.Sprintf("provider \"clickup\" {\n  base_url  = %q\n  api_token = \"pk_test\"\n}\nresource \"clickup_key_result\" \"test\" {\n  goal_id     = \"123\"\n  name        = %q\n  type        = \"number\"\n  owners      = [1]\n  steps_start = 0\n  steps_end   = 100\n  unit        = \"%%\"\n%s}\n", ts.URL, name, extra)
+	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: cfg,
+				Config: krCfg("my-kr", ""),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("clickup_key_result.test", "key_result_id", "kr1"),
 					resource.TestCheckResourceAttr("clickup_key_result.test", "name", "my-kr"),
 				),
 			},
 			{
-				Config: updateCfg,
+				Config: krCfg("my-kr", "  steps_current = 75\n  note          = \"progress\"\n"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("clickup_key_result.test", "key_result_id", "kr1"),
 					resource.TestCheckResourceAttr("clickup_key_result.test", "note", "progress"),
 				),
+			},
+			{
+				Config: krCfg("renamed-kr", "  note          = \"progress\"\n"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("clickup_key_result.test", plancheck.ResourceActionReplace),
+					},
+				},
+				Check: resource.TestCheckResourceAttr("clickup_key_result.test", "name", "renamed-kr"),
 			},
 		},
 	})

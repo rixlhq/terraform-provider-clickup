@@ -19,14 +19,16 @@ func TestAccTaskComment_basic(t *testing.T) {
 	defer ts.Close()
 
 	commentText := "hello"
+	assignee := 1
+	groupAssignee := "grp-1"
 	resolved := false
 
 	ts.Register("POST", "/v2/task/123/comment", func(w http.ResponseWriter, r *http.Request) {
 		body, err := json.Marshal(map[string]any{
 			"id":             "tc1",
 			"comment_text":   commentText,
-			"assignee":       1,
-			"group_assignee": "grp-1",
+			"assignee":       assignee,
+			"group_assignee": groupAssignee,
 			"notify_all":     false,
 			"resolved":       resolved,
 			"date":           1234567890000,
@@ -44,8 +46,8 @@ func TestAccTaskComment_basic(t *testing.T) {
 				map[string]any{
 					"id":             "tc1",
 					"comment_text":   commentText,
-					"assignee":       map[string]any{"id": 1, "username": "one"},
-					"group_assignee": "grp-1",
+					"assignee":       map[string]any{"id": assignee, "username": "one"},
+					"group_assignee": groupAssignee,
 					"notify_all":     false,
 					"resolved":       resolved,
 					"date":           1234567890000,
@@ -67,15 +69,23 @@ func TestAccTaskComment_basic(t *testing.T) {
 			if text, ok := payload["comment_text"].(string); ok {
 				commentText = text
 			}
+			if a, ok := payload["assignee"].(float64); ok {
+				assignee = int(a)
+			}
+			if g, ok := payload["group_assignee"].(string); ok {
+				groupAssignee = g
+			}
 			if r, ok := payload["resolved"].(bool); ok {
 				resolved = r
 			}
 		}
 		body, err := json.Marshal(map[string]any{
-			"id":           "tc1",
-			"comment_text": commentText,
-			"resolved":     resolved,
-			"date":         1234567890000,
+			"id":             "tc1",
+			"comment_text":   commentText,
+			"assignee":       assignee,
+			"group_assignee": groupAssignee,
+			"resolved":       resolved,
+			"date":           1234567890000,
 		})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -108,8 +118,8 @@ resource "clickup_task_comment" "test" {
 resource "clickup_task_comment" "test" {
   task_id        = "123"
   comment_text   = "hello2"
-  assignee       = 1
-  group_assignee = "grp-1"
+  assignee       = 2
+  group_assignee = "grp-2"
   notify_all     = false
   resolved       = true
 }
@@ -132,6 +142,8 @@ resource "clickup_task_comment" "test" {
 				Config: updateConfig,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("clickup_task_comment.test", "comment_text", "hello2"),
+					resource.TestCheckResourceAttr("clickup_task_comment.test", "assignee", "2"),
+					resource.TestCheckResourceAttr("clickup_task_comment.test", "group_assignee", "grp-2"),
 					resource.TestCheckResourceAttr("clickup_task_comment.test", "resolved", "true"),
 				),
 			},
