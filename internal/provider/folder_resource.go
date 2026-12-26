@@ -157,26 +157,59 @@ func (r *folderResource) Update(ctx context.Context, req resource.UpdateRequest,
 	}
 
 	data := stateData
+	nameChanged := false
 	if !planData.Name.IsUnknown() && !planData.Name.IsNull() {
+		nameChanged = planData.Name.ValueString() != stateData.Name.ValueString()
 		data.Name = planData.Name
 	}
 
-	body, err := r.buildUpdateBody(data)
-	if err != nil {
-		resp.Diagnostics.AddError("Request Body Error", err.Error())
-		return
+	parentChanged := false
+	newParent := ""
+	if !planData.ParentFolderId.IsUnknown() {
+		oldParent := ""
+		if !stateData.ParentFolderId.IsNull() && !stateData.ParentFolderId.IsUnknown() {
+			oldParent = stateData.ParentFolderId.ValueString()
+		}
+		if !planData.ParentFolderId.IsNull() {
+			newParent = planData.ParentFolderId.ValueString()
+		}
+		parentChanged = newParent != oldParent
 	}
 
-	path := "/v2/folder/" + url.PathEscape(stateData.FolderId.ValueString())
-	raw, err := r.client.Put(ctx, path, body)
-	if err != nil {
-		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
-		return
+	folderPath := "/v2/folder/" + url.PathEscape(stateData.FolderId.ValueString())
+	if nameChanged || !parentChanged {
+		body, err := r.buildUpdateBody(data)
+		if err != nil {
+			resp.Diagnostics.AddError("Request Body Error", err.Error())
+			return
+		}
+
+		raw, err := r.client.Put(ctx, folderPath, body)
+		if err != nil {
+			resp.Diagnostics.AddError("ClickUp API Error", err.Error())
+			return
+		}
+
+		if err := r.mapResponse(raw, &data); err != nil {
+			resp.Diagnostics.AddError("Update Response Error", err.Error())
+			return
+		}
 	}
 
-	if err := r.mapResponse(raw, &data); err != nil {
-		resp.Diagnostics.AddError("Update Response Error", err.Error())
-		return
+	if parentChanged {
+		moveBody, err := buildFolderMoveBody(newParent, stateData.SpaceId.ValueString())
+		if err != nil {
+			resp.Diagnostics.AddError("Request Body Error", err.Error())
+			return
+		}
+		if _, err := r.client.Put(ctx, folderPath+"/position", moveBody); err != nil {
+			resp.Diagnostics.AddError("ClickUp API Error", err.Error())
+			return
+		}
+		if err := r.refresh(ctx, &data); err != nil {
+			resp.Diagnostics.AddError("ClickUp API Error", err.Error())
+			return
+		}
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
