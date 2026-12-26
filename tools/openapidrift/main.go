@@ -246,7 +246,8 @@ func fetchSpec(ctx context.Context, url string, timeout time.Duration) ([]byte, 
 	req.Header.Set("Accept", browserAcceptHeader)
 	req.Header.Set("Referer", clickupSpecReferer)
 
-	resp, err := http.DefaultClient.Do(req)
+	client := &http.Client{Timeout: timeout}
+	resp, err := client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("fetch openapi spec: %w", err)
 	}
