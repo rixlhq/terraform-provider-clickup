@@ -187,8 +187,8 @@ func (r *genericResource) updateBodyValue(_ context.Context, merged, plan tftype
 	return tftypes.NewValue(merged.Type(), vals), nil
 }
 
-// resolveUnknownsToNull converts unknown attributes inside an object value to null
-// so resources with skipRead do not leave unknown values in state after Create/Update.
+// resolveUnknownsToNull recursively converts unknown values inside objects and collections
+// to null so Create/Read/Update never return nested unknown values to Terraform.
 func resolveUnknownsToNull(v tftypes.Value) tftypes.Value {
 	if !v.IsKnown() {
 		return tftypes.NewValue(v.Type(), nil)
@@ -196,10 +196,24 @@ func resolveUnknownsToNull(v tftypes.Value) tftypes.Value {
 	if v.IsNull() {
 		return v
 	}
-	objType, ok := v.Type().(tftypes.Object)
-	if !ok {
-		return v
+	switch t := v.Type().(type) {
+	case tftypes.Object:
+		return resolveUnknownsInObject(t, v)
+	case tftypes.List, tftypes.Set, tftypes.Tuple:
+		var elems []tftypes.Value
+		if err := v.As(&elems); err != nil {
+			return v
+		}
+		resolved := make([]tftypes.Value, len(elems))
+		for i, e := range elems {
+			resolved[i] = resolveUnknownsToNull(e)
+		}
+		return tftypes.NewValue(t, resolved)
 	}
+	return v
+}
+
+func resolveUnknownsInObject(objType tftypes.Object, v tftypes.Value) tftypes.Value {
 	obj, err := asObject(v)
 	if err != nil {
 		return v

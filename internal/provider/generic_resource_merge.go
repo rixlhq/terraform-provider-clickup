@@ -20,7 +20,7 @@ func mergeTfValues(base, latest tftypes.Value) (tftypes.Value, error) {
 		return tftypes.NewValue(latest.Type(), nil), nil
 	}
 	if !base.IsKnown() || base.IsNull() || !base.Type().Is(latest.Type()) {
-		return latest, nil
+		return resolveUnknownsToNull(latest), nil
 	}
 
 	switch t := latest.Type().(type) {
@@ -30,9 +30,9 @@ func mergeTfValues(base, latest tftypes.Value) (tftypes.Value, error) {
 		// Keep a known empty collection, but fall back to base when the API
 		// returns a non-empty collection that only contains nulls.
 		if allElementsNull(latest) {
-			return base, nil
+			return resolveUnknownsToNull(base), nil
 		}
-		return latest, nil
+		return resolveUnknownsToNull(latest), nil
 	}
 
 	return latest, nil
