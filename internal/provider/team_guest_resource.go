@@ -2,7 +2,9 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -14,9 +16,8 @@ import (
 )
 
 // --- team_guest (hand-written) ---
-// The invite POST returns { "team": { "members": [...] } } where the last
-// member is the newly invited guest. The generic resource cannot extract
-// the ID from this nested structure.
+// The invite POST returns { "team": { "members": [...] } }. The generic
+// resource cannot extract the ID from this nested structure.
 
 func newTeamGuestResource() resource.Resource {
 	return &teamGuestResource{}
@@ -63,6 +64,29 @@ func (r *teamGuestResource) Configure(_ context.Context, req resource.ConfigureR
 	r.client = pd.ClickUp
 }
 
+func guestPermissionBody(plan teamGuestModel) map[string]any {
+	body := map[string]any{}
+	if !plan.CanEditTags.IsNull() && !plan.CanEditTags.IsUnknown() {
+		body["can_edit_tags"] = plan.CanEditTags.ValueBool()
+	}
+	if !plan.CanSeeTimeSpent.IsNull() && !plan.CanSeeTimeSpent.IsUnknown() {
+		body["can_see_time_spent"] = plan.CanSeeTimeSpent.ValueBool()
+	}
+	if !plan.CanSeeTimeEstimated.IsNull() && !plan.CanSeeTimeEstimated.IsUnknown() {
+		body["can_see_time_estimated"] = plan.CanSeeTimeEstimated.ValueBool()
+	}
+	if !plan.CanCreateViews.IsNull() && !plan.CanCreateViews.IsUnknown() {
+		body["can_create_views"] = plan.CanCreateViews.ValueBool()
+	}
+	if !plan.CanSeePointsEstimated.IsNull() && !plan.CanSeePointsEstimated.IsUnknown() {
+		body["can_see_points_estimated"] = plan.CanSeePointsEstimated.ValueBool()
+	}
+	if !plan.CustomRoleID.IsNull() && !plan.CustomRoleID.IsUnknown() {
+		body["custom_role_id"] = plan.CustomRoleID.ValueInt64()
+	}
+	return body
+}
+
 // Create invites a guest to the ClickUp team.
 func (r *teamGuestResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	if r.client == nil {
@@ -75,51 +99,87 @@ func (r *teamGuestResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	body := map[string]any{"email": plan.Email.ValueString()}
-	if !plan.CanEditTags.IsNull() {
-		body["can_edit_tags"] = plan.CanEditTags.ValueBool()
-	}
-	if !plan.CanSeeTimeSpent.IsNull() {
-		body["can_see_time_spent"] = plan.CanSeeTimeSpent.ValueBool()
-	}
-	if !plan.CanSeeTimeEstimated.IsNull() {
-		body["can_see_time_estimated"] = plan.CanSeeTimeEstimated.ValueBool()
-	}
-	if !plan.CanCreateViews.IsNull() {
-		body["can_create_views"] = plan.CanCreateViews.ValueBool()
-	}
-	if !plan.CanSeePointsEstimated.IsNull() {
-		body["can_see_points_estimated"] = plan.CanSeePointsEstimated.ValueBool()
-	}
-	if !plan.CustomRoleID.IsNull() {
-		body["custom_role_id"] = plan.CustomRoleID.ValueInt64()
-	}
+	body := guestPermissionBody(plan)
+	body["email"] = plan.Email.ValueString()
 
-	path := "/v2/team/" + plan.TeamID.ValueString() + "/guest"
-	raw, err := r.client.Post(ctx, path, mustJSON(body))
+	apiPath := "/v2/team/" + plan.TeamID.ValueString() + "/guest"
+	raw, err := r.client.Post(ctx, apiPath, mustJSON(body))
 	if err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		return
 	}
 
-	guestID, err := extractGuestIDFromTeamResponse(raw)
+	member, err := extractMemberFromTeamResponse(raw, plan.Email.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Create Response Error", fmt.Sprintf("could not extract guest_id: %s", err))
 		return
 	}
-	plan.GuestID = types.StringValue(guestID)
+	plan.GuestID = types.StringValue(strconv.FormatInt(member.User.ID, 10))
+	plan.CanEditTags = resolveUnknownBool(plan.CanEditTags, member.CanEditTags)
+	plan.CanSeeTimeSpent = resolveUnknownBool(plan.CanSeeTimeSpent, member.CanSeeTimeSpent)
+	plan.CanSeeTimeEstimated = resolveUnknownBool(plan.CanSeeTimeEstimated, member.CanSeeTimeEstimated)
+	plan.CanCreateViews = resolveUnknownBool(plan.CanCreateViews, member.CanCreateViews)
+	plan.CanSeePointsEstimated = resolveUnknownBool(plan.CanSeePointsEstimated, member.CanSeePointsEstimated)
+	if plan.CustomRoleID.IsUnknown() {
+		if member.User.CustomRole != nil && member.User.CustomRole.ID != nil {
+			plan.CustomRoleID = types.Int64Value(*member.User.CustomRole.ID)
+		} else {
+			plan.CustomRoleID = types.Int64Null()
+		}
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-// Read reads the team guest state.
+// Read refreshes the team guest state from ClickUp.
 func (r *teamGuestResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	if r.client == nil {
+		resp.Diagnostics.AddError("Missing ClickUp Client", "Configure the provider with api_token.")
+		return
+	}
 	var state teamGuestModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	// Guest GET has no defined schema; return state as-is.
+
+	apiPath := "/v2/team/" + state.TeamID.ValueString() + "/guest/" + state.GuestID.ValueString()
+	raw, err := r.client.Get(ctx, apiPath, nil)
+	if err != nil {
+		if clickupclient.IsNotFound(err) {
+			resp.State.RemoveResource(ctx)
+			return
+		}
+		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
+		return
+	}
+
+	var payload struct {
+		Guest teamMemberEntry `json:"guest"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		resp.Diagnostics.AddError("Read Response Error", fmt.Sprintf("could not decode guest response: %s", err))
+		return
+	}
+
+	g := payload.Guest
+	if g.User.ID != 0 {
+		state.GuestID = types.StringValue(strconv.FormatInt(g.User.ID, 10))
+	}
+	if g.User.Email != "" {
+		state.Email = types.StringValue(g.User.Email)
+	}
+	state.CanEditTags = resolveUnknownBool(state.CanEditTags, g.CanEditTags)
+	state.CanSeeTimeSpent = resolveUnknownBool(state.CanSeeTimeSpent, g.CanSeeTimeSpent)
+	state.CanSeeTimeEstimated = resolveUnknownBool(state.CanSeeTimeEstimated, g.CanSeeTimeEstimated)
+	state.CanCreateViews = resolveUnknownBool(state.CanCreateViews, g.CanCreateViews)
+	state.CanSeePointsEstimated = resolveUnknownBool(state.CanSeePointsEstimated, g.CanSeePointsEstimated)
+	if g.User.CustomRole != nil && g.User.CustomRole.ID != nil {
+		state.CustomRoleID = types.Int64Value(*g.User.CustomRole.ID)
+	} else {
+		state.CustomRoleID = types.Int64Null()
+	}
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -129,37 +189,25 @@ func (r *teamGuestResource) Update(ctx context.Context, req resource.UpdateReque
 		resp.Diagnostics.AddError("Missing ClickUp Client", "Configure the provider with api_token.")
 		return
 	}
-	var plan teamGuestModel
+	var state, plan teamGuestModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	body := map[string]any{}
-	if !plan.CanEditTags.IsNull() {
-		body["can_edit_tags"] = plan.CanEditTags.ValueBool()
-	}
-	if !plan.CanSeeTimeSpent.IsNull() {
-		body["can_see_time_spent"] = plan.CanSeeTimeSpent.ValueBool()
-	}
-	if !plan.CanSeeTimeEstimated.IsNull() {
-		body["can_see_time_estimated"] = plan.CanSeeTimeEstimated.ValueBool()
-	}
-	if !plan.CanCreateViews.IsNull() {
-		body["can_create_views"] = plan.CanCreateViews.ValueBool()
-	}
-	if !plan.CanSeePointsEstimated.IsNull() {
-		body["can_see_points_estimated"] = plan.CanSeePointsEstimated.ValueBool()
-	}
-	if !plan.CustomRoleID.IsNull() {
-		body["custom_role_id"] = plan.CustomRoleID.ValueInt64()
-	}
-
-	path := "/v2/team/" + plan.TeamID.ValueString() + "/guest/" + plan.GuestID.ValueString()
-	if _, err := r.client.Put(ctx, path, mustJSON(body)); err != nil {
+	body := guestPermissionBody(plan)
+	apiPath := "/v2/team/" + plan.TeamID.ValueString() + "/guest/" + plan.GuestID.ValueString()
+	if _, err := r.client.Put(ctx, apiPath, mustJSON(body)); err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		return
 	}
+	plan.CanEditTags = resolveUnknownBoolWithState(plan.CanEditTags, state.CanEditTags)
+	plan.CanSeeTimeSpent = resolveUnknownBoolWithState(plan.CanSeeTimeSpent, state.CanSeeTimeSpent)
+	plan.CanSeeTimeEstimated = resolveUnknownBoolWithState(plan.CanSeeTimeEstimated, state.CanSeeTimeEstimated)
+	plan.CanCreateViews = resolveUnknownBoolWithState(plan.CanCreateViews, state.CanCreateViews)
+	plan.CanSeePointsEstimated = resolveUnknownBoolWithState(plan.CanSeePointsEstimated, state.CanSeePointsEstimated)
+	plan.CustomRoleID = resolveUnknownInt64WithState(plan.CustomRoleID, state.CustomRoleID)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -174,8 +222,8 @@ func (r *teamGuestResource) Delete(ctx context.Context, req resource.DeleteReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	path := "/v2/team/" + state.TeamID.ValueString() + "/guest/" + state.GuestID.ValueString()
-	if _, err := r.client.Delete(ctx, path); err != nil {
+	apiPath := "/v2/team/" + state.TeamID.ValueString() + "/guest/" + state.GuestID.ValueString()
+	if _, err := r.client.Delete(ctx, apiPath); err != nil {
 		if !clickupclient.IsNotFound(err) {
 			resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		}

@@ -3,7 +3,6 @@ package provider
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -77,34 +76,92 @@ func (r *teamUserResource) Create(ctx context.Context, req resource.CreateReques
 		"email": plan.Email.ValueString(),
 		"admin": plan.Admin.ValueBool(),
 	}
-	if !plan.CustomRoleID.IsNull() {
+	if !plan.CustomRoleID.IsNull() && !plan.CustomRoleID.IsUnknown() {
 		body["custom_role_id"] = plan.CustomRoleID.ValueInt64()
 	}
 
-	path := "/v2/team/" + plan.TeamID.ValueString() + "/user"
-	raw, err := r.client.Post(ctx, path, mustJSON(body))
+	apiPath := "/v2/team/" + plan.TeamID.ValueString() + "/user"
+	raw, err := r.client.Post(ctx, apiPath, mustJSON(body))
 	if err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		return
 	}
 
-	userID, err := extractUserIDFromTeamResponse(raw)
+	member, err := extractMemberFromTeamResponse(raw, plan.Email.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Create Response Error", fmt.Sprintf("could not extract user_id: %s", err))
 		return
 	}
-	plan.UserID = types.StringValue(userID)
+	plan.UserID = types.StringValue(strconv.FormatInt(member.User.ID, 10))
+	if plan.Username.IsUnknown() {
+		if member.User.Username != "" {
+			plan.Username = types.StringValue(member.User.Username)
+		} else {
+			plan.Username = types.StringNull()
+		}
+	}
+	if plan.CustomRoleID.IsUnknown() {
+		if member.User.CustomRole != nil && member.User.CustomRole.ID != nil {
+			plan.CustomRoleID = types.Int64Value(*member.User.CustomRole.ID)
+		} else {
+			plan.CustomRoleID = types.Int64Null()
+		}
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-// Read reads the team user state.
+// Read refreshes the team user state from ClickUp.
 func (r *teamUserResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	if r.client == nil {
+		resp.Diagnostics.AddError("Missing ClickUp Client", "Configure the provider with api_token.")
+		return
+	}
 	var state teamUserModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	apiPath := "/v2/team/" + state.TeamID.ValueString() + "/user/" + state.UserID.ValueString()
+	raw, err := r.client.Get(ctx, apiPath, nil)
+	if err != nil {
+		if clickupclient.IsNotFound(err) {
+			resp.State.RemoveResource(ctx)
+			return
+		}
+		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
+		return
+	}
+
+	var payload struct {
+		Member teamMemberEntry `json:"member"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		resp.Diagnostics.AddError("Read Response Error", fmt.Sprintf("could not decode user response: %s", err))
+		return
+	}
+
+	u := payload.Member.User
+	if u.ID != 0 {
+		state.UserID = types.StringValue(strconv.FormatInt(u.ID, 10))
+	}
+	if u.Email != "" {
+		state.Email = types.StringValue(u.Email)
+	}
+	if u.Username != "" {
+		state.Username = types.StringValue(u.Username)
+	}
+	if u.Role != nil {
+		// Owner = 1, Admin = 2, Member = 3, Guest = 4
+		state.Admin = types.BoolValue(*u.Role == 1 || *u.Role == 2)
+	}
+	if u.CustomRole != nil && u.CustomRole.ID != nil {
+		state.CustomRoleID = types.Int64Value(*u.CustomRole.ID)
+	} else {
+		state.CustomRoleID = types.Int64Null()
+	}
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -114,25 +171,36 @@ func (r *teamUserResource) Update(ctx context.Context, req resource.UpdateReques
 		resp.Diagnostics.AddError("Missing ClickUp Client", "Configure the provider with api_token.")
 		return
 	}
-	var plan teamUserModel
+	var state, plan teamUserModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	body := map[string]any{
-		"username": plan.Username.ValueString(),
-		"admin":    plan.Admin.ValueBool(),
+		"admin": plan.Admin.ValueBool(),
 	}
-	if !plan.CustomRoleID.IsNull() {
+	if !plan.Username.IsNull() && !plan.Username.IsUnknown() && plan.Username.ValueString() != "" {
+		body["username"] = plan.Username.ValueString()
+	}
+	if !plan.CustomRoleID.IsNull() && !plan.CustomRoleID.IsUnknown() {
 		body["custom_role_id"] = plan.CustomRoleID.ValueInt64()
 	}
 
-	path := "/v2/team/" + plan.TeamID.ValueString() + "/user/" + plan.UserID.ValueString()
-	if _, err := r.client.Put(ctx, path, mustJSON(body)); err != nil {
+	apiPath := "/v2/team/" + plan.TeamID.ValueString() + "/user/" + plan.UserID.ValueString()
+	if _, err := r.client.Put(ctx, apiPath, mustJSON(body)); err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		return
 	}
+	if plan.Username.IsUnknown() {
+		if !state.Username.IsUnknown() {
+			plan.Username = state.Username
+		} else {
+			plan.Username = types.StringNull()
+		}
+	}
+	plan.CustomRoleID = resolveUnknownInt64WithState(plan.CustomRoleID, state.CustomRoleID)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -147,49 +215,12 @@ func (r *teamUserResource) Delete(ctx context.Context, req resource.DeleteReques
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	path := "/v2/team/" + state.TeamID.ValueString() + "/user/" + state.UserID.ValueString()
-	if _, err := r.client.Delete(ctx, path); err != nil {
+	apiPath := "/v2/team/" + state.TeamID.ValueString() + "/user/" + state.UserID.ValueString()
+	if _, err := r.client.Delete(ctx, apiPath); err != nil {
 		if !clickupclient.IsNotFound(err) {
 			resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		}
 	}
-}
-
-// --- helpers ---
-
-//nolint:errchkjson // map[string]any is safe to marshal
-func mustJSON(v map[string]any) []byte {
-	b, _ := json.Marshal(v)
-	return b
-}
-
-// extractGuestIDFromTeamResponse extracts the guest ID from the invite response.
-// The response is { "team": { "members": [{ "user": { "id": 123 }, ... }] } }.
-// The last member is the newly invited guest.
-func extractGuestIDFromTeamResponse(raw []byte) (string, error) {
-	var resp struct {
-		Team struct {
-			Members []struct {
-				User struct {
-					ID int64 `json:"id"`
-				} `json:"user"`
-			} `json:"members"`
-		} `json:"team"`
-	}
-	if err := json.Unmarshal(raw, &resp); err != nil {
-		return "", fmt.Errorf("decoding response: %w", err)
-	}
-	if len(resp.Team.Members) == 0 {
-		return "", errors.New("team.members is empty")
-	}
-	last := resp.Team.Members[len(resp.Team.Members)-1]
-	return strconv.FormatInt(last.User.ID, 10), nil
-}
-
-// extractUserIDFromTeamResponse extracts the user ID from the invite response.
-// Same structure as guest: { "team": { "members": [{ "user": { "id": 123 } }] } }.
-func extractUserIDFromTeamResponse(raw []byte) (string, error) {
-	return extractGuestIDFromTeamResponse(raw) // same structure
 }
 
 // ImportState imports an existing team user using team_id:user_id format.
