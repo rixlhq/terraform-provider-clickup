@@ -4,17 +4,1112 @@ package clickupv3
 
 import (
 	"net/url"
+	"time"
 
 	"github.com/go-faster/errors"
 	"github.com/go-faster/jx"
+	ht "github.com/ogen-go/ogen/http"
 )
+
+// The new AI Skill.
+// Ref: #/components/schemas/AiCreateSkill201Response
+type AiCreateSkill201Response struct {
+	Data AiSkill `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *AiCreateSkill201Response) GetData() AiSkill {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *AiCreateSkill201Response) SetData(val AiSkill) {
+	s.Data = val
+}
+
+func (*AiCreateSkill201Response) createSkillRes() {}
+
+// Ref: #/components/schemas/AiCreateSkillRequest
+type AiCreateSkillRequest struct {
+	// The category of a top-level Skill: an option name of the Workspace Category dropdown, matched
+	// case-insensitively without its leading emoji. Not accepted on a sub-skill.
+	Category OptString `json:"category"`
+	// The instructions of the Skill, as Markdown.
+	Instructions string `json:"instructions"`
+	// The name of the Skill.
+	Name string `json:"name"`
+	// The ID of the Skill to create this one under, making it a direct sub-skill. Omit it for a top-level
+	// Skill.
+	ParentID OptString `json:"parent_id"`
+	// The status the Skill starts in. A draft is visible only to you, so a sub-skill of a shared Skill is
+	// usually created active.
+	Status OptAiCreateSkillRequestStatus `json:"status"`
+	// A short description of what the Skill does. Empty when omitted.
+	Summary OptString `json:"summary"`
+}
+
+// GetCategory returns the value of Category.
+func (s *AiCreateSkillRequest) GetCategory() OptString {
+	return s.Category
+}
+
+// GetInstructions returns the value of Instructions.
+func (s *AiCreateSkillRequest) GetInstructions() string {
+	return s.Instructions
+}
+
+// GetName returns the value of Name.
+func (s *AiCreateSkillRequest) GetName() string {
+	return s.Name
+}
+
+// GetParentID returns the value of ParentID.
+func (s *AiCreateSkillRequest) GetParentID() OptString {
+	return s.ParentID
+}
+
+// GetStatus returns the value of Status.
+func (s *AiCreateSkillRequest) GetStatus() OptAiCreateSkillRequestStatus {
+	return s.Status
+}
+
+// GetSummary returns the value of Summary.
+func (s *AiCreateSkillRequest) GetSummary() OptString {
+	return s.Summary
+}
+
+// SetCategory sets the value of Category.
+func (s *AiCreateSkillRequest) SetCategory(val OptString) {
+	s.Category = val
+}
+
+// SetInstructions sets the value of Instructions.
+func (s *AiCreateSkillRequest) SetInstructions(val string) {
+	s.Instructions = val
+}
+
+// SetName sets the value of Name.
+func (s *AiCreateSkillRequest) SetName(val string) {
+	s.Name = val
+}
+
+// SetParentID sets the value of ParentID.
+func (s *AiCreateSkillRequest) SetParentID(val OptString) {
+	s.ParentID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AiCreateSkillRequest) SetStatus(val OptAiCreateSkillRequestStatus) {
+	s.Status = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *AiCreateSkillRequest) SetSummary(val OptString) {
+	s.Summary = val
+}
+
+// The status the Skill starts in. A draft is visible only to you, so a sub-skill of a shared Skill is
+// usually created active.
+type AiCreateSkillRequestStatus string
+
+const (
+	AiCreateSkillRequestStatusDraft  AiCreateSkillRequestStatus = "draft"
+	AiCreateSkillRequestStatusActive AiCreateSkillRequestStatus = "active"
+)
+
+// AllValues returns all AiCreateSkillRequestStatus values.
+func (AiCreateSkillRequestStatus) AllValues() []AiCreateSkillRequestStatus {
+	return []AiCreateSkillRequestStatus{
+		AiCreateSkillRequestStatusDraft,
+		AiCreateSkillRequestStatusActive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AiCreateSkillRequestStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case AiCreateSkillRequestStatusDraft:
+		return []byte(s), nil
+	case AiCreateSkillRequestStatusActive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AiCreateSkillRequestStatus) UnmarshalText(data []byte) error {
+	switch AiCreateSkillRequestStatus(data) {
+	case AiCreateSkillRequestStatusDraft:
+		*s = AiCreateSkillRequestStatusDraft
+		return nil
+	case AiCreateSkillRequestStatusActive:
+		*s = AiCreateSkillRequestStatusActive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AiCreateSkillWorkspaceIdPath string
+
+type AiDeleteSkillSkillIdPath string
+
+type AiDeleteSkillWorkspaceIdPath string
+
+// The AI Skill.
+// Ref: #/components/schemas/AiGetSkill200Response
+type AiGetSkill200Response struct {
+	Data AiSkill `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *AiGetSkill200Response) GetData() AiSkill {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *AiGetSkill200Response) SetData(val AiSkill) {
+	s.Data = val
+}
+
+func (*AiGetSkill200Response) getSkillRes() {}
+
+type AiGetSkillSkillIdPath string
+
+type AiGetSkillWorkspaceIdPath string
+
+// Merged schema.
+// Ref: #/components/schemas/AiListSkills200Response
+type AiListSkills200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string           `json:"next_cursor"`
+	Data       []AiSkillSummary `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *AiListSkills200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *AiListSkills200Response) GetData() []AiSkillSummary {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *AiListSkills200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *AiListSkills200Response) SetData(val []AiSkillSummary) {
+	s.Data = val
+}
+
+func (*AiListSkills200Response) listSkillsRes() {}
+
+type AiListSkillsCategoryQuery string
+
+type AiListSkillsCreatorIdQuery string
+
+type AiListSkillsLimitQuery int
+
+type AiListSkillsQueryQuery string
+
+// Ref: #/components/schemas/AiListSkillsStatusQuery
+type AiListSkillsStatusQuery string
+
+const (
+	AiListSkillsStatusQueryDraft    AiListSkillsStatusQuery = "draft"
+	AiListSkillsStatusQueryActive   AiListSkillsStatusQuery = "active"
+	AiListSkillsStatusQueryDisabled AiListSkillsStatusQuery = "disabled"
+)
+
+// AllValues returns all AiListSkillsStatusQuery values.
+func (AiListSkillsStatusQuery) AllValues() []AiListSkillsStatusQuery {
+	return []AiListSkillsStatusQuery{
+		AiListSkillsStatusQueryDraft,
+		AiListSkillsStatusQueryActive,
+		AiListSkillsStatusQueryDisabled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AiListSkillsStatusQuery) MarshalText() ([]byte, error) {
+	switch s {
+	case AiListSkillsStatusQueryDraft:
+		return []byte(s), nil
+	case AiListSkillsStatusQueryActive:
+		return []byte(s), nil
+	case AiListSkillsStatusQueryDisabled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AiListSkillsStatusQuery) UnmarshalText(data []byte) error {
+	switch AiListSkillsStatusQuery(data) {
+	case AiListSkillsStatusQueryDraft:
+		*s = AiListSkillsStatusQueryDraft
+		return nil
+	case AiListSkillsStatusQueryActive:
+		*s = AiListSkillsStatusQueryActive
+		return nil
+	case AiListSkillsStatusQueryDisabled:
+		*s = AiListSkillsStatusQueryDisabled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AiListSkillsWorkspaceIdPath string
+
+// Ref: #/components/schemas/AiPublicApiErrorResponse
+type AiPublicApiErrorResponse struct {
+	// The message describing the error.
+	Message string `json:"message"`
+	// The HTTP Status code for the error.
+	Status int `json:"status"`
+	// The time of the error (Unix epoch milliseconds timestamp).
+	Timestamp int `json:"timestamp"`
+	// Unique trace ID for tracking the request. Used for troubleshooting errors.
+	TraceID NilString `json:"trace_id"`
+}
+
+// GetMessage returns the value of Message.
+func (s *AiPublicApiErrorResponse) GetMessage() string {
+	return s.Message
+}
+
+// GetStatus returns the value of Status.
+func (s *AiPublicApiErrorResponse) GetStatus() int {
+	return s.Status
+}
+
+// GetTimestamp returns the value of Timestamp.
+func (s *AiPublicApiErrorResponse) GetTimestamp() int {
+	return s.Timestamp
+}
+
+// GetTraceID returns the value of TraceID.
+func (s *AiPublicApiErrorResponse) GetTraceID() NilString {
+	return s.TraceID
+}
+
+// SetMessage sets the value of Message.
+func (s *AiPublicApiErrorResponse) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AiPublicApiErrorResponse) SetStatus(val int) {
+	s.Status = val
+}
+
+// SetTimestamp sets the value of Timestamp.
+func (s *AiPublicApiErrorResponse) SetTimestamp(val int) {
+	s.Timestamp = val
+}
+
+// SetTraceID sets the value of TraceID.
+func (s *AiPublicApiErrorResponse) SetTraceID(val NilString) {
+	s.TraceID = val
+}
+
+// AiPublicApiErrorResponseStatusCode wraps AiPublicApiErrorResponse with StatusCode.
+type AiPublicApiErrorResponseStatusCode struct {
+	StatusCode int
+	Response   AiPublicApiErrorResponse
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *AiPublicApiErrorResponseStatusCode) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// GetResponse returns the value of Response.
+func (s *AiPublicApiErrorResponseStatusCode) GetResponse() AiPublicApiErrorResponse {
+	return s.Response
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *AiPublicApiErrorResponseStatusCode) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AiPublicApiErrorResponseStatusCode) SetResponse(val AiPublicApiErrorResponse) {
+	s.Response = val
+}
+
+func (*AiPublicApiErrorResponseStatusCode) createSkillRes() {}
+func (*AiPublicApiErrorResponseStatusCode) deleteSkillRes() {}
+func (*AiPublicApiErrorResponseStatusCode) getSkillRes()    {}
+func (*AiPublicApiErrorResponseStatusCode) listSkillsRes()  {}
+func (*AiPublicApiErrorResponseStatusCode) updateSkillRes() {}
+
+// Ref: #/components/schemas/AiSkill
+type AiSkill struct {
+	// The category of a top-level Skill, as the option name of the Workspace Category dropdown without its
+	// leading emoji. Omitted when no category is set, and always omitted on sub-skills.
+	Category OptString `json:"category"`
+	// The ID of the user who created the Skill.
+	CreatorID string `json:"creator_id"`
+	// When the Skill was created, in milliseconds since the Unix epoch.
+	DateCreated int `json:"date_created"`
+	// When the Skill was last updated, in milliseconds since the Unix epoch.
+	DateUpdated int `json:"date_updated"`
+	// The number of files attached to the Skill, including any you cannot download.
+	FileCount int `json:"file_count"`
+	// The files attached to this Skill that you can download, in upload order, at most 100. Can be fewer
+	// than file_count.
+	Files []AiSkillFile `json:"files"`
+	// The ID of the Skill.
+	ID string `json:"id"`
+	// The instructions of the Skill, as Markdown.
+	Instructions string `json:"instructions"`
+	// The name of the Skill.
+	Name string `json:"name"`
+	// The ID of the direct parent Skill. Present on a sub-skill whose parent you can read, omitted on
+	// top-level Skills.
+	ParentID OptString `json:"parent_id"`
+	// The status of the Skill.
+	Status AiSkillStatus `json:"status"`
+	// The number of direct sub-skills you can read.
+	SubSkillCount int `json:"sub_skill_count"`
+	// The direct sub-skills you can read, in creation order, at most 100. Read each one with Get Skill.
+	SubSkills []AiSubSkillLink `json:"sub_skills"`
+	// A short description of what the Skill does. Empty when none is set.
+	Summary string `json:"summary"`
+	// An opaque value that changes whenever the Skill, any sub-skill at any depth or any of their files
+	// changes. Compare it for equality to decide whether to re-read a Skill; never parse it.
+	VersionID string `json:"version_id"`
+}
+
+// GetCategory returns the value of Category.
+func (s *AiSkill) GetCategory() OptString {
+	return s.Category
+}
+
+// GetCreatorID returns the value of CreatorID.
+func (s *AiSkill) GetCreatorID() string {
+	return s.CreatorID
+}
+
+// GetDateCreated returns the value of DateCreated.
+func (s *AiSkill) GetDateCreated() int {
+	return s.DateCreated
+}
+
+// GetDateUpdated returns the value of DateUpdated.
+func (s *AiSkill) GetDateUpdated() int {
+	return s.DateUpdated
+}
+
+// GetFileCount returns the value of FileCount.
+func (s *AiSkill) GetFileCount() int {
+	return s.FileCount
+}
+
+// GetFiles returns the value of Files.
+func (s *AiSkill) GetFiles() []AiSkillFile {
+	return s.Files
+}
+
+// GetID returns the value of ID.
+func (s *AiSkill) GetID() string {
+	return s.ID
+}
+
+// GetInstructions returns the value of Instructions.
+func (s *AiSkill) GetInstructions() string {
+	return s.Instructions
+}
+
+// GetName returns the value of Name.
+func (s *AiSkill) GetName() string {
+	return s.Name
+}
+
+// GetParentID returns the value of ParentID.
+func (s *AiSkill) GetParentID() OptString {
+	return s.ParentID
+}
+
+// GetStatus returns the value of Status.
+func (s *AiSkill) GetStatus() AiSkillStatus {
+	return s.Status
+}
+
+// GetSubSkillCount returns the value of SubSkillCount.
+func (s *AiSkill) GetSubSkillCount() int {
+	return s.SubSkillCount
+}
+
+// GetSubSkills returns the value of SubSkills.
+func (s *AiSkill) GetSubSkills() []AiSubSkillLink {
+	return s.SubSkills
+}
+
+// GetSummary returns the value of Summary.
+func (s *AiSkill) GetSummary() string {
+	return s.Summary
+}
+
+// GetVersionID returns the value of VersionID.
+func (s *AiSkill) GetVersionID() string {
+	return s.VersionID
+}
+
+// SetCategory sets the value of Category.
+func (s *AiSkill) SetCategory(val OptString) {
+	s.Category = val
+}
+
+// SetCreatorID sets the value of CreatorID.
+func (s *AiSkill) SetCreatorID(val string) {
+	s.CreatorID = val
+}
+
+// SetDateCreated sets the value of DateCreated.
+func (s *AiSkill) SetDateCreated(val int) {
+	s.DateCreated = val
+}
+
+// SetDateUpdated sets the value of DateUpdated.
+func (s *AiSkill) SetDateUpdated(val int) {
+	s.DateUpdated = val
+}
+
+// SetFileCount sets the value of FileCount.
+func (s *AiSkill) SetFileCount(val int) {
+	s.FileCount = val
+}
+
+// SetFiles sets the value of Files.
+func (s *AiSkill) SetFiles(val []AiSkillFile) {
+	s.Files = val
+}
+
+// SetID sets the value of ID.
+func (s *AiSkill) SetID(val string) {
+	s.ID = val
+}
+
+// SetInstructions sets the value of Instructions.
+func (s *AiSkill) SetInstructions(val string) {
+	s.Instructions = val
+}
+
+// SetName sets the value of Name.
+func (s *AiSkill) SetName(val string) {
+	s.Name = val
+}
+
+// SetParentID sets the value of ParentID.
+func (s *AiSkill) SetParentID(val OptString) {
+	s.ParentID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AiSkill) SetStatus(val AiSkillStatus) {
+	s.Status = val
+}
+
+// SetSubSkillCount sets the value of SubSkillCount.
+func (s *AiSkill) SetSubSkillCount(val int) {
+	s.SubSkillCount = val
+}
+
+// SetSubSkills sets the value of SubSkills.
+func (s *AiSkill) SetSubSkills(val []AiSubSkillLink) {
+	s.SubSkills = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *AiSkill) SetSummary(val string) {
+	s.Summary = val
+}
+
+// SetVersionID sets the value of VersionID.
+func (s *AiSkill) SetVersionID(val string) {
+	s.VersionID = val
+}
+
+// Ref: #/components/schemas/AiSkillFile
+type AiSkillFile struct {
+	// When the file was last updated, in milliseconds since the Unix epoch.
+	DateUpdated int `json:"date_updated"`
+	// The ID of the file.
+	ID string `json:"id"`
+	// The MIME type of the file.
+	MimeType string `json:"mime_type"`
+	// The file name.
+	Name string `json:"name"`
+	// The size of the file in bytes.
+	Size int `json:"size"`
+	// The URL to download the file from.
+	URL string `json:"url"`
+}
+
+// GetDateUpdated returns the value of DateUpdated.
+func (s *AiSkillFile) GetDateUpdated() int {
+	return s.DateUpdated
+}
+
+// GetID returns the value of ID.
+func (s *AiSkillFile) GetID() string {
+	return s.ID
+}
+
+// GetMimeType returns the value of MimeType.
+func (s *AiSkillFile) GetMimeType() string {
+	return s.MimeType
+}
+
+// GetName returns the value of Name.
+func (s *AiSkillFile) GetName() string {
+	return s.Name
+}
+
+// GetSize returns the value of Size.
+func (s *AiSkillFile) GetSize() int {
+	return s.Size
+}
+
+// GetURL returns the value of URL.
+func (s *AiSkillFile) GetURL() string {
+	return s.URL
+}
+
+// SetDateUpdated sets the value of DateUpdated.
+func (s *AiSkillFile) SetDateUpdated(val int) {
+	s.DateUpdated = val
+}
+
+// SetID sets the value of ID.
+func (s *AiSkillFile) SetID(val string) {
+	s.ID = val
+}
+
+// SetMimeType sets the value of MimeType.
+func (s *AiSkillFile) SetMimeType(val string) {
+	s.MimeType = val
+}
+
+// SetName sets the value of Name.
+func (s *AiSkillFile) SetName(val string) {
+	s.Name = val
+}
+
+// SetSize sets the value of Size.
+func (s *AiSkillFile) SetSize(val int) {
+	s.Size = val
+}
+
+// SetURL sets the value of URL.
+func (s *AiSkillFile) SetURL(val string) {
+	s.URL = val
+}
+
+// The status of the Skill.
+type AiSkillStatus string
+
+const (
+	AiSkillStatusDraft    AiSkillStatus = "draft"
+	AiSkillStatusActive   AiSkillStatus = "active"
+	AiSkillStatusDisabled AiSkillStatus = "disabled"
+)
+
+// AllValues returns all AiSkillStatus values.
+func (AiSkillStatus) AllValues() []AiSkillStatus {
+	return []AiSkillStatus{
+		AiSkillStatusDraft,
+		AiSkillStatusActive,
+		AiSkillStatusDisabled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AiSkillStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case AiSkillStatusDraft:
+		return []byte(s), nil
+	case AiSkillStatusActive:
+		return []byte(s), nil
+	case AiSkillStatusDisabled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AiSkillStatus) UnmarshalText(data []byte) error {
+	switch AiSkillStatus(data) {
+	case AiSkillStatusDraft:
+		*s = AiSkillStatusDraft
+		return nil
+	case AiSkillStatusActive:
+		*s = AiSkillStatusActive
+		return nil
+	case AiSkillStatusDisabled:
+		*s = AiSkillStatusDisabled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AiSkillSummary
+type AiSkillSummary struct {
+	// The category of a top-level Skill, as the option name of the Workspace Category dropdown without its
+	// leading emoji. Omitted when no category is set, and always omitted on sub-skills.
+	Category OptString `json:"category"`
+	// The ID of the user who created the Skill.
+	CreatorID string `json:"creator_id"`
+	// When the Skill was created, in milliseconds since the Unix epoch.
+	DateCreated int `json:"date_created"`
+	// When the Skill was last updated, in milliseconds since the Unix epoch.
+	DateUpdated int `json:"date_updated"`
+	// The number of files attached to the Skill, including any you cannot download.
+	FileCount int `json:"file_count"`
+	// The ID of the Skill.
+	ID string `json:"id"`
+	// The name of the Skill.
+	Name string `json:"name"`
+	// The status of the Skill.
+	Status AiSkillSummaryStatus `json:"status"`
+	// The number of direct sub-skills you can read.
+	SubSkillCount int `json:"sub_skill_count"`
+	// A short description of what the Skill does. Empty when none is set.
+	Summary string `json:"summary"`
+	// An opaque value that changes whenever the Skill, any sub-skill at any depth or any of their files
+	// changes. Compare it for equality to decide whether to re-read a Skill; never parse it.
+	VersionID string `json:"version_id"`
+}
+
+// GetCategory returns the value of Category.
+func (s *AiSkillSummary) GetCategory() OptString {
+	return s.Category
+}
+
+// GetCreatorID returns the value of CreatorID.
+func (s *AiSkillSummary) GetCreatorID() string {
+	return s.CreatorID
+}
+
+// GetDateCreated returns the value of DateCreated.
+func (s *AiSkillSummary) GetDateCreated() int {
+	return s.DateCreated
+}
+
+// GetDateUpdated returns the value of DateUpdated.
+func (s *AiSkillSummary) GetDateUpdated() int {
+	return s.DateUpdated
+}
+
+// GetFileCount returns the value of FileCount.
+func (s *AiSkillSummary) GetFileCount() int {
+	return s.FileCount
+}
+
+// GetID returns the value of ID.
+func (s *AiSkillSummary) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AiSkillSummary) GetName() string {
+	return s.Name
+}
+
+// GetStatus returns the value of Status.
+func (s *AiSkillSummary) GetStatus() AiSkillSummaryStatus {
+	return s.Status
+}
+
+// GetSubSkillCount returns the value of SubSkillCount.
+func (s *AiSkillSummary) GetSubSkillCount() int {
+	return s.SubSkillCount
+}
+
+// GetSummary returns the value of Summary.
+func (s *AiSkillSummary) GetSummary() string {
+	return s.Summary
+}
+
+// GetVersionID returns the value of VersionID.
+func (s *AiSkillSummary) GetVersionID() string {
+	return s.VersionID
+}
+
+// SetCategory sets the value of Category.
+func (s *AiSkillSummary) SetCategory(val OptString) {
+	s.Category = val
+}
+
+// SetCreatorID sets the value of CreatorID.
+func (s *AiSkillSummary) SetCreatorID(val string) {
+	s.CreatorID = val
+}
+
+// SetDateCreated sets the value of DateCreated.
+func (s *AiSkillSummary) SetDateCreated(val int) {
+	s.DateCreated = val
+}
+
+// SetDateUpdated sets the value of DateUpdated.
+func (s *AiSkillSummary) SetDateUpdated(val int) {
+	s.DateUpdated = val
+}
+
+// SetFileCount sets the value of FileCount.
+func (s *AiSkillSummary) SetFileCount(val int) {
+	s.FileCount = val
+}
+
+// SetID sets the value of ID.
+func (s *AiSkillSummary) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AiSkillSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AiSkillSummary) SetStatus(val AiSkillSummaryStatus) {
+	s.Status = val
+}
+
+// SetSubSkillCount sets the value of SubSkillCount.
+func (s *AiSkillSummary) SetSubSkillCount(val int) {
+	s.SubSkillCount = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *AiSkillSummary) SetSummary(val string) {
+	s.Summary = val
+}
+
+// SetVersionID sets the value of VersionID.
+func (s *AiSkillSummary) SetVersionID(val string) {
+	s.VersionID = val
+}
+
+// The status of the Skill.
+type AiSkillSummaryStatus string
+
+const (
+	AiSkillSummaryStatusDraft    AiSkillSummaryStatus = "draft"
+	AiSkillSummaryStatusActive   AiSkillSummaryStatus = "active"
+	AiSkillSummaryStatusDisabled AiSkillSummaryStatus = "disabled"
+)
+
+// AllValues returns all AiSkillSummaryStatus values.
+func (AiSkillSummaryStatus) AllValues() []AiSkillSummaryStatus {
+	return []AiSkillSummaryStatus{
+		AiSkillSummaryStatusDraft,
+		AiSkillSummaryStatusActive,
+		AiSkillSummaryStatusDisabled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AiSkillSummaryStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case AiSkillSummaryStatusDraft:
+		return []byte(s), nil
+	case AiSkillSummaryStatusActive:
+		return []byte(s), nil
+	case AiSkillSummaryStatusDisabled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AiSkillSummaryStatus) UnmarshalText(data []byte) error {
+	switch AiSkillSummaryStatus(data) {
+	case AiSkillSummaryStatusDraft:
+		*s = AiSkillSummaryStatusDraft
+		return nil
+	case AiSkillSummaryStatusActive:
+		*s = AiSkillSummaryStatusActive
+		return nil
+	case AiSkillSummaryStatusDisabled:
+		*s = AiSkillSummaryStatusDisabled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AiSubSkillLink
+type AiSubSkillLink struct {
+	// The ID of the sub-skill.
+	ID string `json:"id"`
+	// The name of the sub-skill.
+	Name string `json:"name"`
+	// The status of the sub-skill.
+	Status AiSubSkillLinkStatus `json:"status"`
+	// A short description of what the sub-skill does. Empty when none is set.
+	Summary string `json:"summary"`
+	// An opaque value that changes whenever the sub-skill or anything under it changes.
+	VersionID string `json:"version_id"`
+}
+
+// GetID returns the value of ID.
+func (s *AiSubSkillLink) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AiSubSkillLink) GetName() string {
+	return s.Name
+}
+
+// GetStatus returns the value of Status.
+func (s *AiSubSkillLink) GetStatus() AiSubSkillLinkStatus {
+	return s.Status
+}
+
+// GetSummary returns the value of Summary.
+func (s *AiSubSkillLink) GetSummary() string {
+	return s.Summary
+}
+
+// GetVersionID returns the value of VersionID.
+func (s *AiSubSkillLink) GetVersionID() string {
+	return s.VersionID
+}
+
+// SetID sets the value of ID.
+func (s *AiSubSkillLink) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AiSubSkillLink) SetName(val string) {
+	s.Name = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AiSubSkillLink) SetStatus(val AiSubSkillLinkStatus) {
+	s.Status = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *AiSubSkillLink) SetSummary(val string) {
+	s.Summary = val
+}
+
+// SetVersionID sets the value of VersionID.
+func (s *AiSubSkillLink) SetVersionID(val string) {
+	s.VersionID = val
+}
+
+// The status of the sub-skill.
+type AiSubSkillLinkStatus string
+
+const (
+	AiSubSkillLinkStatusDraft    AiSubSkillLinkStatus = "draft"
+	AiSubSkillLinkStatusActive   AiSubSkillLinkStatus = "active"
+	AiSubSkillLinkStatusDisabled AiSubSkillLinkStatus = "disabled"
+)
+
+// AllValues returns all AiSubSkillLinkStatus values.
+func (AiSubSkillLinkStatus) AllValues() []AiSubSkillLinkStatus {
+	return []AiSubSkillLinkStatus{
+		AiSubSkillLinkStatusDraft,
+		AiSubSkillLinkStatusActive,
+		AiSubSkillLinkStatusDisabled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AiSubSkillLinkStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case AiSubSkillLinkStatusDraft:
+		return []byte(s), nil
+	case AiSubSkillLinkStatusActive:
+		return []byte(s), nil
+	case AiSubSkillLinkStatusDisabled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AiSubSkillLinkStatus) UnmarshalText(data []byte) error {
+	switch AiSubSkillLinkStatus(data) {
+	case AiSubSkillLinkStatusDraft:
+		*s = AiSubSkillLinkStatusDraft
+		return nil
+	case AiSubSkillLinkStatusActive:
+		*s = AiSubSkillLinkStatusActive
+		return nil
+	case AiSubSkillLinkStatusDisabled:
+		*s = AiSubSkillLinkStatusDisabled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The updated AI Skill.
+// Ref: #/components/schemas/AiUpdateSkill200Response
+type AiUpdateSkill200Response struct {
+	Data AiSkill `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *AiUpdateSkill200Response) GetData() AiSkill {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *AiUpdateSkill200Response) SetData(val AiSkill) {
+	s.Data = val
+}
+
+func (*AiUpdateSkill200Response) updateSkillRes() {}
+
+// Ref: #/components/schemas/AiUpdateSkillRequest
+type AiUpdateSkillRequest struct {
+	// The new category of a top-level Skill: an option name of the Workspace Category dropdown, matched
+	// case-insensitively without its leading emoji. An empty string clears it. Not accepted on a
+	// sub-skill.
+	Category OptString `json:"category"`
+	// The new instructions of the Skill, as Markdown. They replace the current instructions.
+	Instructions OptString `json:"instructions"`
+	// The new name of the Skill.
+	Name OptString `json:"name"`
+	// The new status of the Skill: draft is visible only to its creator and can be set by the creator
+	// alone, active is loaded by Brain, disabled stays listed but Brain no longer loads it.
+	Status OptAiUpdateSkillRequestStatus `json:"status"`
+	// The new summary of the Skill. An empty string clears it.
+	Summary OptString `json:"summary"`
+}
+
+// GetCategory returns the value of Category.
+func (s *AiUpdateSkillRequest) GetCategory() OptString {
+	return s.Category
+}
+
+// GetInstructions returns the value of Instructions.
+func (s *AiUpdateSkillRequest) GetInstructions() OptString {
+	return s.Instructions
+}
+
+// GetName returns the value of Name.
+func (s *AiUpdateSkillRequest) GetName() OptString {
+	return s.Name
+}
+
+// GetStatus returns the value of Status.
+func (s *AiUpdateSkillRequest) GetStatus() OptAiUpdateSkillRequestStatus {
+	return s.Status
+}
+
+// GetSummary returns the value of Summary.
+func (s *AiUpdateSkillRequest) GetSummary() OptString {
+	return s.Summary
+}
+
+// SetCategory sets the value of Category.
+func (s *AiUpdateSkillRequest) SetCategory(val OptString) {
+	s.Category = val
+}
+
+// SetInstructions sets the value of Instructions.
+func (s *AiUpdateSkillRequest) SetInstructions(val OptString) {
+	s.Instructions = val
+}
+
+// SetName sets the value of Name.
+func (s *AiUpdateSkillRequest) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AiUpdateSkillRequest) SetStatus(val OptAiUpdateSkillRequestStatus) {
+	s.Status = val
+}
+
+// SetSummary sets the value of Summary.
+func (s *AiUpdateSkillRequest) SetSummary(val OptString) {
+	s.Summary = val
+}
+
+// The new status of the Skill: draft is visible only to its creator and can be set by the creator
+// alone, active is loaded by Brain, disabled stays listed but Brain no longer loads it.
+type AiUpdateSkillRequestStatus string
+
+const (
+	AiUpdateSkillRequestStatusDraft    AiUpdateSkillRequestStatus = "draft"
+	AiUpdateSkillRequestStatusActive   AiUpdateSkillRequestStatus = "active"
+	AiUpdateSkillRequestStatusDisabled AiUpdateSkillRequestStatus = "disabled"
+)
+
+// AllValues returns all AiUpdateSkillRequestStatus values.
+func (AiUpdateSkillRequestStatus) AllValues() []AiUpdateSkillRequestStatus {
+	return []AiUpdateSkillRequestStatus{
+		AiUpdateSkillRequestStatusDraft,
+		AiUpdateSkillRequestStatusActive,
+		AiUpdateSkillRequestStatusDisabled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AiUpdateSkillRequestStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case AiUpdateSkillRequestStatusDraft:
+		return []byte(s), nil
+	case AiUpdateSkillRequestStatusActive:
+		return []byte(s), nil
+	case AiUpdateSkillRequestStatusDisabled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AiUpdateSkillRequestStatus) UnmarshalText(data []byte) error {
+	switch AiUpdateSkillRequestStatus(data) {
+	case AiUpdateSkillRequestStatusDraft:
+		*s = AiUpdateSkillRequestStatusDraft
+		return nil
+	case AiUpdateSkillRequestStatusActive:
+		*s = AiUpdateSkillRequestStatusActive
+		return nil
+	case AiUpdateSkillRequestStatusDisabled:
+		*s = AiUpdateSkillRequestStatusDisabled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AiUpdateSkillSkillIdPath string
+
+type AiUpdateSkillWorkspaceIdPath string
 
 // Ref: #/components/schemas/AttachmentsAttachment
 type AttachmentsAttachment struct {
-	// The date & time the attachment was updated (Unix epoch milliseconds timestamp).
-	DateUpdated int `json:"date_updated"`
 	// The date & time the attachment was created (Unix epoch milliseconds timestamp).
 	DateCreated int `json:"date_created"`
+	// The date & time the attachment was updated (Unix epoch milliseconds timestamp).
+	DateUpdated int `json:"date_updated"`
 	// The extension of the attachment.
 	Extension string `json:"extension"`
 	// The ID of the attachment.
@@ -25,16 +1120,16 @@ type AttachmentsAttachment struct {
 	ParentEntityType AttachmentsAttachmentParentEntityType `json:"parent_entity_type"`
 	// The ID of the entity the attachment belongs to.
 	ParentID string `json:"parent_id"`
+	// Whether the attachment is signed.
+	Signed bool `json:"signed"`
 	// The size in bytes of the attachment.
 	Size int `json:"size"`
-	// The signed status of the attachment.
-	Signed bool `json:"signed"`
-	// The small size thumbnail url of the attachment.
-	ThumbnailSmall url.URL `json:"thumbnail_small"`
-	// The medium size thumbnail url of the attachment.
-	ThumbnailMedium url.URL `json:"thumbnail_medium"`
 	// The large size thumbnail url of the attachment.
 	ThumbnailLarge url.URL `json:"thumbnail_large"`
+	// The medium size thumbnail url of the attachment.
+	ThumbnailMedium url.URL `json:"thumbnail_medium"`
+	// The small size thumbnail url of the attachment.
+	ThumbnailSmall url.URL `json:"thumbnail_small"`
 	// The attachment title.
 	Title string `json:"title"`
 	// The url of the attachment.
@@ -43,14 +1138,14 @@ type AttachmentsAttachment struct {
 	UserID int `json:"user_id"`
 }
 
-// GetDateUpdated returns the value of DateUpdated.
-func (s *AttachmentsAttachment) GetDateUpdated() int {
-	return s.DateUpdated
-}
-
 // GetDateCreated returns the value of DateCreated.
 func (s *AttachmentsAttachment) GetDateCreated() int {
 	return s.DateCreated
+}
+
+// GetDateUpdated returns the value of DateUpdated.
+func (s *AttachmentsAttachment) GetDateUpdated() int {
+	return s.DateUpdated
 }
 
 // GetExtension returns the value of Extension.
@@ -78,19 +1173,19 @@ func (s *AttachmentsAttachment) GetParentID() string {
 	return s.ParentID
 }
 
-// GetSize returns the value of Size.
-func (s *AttachmentsAttachment) GetSize() int {
-	return s.Size
-}
-
 // GetSigned returns the value of Signed.
 func (s *AttachmentsAttachment) GetSigned() bool {
 	return s.Signed
 }
 
-// GetThumbnailSmall returns the value of ThumbnailSmall.
-func (s *AttachmentsAttachment) GetThumbnailSmall() url.URL {
-	return s.ThumbnailSmall
+// GetSize returns the value of Size.
+func (s *AttachmentsAttachment) GetSize() int {
+	return s.Size
+}
+
+// GetThumbnailLarge returns the value of ThumbnailLarge.
+func (s *AttachmentsAttachment) GetThumbnailLarge() url.URL {
+	return s.ThumbnailLarge
 }
 
 // GetThumbnailMedium returns the value of ThumbnailMedium.
@@ -98,9 +1193,9 @@ func (s *AttachmentsAttachment) GetThumbnailMedium() url.URL {
 	return s.ThumbnailMedium
 }
 
-// GetThumbnailLarge returns the value of ThumbnailLarge.
-func (s *AttachmentsAttachment) GetThumbnailLarge() url.URL {
-	return s.ThumbnailLarge
+// GetThumbnailSmall returns the value of ThumbnailSmall.
+func (s *AttachmentsAttachment) GetThumbnailSmall() url.URL {
+	return s.ThumbnailSmall
 }
 
 // GetTitle returns the value of Title.
@@ -118,14 +1213,14 @@ func (s *AttachmentsAttachment) GetUserID() int {
 	return s.UserID
 }
 
-// SetDateUpdated sets the value of DateUpdated.
-func (s *AttachmentsAttachment) SetDateUpdated(val int) {
-	s.DateUpdated = val
-}
-
 // SetDateCreated sets the value of DateCreated.
 func (s *AttachmentsAttachment) SetDateCreated(val int) {
 	s.DateCreated = val
+}
+
+// SetDateUpdated sets the value of DateUpdated.
+func (s *AttachmentsAttachment) SetDateUpdated(val int) {
+	s.DateUpdated = val
 }
 
 // SetExtension sets the value of Extension.
@@ -153,19 +1248,19 @@ func (s *AttachmentsAttachment) SetParentID(val string) {
 	s.ParentID = val
 }
 
-// SetSize sets the value of Size.
-func (s *AttachmentsAttachment) SetSize(val int) {
-	s.Size = val
-}
-
 // SetSigned sets the value of Signed.
 func (s *AttachmentsAttachment) SetSigned(val bool) {
 	s.Signed = val
 }
 
-// SetThumbnailSmall sets the value of ThumbnailSmall.
-func (s *AttachmentsAttachment) SetThumbnailSmall(val url.URL) {
-	s.ThumbnailSmall = val
+// SetSize sets the value of Size.
+func (s *AttachmentsAttachment) SetSize(val int) {
+	s.Size = val
+}
+
+// SetThumbnailLarge sets the value of ThumbnailLarge.
+func (s *AttachmentsAttachment) SetThumbnailLarge(val url.URL) {
+	s.ThumbnailLarge = val
 }
 
 // SetThumbnailMedium sets the value of ThumbnailMedium.
@@ -173,9 +1268,9 @@ func (s *AttachmentsAttachment) SetThumbnailMedium(val url.URL) {
 	s.ThumbnailMedium = val
 }
 
-// SetThumbnailLarge sets the value of ThumbnailLarge.
-func (s *AttachmentsAttachment) SetThumbnailLarge(val url.URL) {
-	s.ThumbnailLarge = val
+// SetThumbnailSmall sets the value of ThumbnailSmall.
+func (s *AttachmentsAttachment) SetThumbnailSmall(val url.URL) {
+	s.ThumbnailSmall = val
 }
 
 // SetTitle sets the value of Title.
@@ -200,9 +1295,11 @@ type AttachmentsAttachmentParentEntityType string
 
 const (
 	AttachmentsAttachmentParentEntityTypeAttachments  AttachmentsAttachmentParentEntityType = "attachments"
+	AttachmentsAttachmentParentEntityTypeChatChannels AttachmentsAttachmentParentEntityType = "chat_channels"
 	AttachmentsAttachmentParentEntityTypeComments     AttachmentsAttachmentParentEntityType = "comments"
 	AttachmentsAttachmentParentEntityTypeCustomFields AttachmentsAttachmentParentEntityType = "custom_fields"
 	AttachmentsAttachmentParentEntityTypeDocs         AttachmentsAttachmentParentEntityType = "docs"
+	AttachmentsAttachmentParentEntityTypePages        AttachmentsAttachmentParentEntityType = "pages"
 	AttachmentsAttachmentParentEntityTypePosts        AttachmentsAttachmentParentEntityType = "posts"
 	AttachmentsAttachmentParentEntityTypeReminders    AttachmentsAttachmentParentEntityType = "reminders"
 	AttachmentsAttachmentParentEntityTypeTasks        AttachmentsAttachmentParentEntityType = "tasks"
@@ -214,9 +1311,11 @@ const (
 func (AttachmentsAttachmentParentEntityType) AllValues() []AttachmentsAttachmentParentEntityType {
 	return []AttachmentsAttachmentParentEntityType{
 		AttachmentsAttachmentParentEntityTypeAttachments,
+		AttachmentsAttachmentParentEntityTypeChatChannels,
 		AttachmentsAttachmentParentEntityTypeComments,
 		AttachmentsAttachmentParentEntityTypeCustomFields,
 		AttachmentsAttachmentParentEntityTypeDocs,
+		AttachmentsAttachmentParentEntityTypePages,
 		AttachmentsAttachmentParentEntityTypePosts,
 		AttachmentsAttachmentParentEntityTypeReminders,
 		AttachmentsAttachmentParentEntityTypeTasks,
@@ -230,11 +1329,15 @@ func (s AttachmentsAttachmentParentEntityType) MarshalText() ([]byte, error) {
 	switch s {
 	case AttachmentsAttachmentParentEntityTypeAttachments:
 		return []byte(s), nil
+	case AttachmentsAttachmentParentEntityTypeChatChannels:
+		return []byte(s), nil
 	case AttachmentsAttachmentParentEntityTypeComments:
 		return []byte(s), nil
 	case AttachmentsAttachmentParentEntityTypeCustomFields:
 		return []byte(s), nil
 	case AttachmentsAttachmentParentEntityTypeDocs:
+		return []byte(s), nil
+	case AttachmentsAttachmentParentEntityTypePages:
 		return []byte(s), nil
 	case AttachmentsAttachmentParentEntityTypePosts:
 		return []byte(s), nil
@@ -257,6 +1360,9 @@ func (s *AttachmentsAttachmentParentEntityType) UnmarshalText(data []byte) error
 	case AttachmentsAttachmentParentEntityTypeAttachments:
 		*s = AttachmentsAttachmentParentEntityTypeAttachments
 		return nil
+	case AttachmentsAttachmentParentEntityTypeChatChannels:
+		*s = AttachmentsAttachmentParentEntityTypeChatChannels
+		return nil
 	case AttachmentsAttachmentParentEntityTypeComments:
 		*s = AttachmentsAttachmentParentEntityTypeComments
 		return nil
@@ -265,6 +1371,9 @@ func (s *AttachmentsAttachmentParentEntityType) UnmarshalText(data []byte) error
 		return nil
 	case AttachmentsAttachmentParentEntityTypeDocs:
 		*s = AttachmentsAttachmentParentEntityTypeDocs
+		return nil
+	case AttachmentsAttachmentParentEntityTypePages:
+		*s = AttachmentsAttachmentParentEntityTypePages
 		return nil
 	case AttachmentsAttachmentParentEntityTypePosts:
 		*s = AttachmentsAttachmentParentEntityTypePosts
@@ -285,6 +1394,10 @@ func (s *AttachmentsAttachmentParentEntityType) UnmarshalText(data []byte) error
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type AttachmentsPublicApiAttachmentsControllerDeleteAttachmentAttachmentIdPath string
+
+type AttachmentsPublicApiAttachmentsControllerDeleteAttachmentWorkspaceIdPath int
 
 // Merged schema.
 // Ref: #/components/schemas/AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachments200Response
@@ -317,19 +1430,37 @@ func (s *AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachments200R
 func (*AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachments200Response) getParentEntityAttachmentsRes() {
 }
 
+type AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityIdPath string
+
 // Ref: #/components/schemas/AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath
 type AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath string
 
 const (
 	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathAttachments  AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "attachments"
+	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathChatChannels AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "chat_channels"
+	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathComments     AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "comments"
 	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathCustomFields AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "custom_fields"
+	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathDocs         AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "docs"
+	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathPosts        AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "posts"
+	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathReminders    AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "reminders"
+	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathTasks        AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "tasks"
+	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathWidgets      AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "widgets"
+	AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathViews        AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath = "views"
 )
 
 // AllValues returns all AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath values.
 func (AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath) AllValues() []AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath {
 	return []AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath{
 		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathAttachments,
+		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathChatChannels,
+		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathComments,
 		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathCustomFields,
+		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathDocs,
+		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathPosts,
+		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathReminders,
+		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathTasks,
+		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathWidgets,
+		AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathViews,
 	}
 }
 
@@ -338,7 +1469,23 @@ func (s AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntit
 	switch s {
 	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathAttachments:
 		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathChatChannels:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathComments:
+		return []byte(s), nil
 	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathCustomFields:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathDocs:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathPosts:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathReminders:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathTasks:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathWidgets:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathViews:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -351,8 +1498,32 @@ func (s *AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEnti
 	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathAttachments:
 		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathAttachments
 		return nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathChatChannels:
+		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathChatChannels
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathComments:
+		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathComments
+		return nil
 	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathCustomFields:
 		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathCustomFields
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathDocs:
+		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathDocs
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathPosts:
+		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathPosts
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathReminders:
+		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathReminders
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathTasks:
+		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathTasks
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathWidgets:
+		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathWidgets
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathViews:
+		*s = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePathViews
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -363,28 +1534,38 @@ type AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsLimitQue
 
 type AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsWorkspaceIdPath int
 
+type AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityIdPath string
+
 // Ref: #/components/schemas/AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath
 type AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath string
 
 const (
-	AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathAttachments  AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath = "attachments"
+	AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathChatChannels AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath = "chat_channels"
+	AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathComments     AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath = "comments"
 	AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathCustomFields AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath = "custom_fields"
+	AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathTasks        AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath = "tasks"
 )
 
 // AllValues returns all AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath values.
 func (AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath) AllValues() []AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath {
 	return []AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath{
-		AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathAttachments,
+		AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathChatChannels,
+		AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathComments,
 		AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathCustomFields,
+		AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathTasks,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath) MarshalText() ([]byte, error) {
 	switch s {
-	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathAttachments:
+	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathChatChannels:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathComments:
 		return []byte(s), nil
 	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathCustomFields:
+		return []byte(s), nil
+	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathTasks:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -394,11 +1575,17 @@ func (s AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypeP
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath) UnmarshalText(data []byte) error {
 	switch AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath(data) {
-	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathAttachments:
-		*s = AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathAttachments
+	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathChatChannels:
+		*s = AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathChatChannels
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathComments:
+		*s = AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathComments
 		return nil
 	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathCustomFields:
 		*s = AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathCustomFields
+		return nil
+	case AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathTasks:
+		*s = AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePathTasks
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -409,19 +1596,14 @@ type AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentWorkspaceIdPat
 
 // Ref: #/components/schemas/AttachmentsPublicApiErrorResponse
 type AttachmentsPublicApiErrorResponse struct {
-	// The HTTP Status code for the error.
-	Status int `json:"status"`
 	// The message describing the error.
 	Message string `json:"message"`
-	// Unique trace ID for tracking the request. Used for troubleshooting errors.
-	TraceID NilInt `json:"trace_id"`
+	// The HTTP Status code for the error.
+	Status int `json:"status"`
 	// The time of the error (Unix epoch milliseconds timestamp).
 	Timestamp int `json:"timestamp"`
-}
-
-// GetStatus returns the value of Status.
-func (s *AttachmentsPublicApiErrorResponse) GetStatus() int {
-	return s.Status
+	// Unique trace ID for tracking the request. Used for troubleshooting errors.
+	TraceID NilString `json:"trace_id"`
 }
 
 // GetMessage returns the value of Message.
@@ -429,9 +1611,9 @@ func (s *AttachmentsPublicApiErrorResponse) GetMessage() string {
 	return s.Message
 }
 
-// GetTraceID returns the value of TraceID.
-func (s *AttachmentsPublicApiErrorResponse) GetTraceID() NilInt {
-	return s.TraceID
+// GetStatus returns the value of Status.
+func (s *AttachmentsPublicApiErrorResponse) GetStatus() int {
+	return s.Status
 }
 
 // GetTimestamp returns the value of Timestamp.
@@ -439,9 +1621,9 @@ func (s *AttachmentsPublicApiErrorResponse) GetTimestamp() int {
 	return s.Timestamp
 }
 
-// SetStatus sets the value of Status.
-func (s *AttachmentsPublicApiErrorResponse) SetStatus(val int) {
-	s.Status = val
+// GetTraceID returns the value of TraceID.
+func (s *AttachmentsPublicApiErrorResponse) GetTraceID() NilString {
+	return s.TraceID
 }
 
 // SetMessage sets the value of Message.
@@ -449,15 +1631,22 @@ func (s *AttachmentsPublicApiErrorResponse) SetMessage(val string) {
 	s.Message = val
 }
 
-// SetTraceID sets the value of TraceID.
-func (s *AttachmentsPublicApiErrorResponse) SetTraceID(val NilInt) {
-	s.TraceID = val
+// SetStatus sets the value of Status.
+func (s *AttachmentsPublicApiErrorResponse) SetStatus(val int) {
+	s.Status = val
 }
 
 // SetTimestamp sets the value of Timestamp.
 func (s *AttachmentsPublicApiErrorResponse) SetTimestamp(val int) {
 	s.Timestamp = val
 }
+
+// SetTraceID sets the value of TraceID.
+func (s *AttachmentsPublicApiErrorResponse) SetTraceID(val NilString) {
+	s.TraceID = val
+}
+
+func (*AttachmentsPublicApiErrorResponse) deleteAttachmentRes() {}
 
 // AttachmentsPublicApiErrorResponseStatusCode wraps AttachmentsPublicApiErrorResponse with StatusCode.
 type AttachmentsPublicApiErrorResponseStatusCode struct {
@@ -485,13 +1674,23 @@ func (s *AttachmentsPublicApiErrorResponseStatusCode) SetResponse(val Attachment
 	s.Response = val
 }
 
+func (*AttachmentsPublicApiErrorResponseStatusCode) deleteAttachmentRes()           {}
 func (*AttachmentsPublicApiErrorResponseStatusCode) getParentEntityAttachmentsRes() {}
 func (*AttachmentsPublicApiErrorResponseStatusCode) postEntityAttachmentRes()       {}
 
 // Ref: #/components/schemas/AttachmentsPublicPostAttachmentBodyParamsDto
 type AttachmentsPublicPostAttachmentBodyParamsDtoMultipart struct {
+	// The file to upload. Send one file under the `attachment` form field.
+	Attachment ht.MultipartFile `json:"attachment"`
 	// Override the filename of the attachment.
 	Filename OptString `json:"filename"`
+	// An image to show as the preview of the attachment.
+	Thumbnail OptMultipartFile `json:"thumbnail"`
+}
+
+// GetAttachment returns the value of Attachment.
+func (s *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart) GetAttachment() ht.MultipartFile {
+	return s.Attachment
 }
 
 // GetFilename returns the value of Filename.
@@ -499,9 +1698,24 @@ func (s *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart) GetFilename() Op
 	return s.Filename
 }
 
+// GetThumbnail returns the value of Thumbnail.
+func (s *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart) GetThumbnail() OptMultipartFile {
+	return s.Thumbnail
+}
+
+// SetAttachment sets the value of Attachment.
+func (s *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart) SetAttachment(val ht.MultipartFile) {
+	s.Attachment = val
+}
+
 // SetFilename sets the value of Filename.
 func (s *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart) SetFilename(val OptString) {
 	s.Filename = val
+}
+
+// SetThumbnail sets the value of Thumbnail.
+func (s *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart) SetThumbnail(val OptMultipartFile) {
+	s.Thumbnail = val
 }
 
 type AuthHeader struct {
@@ -529,37 +1743,285 @@ func (s *AuthHeader) SetRoles(val []string) {
 	s.Roles = val
 }
 
-// Ref: #/components/schemas/AutoAuditlogAuditEventFilterRequest
-type AutoAuditlogAuditEventFilterRequest struct {
-	// The ID of the Workspace.
-	WorkspaceId *AutoAuditlogAuditEventFilterRequestWorkspaceId `json:"workspaceId"`
-	// The user ID. This can be a single user or multiple.
-	UserId []string `json:"userId"`
-	// User emails. This can be a single email or multiple.
-	UserEmail []string `json:"userEmail"`
-	// Types of events to filter by. Options include `USER_LOGIN`, `USER_LOGOUT`, `CHANGE_2FA`,
-	// `CHANGE_PASSWORD`, `CHANGE_EMAIL`, `JOIN_WORKSPACE`, `LEAVE_WORKSPACE`, `REMOVE_FROM_WORKSPACE`,
-	// `RESET_PASSWORD`, `ROLE_CHANGE`, `SCIM_PROVISION`, `SCIM_DEPROVISION`, `SCIM_UPDATE`,
-	// `ADVANCED_SETTINGS_UPDATED`, `CHANGE_ROLE_PERMISSIONS`, `INVITE_TO_WORKSPACE`, `CHANGE_USER_ROLE`,
-	// `CHANGE_SSO_POLICY`, `CHANGE_2FA_POLICY`, `CUSTOM_ROLE_CREATED`, `CUSTOM_ROLE_UPDATED`,
-	// `CUSTOM_ROLE_DELETED`, `SCIM_GROUP_CREATED`, `SCIM_GROUP_UPDATED`, `SCIM_GROUP_DELETED`,
-	// `TEAM_CREATED`, `TEAM_DELETED`, `TEAM_EDITED`, `TEAM_MEMBER_ADDED`, `TEAM_MEMBER_REMOVED`,
-	// `SSO_CONFIG_UPDATED`, `TASK_CREATED`, `TASK_ARCHIVED`, `TASK_DELETED`, `TASK_RESTORED`,
-	// `TASK_UNARCHIVED`, `TASK_STATUS_CHANGED`, `TASK_PRIORITY_CHANGED`, `TASK_ASSIGNEES_CHANGED`, and
-	// `TASK_CUSTOM_FIELD_VALUES_CHANGED`.
-	EventType OptAutoAuditlogAuditEventFilterRequestEventType `json:"eventType"`
-	// Status of events you're filtering by. Options include `success`, `failed`, `started`, `completed`,
-	// `error`, `system_error`.
-	EventStatus OptAutoAuditlogAuditEventFilterRequestEventStatus `json:"eventStatus"`
-	// The start time to begin paginating your logs.
-	StartTime OptFloat64 `json:"startTime"`
-	// The end time to begin paginating your logs.
-	EndTime OptFloat64 `json:"endTime"`
+// Ref: #/components/schemas/AuthenticationOidcBearerErrorDto
+type AuthenticationOidcBearerErrorDto struct {
+	Error            AuthenticationOidcBearerErrorDtoError `json:"error"`
+	ErrorDescription string                                `json:"error_description"`
 }
 
-// GetWorkspaceId returns the value of WorkspaceId.
-func (s *AutoAuditlogAuditEventFilterRequest) GetWorkspaceId() *AutoAuditlogAuditEventFilterRequestWorkspaceId {
-	return s.WorkspaceId
+// GetError returns the value of Error.
+func (s *AuthenticationOidcBearerErrorDto) GetError() AuthenticationOidcBearerErrorDtoError {
+	return s.Error
+}
+
+// GetErrorDescription returns the value of ErrorDescription.
+func (s *AuthenticationOidcBearerErrorDto) GetErrorDescription() string {
+	return s.ErrorDescription
+}
+
+// SetError sets the value of Error.
+func (s *AuthenticationOidcBearerErrorDto) SetError(val AuthenticationOidcBearerErrorDtoError) {
+	s.Error = val
+}
+
+// SetErrorDescription sets the value of ErrorDescription.
+func (s *AuthenticationOidcBearerErrorDto) SetErrorDescription(val string) {
+	s.ErrorDescription = val
+}
+
+type AuthenticationOidcBearerErrorDtoError string
+
+const (
+	AuthenticationOidcBearerErrorDtoErrorInvalidToken      AuthenticationOidcBearerErrorDtoError = "invalid_token"
+	AuthenticationOidcBearerErrorDtoErrorInsufficientScope AuthenticationOidcBearerErrorDtoError = "insufficient_scope"
+)
+
+// AllValues returns all AuthenticationOidcBearerErrorDtoError values.
+func (AuthenticationOidcBearerErrorDtoError) AllValues() []AuthenticationOidcBearerErrorDtoError {
+	return []AuthenticationOidcBearerErrorDtoError{
+		AuthenticationOidcBearerErrorDtoErrorInvalidToken,
+		AuthenticationOidcBearerErrorDtoErrorInsufficientScope,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AuthenticationOidcBearerErrorDtoError) MarshalText() ([]byte, error) {
+	switch s {
+	case AuthenticationOidcBearerErrorDtoErrorInvalidToken:
+		return []byte(s), nil
+	case AuthenticationOidcBearerErrorDtoErrorInsufficientScope:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AuthenticationOidcBearerErrorDtoError) UnmarshalText(data []byte) error {
+	switch AuthenticationOidcBearerErrorDtoError(data) {
+	case AuthenticationOidcBearerErrorDtoErrorInvalidToken:
+		*s = AuthenticationOidcBearerErrorDtoErrorInvalidToken
+		return nil
+	case AuthenticationOidcBearerErrorDtoErrorInsufficientScope:
+		*s = AuthenticationOidcBearerErrorDtoErrorInsufficientScope
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AuthenticationOidcJsonWebKeyDto
+type AuthenticationOidcJsonWebKeyDto struct {
+	Alg string `json:"alg"`
+	// RSA public exponent, base64url.
+	E string `json:"e"`
+	// Key id, matched against the id_token header.
+	Kid string `json:"kid"`
+	Kty string `json:"kty"`
+	// RSA modulus, base64url.
+	N   string `json:"n"`
+	Use string `json:"use"`
+}
+
+// GetAlg returns the value of Alg.
+func (s *AuthenticationOidcJsonWebKeyDto) GetAlg() string {
+	return s.Alg
+}
+
+// GetE returns the value of E.
+func (s *AuthenticationOidcJsonWebKeyDto) GetE() string {
+	return s.E
+}
+
+// GetKid returns the value of Kid.
+func (s *AuthenticationOidcJsonWebKeyDto) GetKid() string {
+	return s.Kid
+}
+
+// GetKty returns the value of Kty.
+func (s *AuthenticationOidcJsonWebKeyDto) GetKty() string {
+	return s.Kty
+}
+
+// GetN returns the value of N.
+func (s *AuthenticationOidcJsonWebKeyDto) GetN() string {
+	return s.N
+}
+
+// GetUse returns the value of Use.
+func (s *AuthenticationOidcJsonWebKeyDto) GetUse() string {
+	return s.Use
+}
+
+// SetAlg sets the value of Alg.
+func (s *AuthenticationOidcJsonWebKeyDto) SetAlg(val string) {
+	s.Alg = val
+}
+
+// SetE sets the value of E.
+func (s *AuthenticationOidcJsonWebKeyDto) SetE(val string) {
+	s.E = val
+}
+
+// SetKid sets the value of Kid.
+func (s *AuthenticationOidcJsonWebKeyDto) SetKid(val string) {
+	s.Kid = val
+}
+
+// SetKty sets the value of Kty.
+func (s *AuthenticationOidcJsonWebKeyDto) SetKty(val string) {
+	s.Kty = val
+}
+
+// SetN sets the value of N.
+func (s *AuthenticationOidcJsonWebKeyDto) SetN(val string) {
+	s.N = val
+}
+
+// SetUse sets the value of Use.
+func (s *AuthenticationOidcJsonWebKeyDto) SetUse(val string) {
+	s.Use = val
+}
+
+// Ref: #/components/schemas/AuthenticationOidcJwksResponseDto
+type AuthenticationOidcJwksResponseDto struct {
+	Keys []AuthenticationOidcJsonWebKeyDto `json:"keys"`
+}
+
+// GetKeys returns the value of Keys.
+func (s *AuthenticationOidcJwksResponseDto) GetKeys() []AuthenticationOidcJsonWebKeyDto {
+	return s.Keys
+}
+
+// SetKeys sets the value of Keys.
+func (s *AuthenticationOidcJwksResponseDto) SetKeys(val []AuthenticationOidcJsonWebKeyDto) {
+	s.Keys = val
+}
+
+// Ref: #/components/schemas/AuthenticationOidcUserinfoResponseDto
+type AuthenticationOidcUserinfoResponseDto struct {
+	// Email address. Requires the email scope.
+	Email OptString `json:"email"`
+	// Whether the email address was verified. Requires the email scope.
+	EmailVerified OptBool `json:"email_verified"`
+	// Family name, empty when unknown. Requires the profile scope.
+	FamilyName OptString `json:"family_name"`
+	// Given name. Requires the profile scope.
+	GivenName OptString `json:"given_name"`
+	// Display name. Requires the profile scope.
+	Name OptString `json:"name"`
+	// Avatar URL, absent when the user has none. Requires the profile scope.
+	Picture OptString `json:"picture"`
+	// The ClickUp user id, as a string.
+	Sub string `json:"sub"`
+}
+
+// GetEmail returns the value of Email.
+func (s *AuthenticationOidcUserinfoResponseDto) GetEmail() OptString {
+	return s.Email
+}
+
+// GetEmailVerified returns the value of EmailVerified.
+func (s *AuthenticationOidcUserinfoResponseDto) GetEmailVerified() OptBool {
+	return s.EmailVerified
+}
+
+// GetFamilyName returns the value of FamilyName.
+func (s *AuthenticationOidcUserinfoResponseDto) GetFamilyName() OptString {
+	return s.FamilyName
+}
+
+// GetGivenName returns the value of GivenName.
+func (s *AuthenticationOidcUserinfoResponseDto) GetGivenName() OptString {
+	return s.GivenName
+}
+
+// GetName returns the value of Name.
+func (s *AuthenticationOidcUserinfoResponseDto) GetName() OptString {
+	return s.Name
+}
+
+// GetPicture returns the value of Picture.
+func (s *AuthenticationOidcUserinfoResponseDto) GetPicture() OptString {
+	return s.Picture
+}
+
+// GetSub returns the value of Sub.
+func (s *AuthenticationOidcUserinfoResponseDto) GetSub() string {
+	return s.Sub
+}
+
+// SetEmail sets the value of Email.
+func (s *AuthenticationOidcUserinfoResponseDto) SetEmail(val OptString) {
+	s.Email = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *AuthenticationOidcUserinfoResponseDto) SetEmailVerified(val OptBool) {
+	s.EmailVerified = val
+}
+
+// SetFamilyName sets the value of FamilyName.
+func (s *AuthenticationOidcUserinfoResponseDto) SetFamilyName(val OptString) {
+	s.FamilyName = val
+}
+
+// SetGivenName sets the value of GivenName.
+func (s *AuthenticationOidcUserinfoResponseDto) SetGivenName(val OptString) {
+	s.GivenName = val
+}
+
+// SetName sets the value of Name.
+func (s *AuthenticationOidcUserinfoResponseDto) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetPicture sets the value of Picture.
+func (s *AuthenticationOidcUserinfoResponseDto) SetPicture(val OptString) {
+	s.Picture = val
+}
+
+// SetSub sets the value of Sub.
+func (s *AuthenticationOidcUserinfoResponseDto) SetSub(val string) {
+	s.Sub = val
+}
+
+func (*AuthenticationOidcUserinfoResponseDto) getOidcUserinfoRes()  {}
+func (*AuthenticationOidcUserinfoResponseDto) postOidcUserinfoRes() {}
+
+// Ref: #/components/schemas/AutoAuditlogAuditEventFilterRequest
+type AutoAuditlogAuditEventFilterRequest struct {
+	// Only return events that started at or before this time, in Unix epoch milliseconds.
+	EndTime OptInt `json:"endTime"`
+	// The statuses of events to return.
+	EventStatus []AutoAuditlogAuditEventFilterRequestEventStatusItem `json:"eventStatus"`
+	// The types of events to return.
+	EventType []AutoAuditlogAuditEventFilterRequestEventTypeItem `json:"eventType"`
+	// Only return events that started at or after this time, in Unix epoch milliseconds. A time older than
+	// the Workspace's audit log retention is replaced by the start of the retention window.
+	StartTime OptInt `json:"startTime"`
+	// The IDs of the users whose events to return.
+	UserId []string `json:"userId"`
+}
+
+// GetEndTime returns the value of EndTime.
+func (s *AutoAuditlogAuditEventFilterRequest) GetEndTime() OptInt {
+	return s.EndTime
+}
+
+// GetEventStatus returns the value of EventStatus.
+func (s *AutoAuditlogAuditEventFilterRequest) GetEventStatus() []AutoAuditlogAuditEventFilterRequestEventStatusItem {
+	return s.EventStatus
+}
+
+// GetEventType returns the value of EventType.
+func (s *AutoAuditlogAuditEventFilterRequest) GetEventType() []AutoAuditlogAuditEventFilterRequestEventTypeItem {
+	return s.EventType
+}
+
+// GetStartTime returns the value of StartTime.
+func (s *AutoAuditlogAuditEventFilterRequest) GetStartTime() OptInt {
+	return s.StartTime
 }
 
 // GetUserId returns the value of UserId.
@@ -567,34 +2029,24 @@ func (s *AutoAuditlogAuditEventFilterRequest) GetUserId() []string {
 	return s.UserId
 }
 
-// GetUserEmail returns the value of UserEmail.
-func (s *AutoAuditlogAuditEventFilterRequest) GetUserEmail() []string {
-	return s.UserEmail
+// SetEndTime sets the value of EndTime.
+func (s *AutoAuditlogAuditEventFilterRequest) SetEndTime(val OptInt) {
+	s.EndTime = val
 }
 
-// GetEventType returns the value of EventType.
-func (s *AutoAuditlogAuditEventFilterRequest) GetEventType() OptAutoAuditlogAuditEventFilterRequestEventType {
-	return s.EventType
+// SetEventStatus sets the value of EventStatus.
+func (s *AutoAuditlogAuditEventFilterRequest) SetEventStatus(val []AutoAuditlogAuditEventFilterRequestEventStatusItem) {
+	s.EventStatus = val
 }
 
-// GetEventStatus returns the value of EventStatus.
-func (s *AutoAuditlogAuditEventFilterRequest) GetEventStatus() OptAutoAuditlogAuditEventFilterRequestEventStatus {
-	return s.EventStatus
+// SetEventType sets the value of EventType.
+func (s *AutoAuditlogAuditEventFilterRequest) SetEventType(val []AutoAuditlogAuditEventFilterRequestEventTypeItem) {
+	s.EventType = val
 }
 
-// GetStartTime returns the value of StartTime.
-func (s *AutoAuditlogAuditEventFilterRequest) GetStartTime() OptFloat64 {
-	return s.StartTime
-}
-
-// GetEndTime returns the value of EndTime.
-func (s *AutoAuditlogAuditEventFilterRequest) GetEndTime() OptFloat64 {
-	return s.EndTime
-}
-
-// SetWorkspaceId sets the value of WorkspaceId.
-func (s *AutoAuditlogAuditEventFilterRequest) SetWorkspaceId(val *AutoAuditlogAuditEventFilterRequestWorkspaceId) {
-	s.WorkspaceId = val
+// SetStartTime sets the value of StartTime.
+func (s *AutoAuditlogAuditEventFilterRequest) SetStartTime(val OptInt) {
+	s.StartTime = val
 }
 
 // SetUserId sets the value of UserId.
@@ -602,646 +2054,1353 @@ func (s *AutoAuditlogAuditEventFilterRequest) SetUserId(val []string) {
 	s.UserId = val
 }
 
-// SetUserEmail sets the value of UserEmail.
-func (s *AutoAuditlogAuditEventFilterRequest) SetUserEmail(val []string) {
-	s.UserEmail = val
+type AutoAuditlogAuditEventFilterRequestEventStatusItem string
+
+const (
+	AutoAuditlogAuditEventFilterRequestEventStatusItemSuccess         AutoAuditlogAuditEventFilterRequestEventStatusItem = "success"
+	AutoAuditlogAuditEventFilterRequestEventStatusItemFailed          AutoAuditlogAuditEventFilterRequestEventStatusItem = "failed"
+	AutoAuditlogAuditEventFilterRequestEventStatusItemWarn            AutoAuditlogAuditEventFilterRequestEventStatusItem = "warn"
+	AutoAuditlogAuditEventFilterRequestEventStatusItemSkipped         AutoAuditlogAuditEventFilterRequestEventStatusItem = "skipped"
+	AutoAuditlogAuditEventFilterRequestEventStatusItemConditionNotMet AutoAuditlogAuditEventFilterRequestEventStatusItem = "condition_not_met"
+	AutoAuditlogAuditEventFilterRequestEventStatusItemStarted         AutoAuditlogAuditEventFilterRequestEventStatusItem = "started"
+	AutoAuditlogAuditEventFilterRequestEventStatusItemCompleted       AutoAuditlogAuditEventFilterRequestEventStatusItem = "completed"
+	AutoAuditlogAuditEventFilterRequestEventStatusItemError           AutoAuditlogAuditEventFilterRequestEventStatusItem = "error"
+	AutoAuditlogAuditEventFilterRequestEventStatusItemSystemError     AutoAuditlogAuditEventFilterRequestEventStatusItem = "system_error"
+)
+
+// AllValues returns all AutoAuditlogAuditEventFilterRequestEventStatusItem values.
+func (AutoAuditlogAuditEventFilterRequestEventStatusItem) AllValues() []AutoAuditlogAuditEventFilterRequestEventStatusItem {
+	return []AutoAuditlogAuditEventFilterRequestEventStatusItem{
+		AutoAuditlogAuditEventFilterRequestEventStatusItemSuccess,
+		AutoAuditlogAuditEventFilterRequestEventStatusItemFailed,
+		AutoAuditlogAuditEventFilterRequestEventStatusItemWarn,
+		AutoAuditlogAuditEventFilterRequestEventStatusItemSkipped,
+		AutoAuditlogAuditEventFilterRequestEventStatusItemConditionNotMet,
+		AutoAuditlogAuditEventFilterRequestEventStatusItemStarted,
+		AutoAuditlogAuditEventFilterRequestEventStatusItemCompleted,
+		AutoAuditlogAuditEventFilterRequestEventStatusItemError,
+		AutoAuditlogAuditEventFilterRequestEventStatusItemSystemError,
+	}
 }
 
-// SetEventType sets the value of EventType.
-func (s *AutoAuditlogAuditEventFilterRequest) SetEventType(val OptAutoAuditlogAuditEventFilterRequestEventType) {
-	s.EventType = val
+// MarshalText implements encoding.TextMarshaler.
+func (s AutoAuditlogAuditEventFilterRequestEventStatusItem) MarshalText() ([]byte, error) {
+	switch s {
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemSuccess:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemFailed:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemWarn:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemSkipped:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemConditionNotMet:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemStarted:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemCompleted:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemError:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemSystemError:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
 }
 
-// SetEventStatus sets the value of EventStatus.
-func (s *AutoAuditlogAuditEventFilterRequest) SetEventStatus(val OptAutoAuditlogAuditEventFilterRequestEventStatus) {
-	s.EventStatus = val
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutoAuditlogAuditEventFilterRequestEventStatusItem) UnmarshalText(data []byte) error {
+	switch AutoAuditlogAuditEventFilterRequestEventStatusItem(data) {
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemSuccess:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemSuccess
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemFailed:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemFailed
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemWarn:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemWarn
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemSkipped:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemSkipped
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemConditionNotMet:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemConditionNotMet
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemStarted:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemStarted
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemCompleted:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemCompleted
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemError:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemError
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventStatusItemSystemError:
+		*s = AutoAuditlogAuditEventFilterRequestEventStatusItemSystemError
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
-// SetStartTime sets the value of StartTime.
-func (s *AutoAuditlogAuditEventFilterRequest) SetStartTime(val OptFloat64) {
-	s.StartTime = val
+type AutoAuditlogAuditEventFilterRequestEventTypeItem string
+
+const (
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONCREATED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "APP_CONNECTION_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONUPDATED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "APP_CONNECTION_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONDELETED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "APP_CONNECTION_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGIN                           AutoAuditlogAuditEventFilterRequestEventTypeItem = "USER_LOGIN"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGOUT                          AutoAuditlogAuditEventFilterRequestEventTypeItem = "USER_LOGOUT"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FA                           AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHANGE_2FA"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEEMAIL                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHANGE_EMAIL"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEPASSWORD                      AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHANGE_PASSWORD"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemJOINWORKSPACE                       AutoAuditlogAuditEventFilterRequestEventTypeItem = "JOIN_WORKSPACE"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemLEAVEWORKSPACE                      AutoAuditlogAuditEventFilterRequestEventTypeItem = "LEAVE_WORKSPACE"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemRESETPASSWORD                       AutoAuditlogAuditEventFilterRequestEventTypeItem = "RESET_PASSWORD"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMDEPROVISION                     AutoAuditlogAuditEventFilterRequestEventTypeItem = "SCIM_DEPROVISION"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMPROVISION                       AutoAuditlogAuditEventFilterRequestEventTypeItem = "SCIM_PROVISION"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMUPDATE                          AutoAuditlogAuditEventFilterRequestEventTypeItem = "SCIM_UPDATE"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSECURELOGINEMAILSENT                AutoAuditlogAuditEventFilterRequestEventTypeItem = "SECURE_LOGIN_EMAIL_SENT"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemADVANCEDSETTINGSUPDATED             AutoAuditlogAuditEventFilterRequestEventTypeItem = "ADVANCED_SETTINGS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAIMODELACCESSPOLICYUPDATED          AutoAuditlogAuditEventFilterRequestEventTypeItem = "AI_MODEL_ACCESS_POLICY_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FAPOLICY                     AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHANGE_2FA_POLICY"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEROLEPERMISSIONS               AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHANGE_ROLE_PERMISSIONS"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEUSERROLE                      AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHANGE_USER_ROLE"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLECREATED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "CUSTOM_ROLE_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEDELETED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "CUSTOM_ROLE_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEUPDATED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "CUSTOM_ROLE_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemGOVERNANCEUPDATED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "GOVERNANCE_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemROLEASSIGNMENTEDITED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "ROLE_ASSIGNMENT_EDITED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMCREATED                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "TEAM_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMDELETED                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "TEAM_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMEDITED                          AutoAuditlogAuditEventFilterRequestEventTypeItem = "TEAM_EDITED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMANAGEMENTCHANGED               AutoAuditlogAuditEventFilterRequestEventTypeItem = "TEAM_MANAGEMENT_CHANGED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERADDED                     AutoAuditlogAuditEventFilterRequestEventTypeItem = "TEAM_MEMBER_ADDED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERREMOVED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "TEAM_MEMBER_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemINVITETOWORKSPACE                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "INVITE_TO_WORKSPACE"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemMEMBERPERMISSIONOVERRIDESUPDATED    AutoAuditlogAuditEventFilterRequestEventTypeItem = "MEMBER_PERMISSION_OVERRIDES_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETCREATED           AutoAuditlogAuditEventFilterRequestEventTypeItem = "NOTIFICATION_PRESET_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETDELETED           AutoAuditlogAuditEventFilterRequestEventTypeItem = "NOTIFICATION_PRESET_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETUPDATED           AutoAuditlogAuditEventFilterRequestEventTypeItem = "NOTIFICATION_PRESET_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTFORCEAPPLIED AutoAuditlogAuditEventFilterRequestEventTypeItem = "NOTIFICATION_ROLE_DEFAULT_FORCE_APPLIED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTUPDATED      AutoAuditlogAuditEventFilterRequestEventTypeItem = "NOTIFICATION_ROLE_DEFAULT_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETCREATED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "PERMISSION_SET_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETDELETED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "PERMISSION_SET_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETUPDATED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "PERMISSION_SET_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemREMOVEFROMWORKSPACE                 AutoAuditlogAuditEventFilterRequestEventTypeItem = "REMOVE_FROM_WORKSPACE"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPCREATED                    AutoAuditlogAuditEventFilterRequestEventTypeItem = "SCIM_GROUP_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPDELETED                    AutoAuditlogAuditEventFilterRequestEventTypeItem = "SCIM_GROUP_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPUPDATED                    AutoAuditlogAuditEventFilterRequestEventTypeItem = "SCIM_GROUP_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSSOCONFIGUPDATED                    AutoAuditlogAuditEventFilterRequestEventTypeItem = "SSO_CONFIG_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETALLOWEDDOMAINSUPDATED  AutoAuditlogAuditEventFilterRequestEventTypeItem = "WEBSITE_WIDGET_ALLOWED_DOMAINS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETASSIGNEESUPDATED       AutoAuditlogAuditEventFilterRequestEventTypeItem = "WEBSITE_WIDGET_ASSIGNEES_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCAPSUPDATED            AutoAuditlogAuditEventFilterRequestEventTypeItem = "WEBSITE_WIDGET_CAPS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCREATED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "WEBSITE_WIDGET_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETDISABLED               AutoAuditlogAuditEventFilterRequestEventTypeItem = "WEBSITE_WIDGET_DISABLED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETENABLED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "WEBSITE_WIDGET_ENABLED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETLISTUPDATED            AutoAuditlogAuditEventFilterRequestEventTypeItem = "WEBSITE_WIDGET_LIST_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACENOTETAKERSETTINGSUPDATED   AutoAuditlogAuditEventFilterRequestEventTypeItem = "WORKSPACE_NOTETAKER_SETTINGS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKARCHIVED                        AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_ARCHIVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKASSIGNEESCHANGED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_ASSIGNEES_CHANGED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCREATED                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCUSTOMFIELDVALUESCHANGED        AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_CUSTOM_FIELD_VALUES_CHANGED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKDELETED                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKPRIORITYCHANGED                 AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_PRIORITY_CHANGED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKRESTORED                        AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_RESTORED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKSTATUSCHANGED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_STATUS_CHANGED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTASKUNARCHIVED                      AutoAuditlogAuditEventFilterRequestEventTypeItem = "TASK_UNARCHIVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHATDELETED                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHAT_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHATMOVED                           AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHAT_MOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRENAMED                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHAT_RENAMED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRESTORED                        AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHAT_RESTORED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERDEFAULTPERMISSIONLEVELUPDATED AutoAuditlogAuditEventFilterRequestEventTypeItem = "FOLDER_DEFAULT_PERMISSION_LEVEL_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERSHARINGSETTINGSUPDATED        AutoAuditlogAuditEventFilterRequestEventTypeItem = "FOLDER_SHARING_SETTINGS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemLISTDEFAULTPERMISSIONLEVELUPDATED   AutoAuditlogAuditEventFilterRequestEventTypeItem = "LIST_DEFAULT_PERMISSION_LEVEL_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemLISTSHARINGSETTINGSUPDATED          AutoAuditlogAuditEventFilterRequestEventTypeItem = "LIST_SHARING_SETTINGS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSPACEDEFAULTPERMISSIONLEVELUPDATED  AutoAuditlogAuditEventFilterRequestEventTypeItem = "SPACE_DEFAULT_PERMISSION_LEVEL_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemSPACESHARINGSETTINGSUPDATED         AutoAuditlogAuditEventFilterRequestEventTypeItem = "SPACE_SHARING_SETTINGS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDAVAILABILITYCONVERTED          AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_AVAILABILITY_CONVERTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCONVERTED                      AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_CONVERTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCREATED                        AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSCREATED         AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_DROPDOWN_OPTIONS_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSREMOVED         AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_DROPDOWN_OPTIONS_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSUPDATED         AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_DROPDOWN_OPTIONS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDUPLICATED                     AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_DUPLICATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONREMOVED   AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_GROUP_MEMBER_PERMISSION_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONSET       AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_GROUP_MEMBER_PERMISSION_SET"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSCREATED            AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_LABEL_OPTIONS_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSREMOVED            AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_LABEL_OPTIONS_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSUPDATED            AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_LABEL_OPTIONS_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONADDED                  AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_LOCATION_ADDED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONREMOVED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_LOCATION_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONUPDATED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_LOCATION_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONREMOVED        AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_MEMBER_PERMISSION_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONSET            AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_MEMBER_PERMISSION_SET"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMERGED                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_MERGED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDPERMANENTLYREMOVED             AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_PERMANENTLY_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDREMOVED                        AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDRESTORED                       AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_RESTORED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDTASKTYPESUPDATED               AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_TASK_TYPES_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDUPDATED                        AutoAuditlogAuditEventFilterRequestEventTypeItem = "FIELD_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMCREATED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "CUSTOM_ITEM_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMDELETED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "CUSTOM_ITEM_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONADDED             AutoAuditlogAuditEventFilterRequestEventTypeItem = "CUSTOM_ITEM_LOCATION_ADDED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONREMOVED           AutoAuditlogAuditEventFilterRequestEventTypeItem = "CUSTOM_ITEM_LOCATION_REMOVED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONUPDATED           AutoAuditlogAuditEventFilterRequestEventTypeItem = "CUSTOM_ITEM_LOCATION_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACEEXPORTED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "WORKSPACE_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTSTARTED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHAT_EXPORT_STARTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTDOWNLOADED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "CHAT_EXPORT_DOWNLOADED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemVIEWEXPORTED                        AutoAuditlogAuditEventFilterRequestEventTypeItem = "VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemLISTVIEWEXPORTED                    AutoAuditlogAuditEventFilterRequestEventTypeItem = "LIST_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemBOARDVIEWEXPORTED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "BOARD_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTABLEVIEWEXPORTED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "TABLE_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTVIEWEXPORTED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "GANTT_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemCALENDARVIEWEXPORTED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "CALENDAR_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTIMELINEVIEWEXPORTED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "TIMELINE_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemACTIVITYVIEWEXPORTED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "ACTIVITY_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWORKLOADVIEWEXPORTED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "WORKLOAD_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMVIEWEXPORTED                    AutoAuditlogAuditEventFilterRequestEventTypeItem = "TEAM_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemMAPVIEWEXPORTED                     AutoAuditlogAuditEventFilterRequestEventTypeItem = "MAP_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemMINDMAPVIEWEXPORTED                 AutoAuditlogAuditEventFilterRequestEventTypeItem = "MIND_MAP_VIEW_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemDOCEXPORTED                         AutoAuditlogAuditEventFilterRequestEventTypeItem = "DOC_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemPAGEEXPORTED                        AutoAuditlogAuditEventFilterRequestEventTypeItem = "PAGE_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemWIDGETEXPORTED                      AutoAuditlogAuditEventFilterRequestEventTypeItem = "WIDGET_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemDASHBOARDEXPORTED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "DASHBOARD_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTEXPORTED                       AutoAuditlogAuditEventFilterRequestEventTypeItem = "GANTT_EXPORTED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONCREATED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "AUTOMATION_CREATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDUPLICATED                AutoAuditlogAuditEventFilterRequestEventTypeItem = "AUTOMATION_DUPLICATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONUPDATED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "AUTOMATION_UPDATED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONENABLED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "AUTOMATION_ENABLED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDISABLED                  AutoAuditlogAuditEventFilterRequestEventTypeItem = "AUTOMATION_DISABLED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDELETED                   AutoAuditlogAuditEventFilterRequestEventTypeItem = "AUTOMATION_DELETED"
+	AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONSBULKDISABLED             AutoAuditlogAuditEventFilterRequestEventTypeItem = "AUTOMATIONS_BULK_DISABLED"
+)
+
+// AllValues returns all AutoAuditlogAuditEventFilterRequestEventTypeItem values.
+func (AutoAuditlogAuditEventFilterRequestEventTypeItem) AllValues() []AutoAuditlogAuditEventFilterRequestEventTypeItem {
+	return []AutoAuditlogAuditEventFilterRequestEventTypeItem{
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGIN,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGOUT,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FA,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEEMAIL,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEPASSWORD,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemJOINWORKSPACE,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemLEAVEWORKSPACE,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemRESETPASSWORD,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMDEPROVISION,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMPROVISION,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMUPDATE,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSECURELOGINEMAILSENT,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemADVANCEDSETTINGSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAIMODELACCESSPOLICYUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FAPOLICY,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEROLEPERMISSIONS,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEUSERROLE,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLECREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemGOVERNANCEUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemROLEASSIGNMENTEDITED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMEDITED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMANAGEMENTCHANGED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERADDED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemINVITETOWORKSPACE,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemMEMBERPERMISSIONOVERRIDESUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTFORCEAPPLIED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemREMOVEFROMWORKSPACE,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSSOCONFIGUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETALLOWEDDOMAINSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETASSIGNEESUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCAPSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETDISABLED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETENABLED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETLISTUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACENOTETAKERSETTINGSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKARCHIVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKASSIGNEESCHANGED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCUSTOMFIELDVALUESCHANGED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKPRIORITYCHANGED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKRESTORED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKSTATUSCHANGED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTASKUNARCHIVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHATDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHATMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRENAMED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRESTORED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERDEFAULTPERMISSIONLEVELUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERSHARINGSETTINGSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemLISTDEFAULTPERMISSIONLEVELUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemLISTSHARINGSETTINGSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSPACEDEFAULTPERMISSIONLEVELUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemSPACESHARINGSETTINGSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDAVAILABILITYCONVERTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCONVERTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDUPLICATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONSET,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONADDED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONSET,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMERGED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDPERMANENTLYREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDRESTORED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDTASKTYPESUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONADDED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONREMOVED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACEEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTSTARTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTDOWNLOADED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemLISTVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemBOARDVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTABLEVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemCALENDARVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTIMELINEVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemACTIVITYVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWORKLOADVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemMAPVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemMINDMAPVIEWEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemDOCEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemPAGEEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemWIDGETEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemDASHBOARDEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTEXPORTED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONCREATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDUPLICATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONUPDATED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONENABLED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDISABLED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDELETED,
+		AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONSBULKDISABLED,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutoAuditlogAuditEventFilterRequestEventTypeItem) MarshalText() ([]byte, error) {
+	switch s {
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGIN:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGOUT:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FA:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEEMAIL:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEPASSWORD:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemJOINWORKSPACE:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemLEAVEWORKSPACE:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemRESETPASSWORD:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMDEPROVISION:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMPROVISION:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMUPDATE:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSECURELOGINEMAILSENT:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemADVANCEDSETTINGSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAIMODELACCESSPOLICYUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FAPOLICY:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEROLEPERMISSIONS:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEUSERROLE:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLECREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemGOVERNANCEUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemROLEASSIGNMENTEDITED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMEDITED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMANAGEMENTCHANGED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERADDED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemINVITETOWORKSPACE:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemMEMBERPERMISSIONOVERRIDESUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTFORCEAPPLIED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemREMOVEFROMWORKSPACE:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSSOCONFIGUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETALLOWEDDOMAINSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETASSIGNEESUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCAPSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETDISABLED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETENABLED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETLISTUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACENOTETAKERSETTINGSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKARCHIVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKASSIGNEESCHANGED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCUSTOMFIELDVALUESCHANGED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKPRIORITYCHANGED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKRESTORED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKSTATUSCHANGED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKUNARCHIVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRENAMED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRESTORED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERDEFAULTPERMISSIONLEVELUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERSHARINGSETTINGSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemLISTDEFAULTPERMISSIONLEVELUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemLISTSHARINGSETTINGSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSPACEDEFAULTPERMISSIONLEVELUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSPACESHARINGSETTINGSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDAVAILABILITYCONVERTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCONVERTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDUPLICATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONSET:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONADDED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONSET:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMERGED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDPERMANENTLYREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDRESTORED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDTASKTYPESUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONADDED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONREMOVED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACEEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTSTARTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTDOWNLOADED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemLISTVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemBOARDVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTABLEVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCALENDARVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTIMELINEVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemACTIVITYVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWORKLOADVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemMAPVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemMINDMAPVIEWEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemDOCEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemPAGEEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWIDGETEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemDASHBOARDEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTEXPORTED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONCREATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDUPLICATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONUPDATED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONENABLED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDISABLED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDELETED:
+		return []byte(s), nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONSBULKDISABLED:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutoAuditlogAuditEventFilterRequestEventTypeItem) UnmarshalText(data []byte) error {
+	switch AutoAuditlogAuditEventFilterRequestEventTypeItem(data) {
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAPPCONNECTIONDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGIN:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGIN
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGOUT:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemUSERLOGOUT
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FA:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FA
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEEMAIL:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEEMAIL
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEPASSWORD:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEPASSWORD
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemJOINWORKSPACE:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemJOINWORKSPACE
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemLEAVEWORKSPACE:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemLEAVEWORKSPACE
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemRESETPASSWORD:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemRESETPASSWORD
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMDEPROVISION:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMDEPROVISION
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMPROVISION:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMPROVISION
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMUPDATE:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMUPDATE
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSECURELOGINEMAILSENT:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSECURELOGINEMAILSENT
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemADVANCEDSETTINGSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemADVANCEDSETTINGSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAIMODELACCESSPOLICYUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAIMODELACCESSPOLICYUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FAPOLICY:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGE2FAPOLICY
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEROLEPERMISSIONS:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEROLEPERMISSIONS
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEUSERROLE:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHANGEUSERROLE
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLECREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLECREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMROLEUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemGOVERNANCEUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemGOVERNANCEUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemROLEASSIGNMENTEDITED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemROLEASSIGNMENTEDITED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMEDITED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMEDITED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMANAGEMENTCHANGED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMANAGEMENTCHANGED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERADDED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERADDED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMMEMBERREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemINVITETOWORKSPACE:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemINVITETOWORKSPACE
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemMEMBERPERMISSIONOVERRIDESUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemMEMBERPERMISSIONOVERRIDESUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONPRESETUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTFORCEAPPLIED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTFORCEAPPLIED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemNOTIFICATIONROLEDEFAULTUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemPERMISSIONSETUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemREMOVEFROMWORKSPACE:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemREMOVEFROMWORKSPACE
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSCIMGROUPUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSSOCONFIGUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSSOCONFIGUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETALLOWEDDOMAINSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETALLOWEDDOMAINSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETASSIGNEESUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETASSIGNEESUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCAPSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCAPSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETDISABLED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETDISABLED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETENABLED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETENABLED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETLISTUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWEBSITEWIDGETLISTUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACENOTETAKERSETTINGSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACENOTETAKERSETTINGSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKARCHIVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKARCHIVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKASSIGNEESCHANGED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKASSIGNEESCHANGED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCUSTOMFIELDVALUESCHANGED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKCUSTOMFIELDVALUESCHANGED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKPRIORITYCHANGED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKPRIORITYCHANGED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKRESTORED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKRESTORED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKSTATUSCHANGED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKSTATUSCHANGED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTASKUNARCHIVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTASKUNARCHIVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHATDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHATMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRENAMED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRENAMED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRESTORED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHATRESTORED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERDEFAULTPERMISSIONLEVELUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERDEFAULTPERMISSIONLEVELUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERSHARINGSETTINGSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFOLDERSHARINGSETTINGSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemLISTDEFAULTPERMISSIONLEVELUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemLISTDEFAULTPERMISSIONLEVELUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemLISTSHARINGSETTINGSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemLISTSHARINGSETTINGSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSPACEDEFAULTPERMISSIONLEVELUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSPACEDEFAULTPERMISSIONLEVELUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemSPACESHARINGSETTINGSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemSPACESHARINGSETTINGSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDAVAILABILITYCONVERTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDAVAILABILITYCONVERTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCONVERTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCONVERTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDROPDOWNOPTIONSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDUPLICATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDDUPLICATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONSET:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDGROUPMEMBERPERMISSIONSET
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLABELOPTIONSUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONADDED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONADDED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDLOCATIONUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONSET:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMEMBERPERMISSIONSET
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMERGED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDMERGED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDPERMANENTLYREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDPERMANENTLYREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDRESTORED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDRESTORED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDTASKTYPESUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDTASKTYPESUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemFIELDUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONADDED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONADDED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONREMOVED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONREMOVED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCUSTOMITEMLOCATIONUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACEEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWORKSPACEEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTSTARTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTSTARTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTDOWNLOADED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCHATEXPORTDOWNLOADED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemLISTVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemLISTVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemBOARDVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemBOARDVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTABLEVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTABLEVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemCALENDARVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemCALENDARVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTIMELINEVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTIMELINEVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemACTIVITYVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemACTIVITYVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWORKLOADVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWORKLOADVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemTEAMVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemMAPVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemMAPVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemMINDMAPVIEWEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemMINDMAPVIEWEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemDOCEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemDOCEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemPAGEEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemPAGEEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemWIDGETEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemWIDGETEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemDASHBOARDEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemDASHBOARDEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTEXPORTED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemGANTTEXPORTED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONCREATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONCREATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDUPLICATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDUPLICATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONUPDATED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONUPDATED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONENABLED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONENABLED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDISABLED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDISABLED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDELETED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONDELETED
+		return nil
+	case AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONSBULKDISABLED:
+		*s = AutoAuditlogAuditEventFilterRequestEventTypeItemAUTOMATIONSBULKDISABLED
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AutoAuditlogAuditLogEventResponse
+type AutoAuditlogAuditLogEventResponse struct {
+	// Name of the ClickUp application or service that emitted the event.
+	AppName string `json:"appName"`
+	// Unique identifier of the audit log event.
+	AuditEventId string `json:"auditEventId"`
+	// Identifier of the automation associated with the event, if any.
+	AutomationId OptNilString `json:"automationId"`
+	// Name of the automation associated with the event, if any.
+	AutomationName OptNilString `json:"automationName"`
+	// Time the event ended.
+	EndTime time.Time `json:"endTime"`
+	// Time the event ended, in epoch milliseconds.
+	EndTimestamp float64 `json:"endTimestamp"`
+	// Identifier of the entity the event relates to, if any.
+	EntityId OptNilString `json:"entityId"`
+	// Name of the entity the event relates to, if any.
+	EntityName OptNilString `json:"entityName"`
+	// Error message for failed events, if any.
+	ErrorMessage OptNilString `json:"errorMessage"`
+	// Additional event details. The shape varies by event type.
+	EventData OptNilAutoAuditlogAuditLogEventResponseEventData `json:"eventData"`
+	// Status of the event.
+	EventStatus string `json:"eventStatus"`
+	// Type of the event.
+	EventType string `json:"eventType"`
+	// Internal audit log type discriminator.
+	LogType OptNilFloat64 `json:"logType"`
+	// Internal retention partition key.
+	PartitionKey OptNilFloat64 `json:"partitionKey"`
+	// Time the event started. Pagination is anchored to this value.
+	StartTime time.Time `json:"startTime"`
+	// Time the event started, in epoch milliseconds.
+	StartTimestamp float64 `json:"startTimestamp"`
+	// Identifier of the task the event relates to, if any.
+	TaskId OptNilString `json:"taskId"`
+	// Name of the task the event relates to, if any.
+	TaskName OptNilString `json:"taskName"`
+	// Title of the event, if any.
+	Title OptNilString `json:"title"`
+	// Identifier of the trace the event belongs to.
+	TraceId string `json:"traceId"`
+	// Identifier of the trace summary the event belongs to, if any.
+	TraceSummaryId OptNilString `json:"traceSummaryId"`
+	// ID of the user that triggered the event, if different from the actor.
+	TriggerUserId OptNilFloat64 `json:"triggerUserId"`
+	// ID of the user that performed the action.
+	UserId OptNilFloat64 `json:"userId"`
+	// Internal type of the acting user.
+	UserType OptNilFloat64 `json:"userType"`
+	// Internal visibility level of the event.
+	VisibilityLevel OptNilFloat64 `json:"visibilityLevel"`
+	// ID of the Workspace the event belongs to.
+	WorkspaceId float64 `json:"workspaceId"`
+}
+
+// GetAppName returns the value of AppName.
+func (s *AutoAuditlogAuditLogEventResponse) GetAppName() string {
+	return s.AppName
+}
+
+// GetAuditEventId returns the value of AuditEventId.
+func (s *AutoAuditlogAuditLogEventResponse) GetAuditEventId() string {
+	return s.AuditEventId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *AutoAuditlogAuditLogEventResponse) GetAutomationId() OptNilString {
+	return s.AutomationId
+}
+
+// GetAutomationName returns the value of AutomationName.
+func (s *AutoAuditlogAuditLogEventResponse) GetAutomationName() OptNilString {
+	return s.AutomationName
+}
+
+// GetEndTime returns the value of EndTime.
+func (s *AutoAuditlogAuditLogEventResponse) GetEndTime() time.Time {
+	return s.EndTime
+}
+
+// GetEndTimestamp returns the value of EndTimestamp.
+func (s *AutoAuditlogAuditLogEventResponse) GetEndTimestamp() float64 {
+	return s.EndTimestamp
+}
+
+// GetEntityId returns the value of EntityId.
+func (s *AutoAuditlogAuditLogEventResponse) GetEntityId() OptNilString {
+	return s.EntityId
+}
+
+// GetEntityName returns the value of EntityName.
+func (s *AutoAuditlogAuditLogEventResponse) GetEntityName() OptNilString {
+	return s.EntityName
+}
+
+// GetErrorMessage returns the value of ErrorMessage.
+func (s *AutoAuditlogAuditLogEventResponse) GetErrorMessage() OptNilString {
+	return s.ErrorMessage
+}
+
+// GetEventData returns the value of EventData.
+func (s *AutoAuditlogAuditLogEventResponse) GetEventData() OptNilAutoAuditlogAuditLogEventResponseEventData {
+	return s.EventData
+}
+
+// GetEventStatus returns the value of EventStatus.
+func (s *AutoAuditlogAuditLogEventResponse) GetEventStatus() string {
+	return s.EventStatus
+}
+
+// GetEventType returns the value of EventType.
+func (s *AutoAuditlogAuditLogEventResponse) GetEventType() string {
+	return s.EventType
+}
+
+// GetLogType returns the value of LogType.
+func (s *AutoAuditlogAuditLogEventResponse) GetLogType() OptNilFloat64 {
+	return s.LogType
+}
+
+// GetPartitionKey returns the value of PartitionKey.
+func (s *AutoAuditlogAuditLogEventResponse) GetPartitionKey() OptNilFloat64 {
+	return s.PartitionKey
+}
+
+// GetStartTime returns the value of StartTime.
+func (s *AutoAuditlogAuditLogEventResponse) GetStartTime() time.Time {
+	return s.StartTime
+}
+
+// GetStartTimestamp returns the value of StartTimestamp.
+func (s *AutoAuditlogAuditLogEventResponse) GetStartTimestamp() float64 {
+	return s.StartTimestamp
+}
+
+// GetTaskId returns the value of TaskId.
+func (s *AutoAuditlogAuditLogEventResponse) GetTaskId() OptNilString {
+	return s.TaskId
+}
+
+// GetTaskName returns the value of TaskName.
+func (s *AutoAuditlogAuditLogEventResponse) GetTaskName() OptNilString {
+	return s.TaskName
+}
+
+// GetTitle returns the value of Title.
+func (s *AutoAuditlogAuditLogEventResponse) GetTitle() OptNilString {
+	return s.Title
+}
+
+// GetTraceId returns the value of TraceId.
+func (s *AutoAuditlogAuditLogEventResponse) GetTraceId() string {
+	return s.TraceId
+}
+
+// GetTraceSummaryId returns the value of TraceSummaryId.
+func (s *AutoAuditlogAuditLogEventResponse) GetTraceSummaryId() OptNilString {
+	return s.TraceSummaryId
+}
+
+// GetTriggerUserId returns the value of TriggerUserId.
+func (s *AutoAuditlogAuditLogEventResponse) GetTriggerUserId() OptNilFloat64 {
+	return s.TriggerUserId
+}
+
+// GetUserId returns the value of UserId.
+func (s *AutoAuditlogAuditLogEventResponse) GetUserId() OptNilFloat64 {
+	return s.UserId
+}
+
+// GetUserType returns the value of UserType.
+func (s *AutoAuditlogAuditLogEventResponse) GetUserType() OptNilFloat64 {
+	return s.UserType
+}
+
+// GetVisibilityLevel returns the value of VisibilityLevel.
+func (s *AutoAuditlogAuditLogEventResponse) GetVisibilityLevel() OptNilFloat64 {
+	return s.VisibilityLevel
+}
+
+// GetWorkspaceId returns the value of WorkspaceId.
+func (s *AutoAuditlogAuditLogEventResponse) GetWorkspaceId() float64 {
+	return s.WorkspaceId
+}
+
+// SetAppName sets the value of AppName.
+func (s *AutoAuditlogAuditLogEventResponse) SetAppName(val string) {
+	s.AppName = val
+}
+
+// SetAuditEventId sets the value of AuditEventId.
+func (s *AutoAuditlogAuditLogEventResponse) SetAuditEventId(val string) {
+	s.AuditEventId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *AutoAuditlogAuditLogEventResponse) SetAutomationId(val OptNilString) {
+	s.AutomationId = val
+}
+
+// SetAutomationName sets the value of AutomationName.
+func (s *AutoAuditlogAuditLogEventResponse) SetAutomationName(val OptNilString) {
+	s.AutomationName = val
 }
 
 // SetEndTime sets the value of EndTime.
-func (s *AutoAuditlogAuditEventFilterRequest) SetEndTime(val OptFloat64) {
+func (s *AutoAuditlogAuditLogEventResponse) SetEndTime(val time.Time) {
 	s.EndTime = val
 }
 
-// Status of events you're filtering by. Options include `success`, `failed`, `started`, `completed`,
-// `error`, `system_error`.
-type AutoAuditlogAuditEventFilterRequestEventStatus string
+// SetEndTimestamp sets the value of EndTimestamp.
+func (s *AutoAuditlogAuditLogEventResponse) SetEndTimestamp(val float64) {
+	s.EndTimestamp = val
+}
 
-const (
-	AutoAuditlogAuditEventFilterRequestEventStatusSuccess     AutoAuditlogAuditEventFilterRequestEventStatus = "success"
-	AutoAuditlogAuditEventFilterRequestEventStatusFailed      AutoAuditlogAuditEventFilterRequestEventStatus = "failed"
-	AutoAuditlogAuditEventFilterRequestEventStatusWarn        AutoAuditlogAuditEventFilterRequestEventStatus = "warn"
-	AutoAuditlogAuditEventFilterRequestEventStatusSkipped     AutoAuditlogAuditEventFilterRequestEventStatus = "skipped"
-	AutoAuditlogAuditEventFilterRequestEventStatusStarted     AutoAuditlogAuditEventFilterRequestEventStatus = "started"
-	AutoAuditlogAuditEventFilterRequestEventStatusCompleted   AutoAuditlogAuditEventFilterRequestEventStatus = "completed"
-	AutoAuditlogAuditEventFilterRequestEventStatusError       AutoAuditlogAuditEventFilterRequestEventStatus = "error"
-	AutoAuditlogAuditEventFilterRequestEventStatusSystemError AutoAuditlogAuditEventFilterRequestEventStatus = "system_error"
-)
+// SetEntityId sets the value of EntityId.
+func (s *AutoAuditlogAuditLogEventResponse) SetEntityId(val OptNilString) {
+	s.EntityId = val
+}
 
-// AllValues returns all AutoAuditlogAuditEventFilterRequestEventStatus values.
-func (AutoAuditlogAuditEventFilterRequestEventStatus) AllValues() []AutoAuditlogAuditEventFilterRequestEventStatus {
-	return []AutoAuditlogAuditEventFilterRequestEventStatus{
-		AutoAuditlogAuditEventFilterRequestEventStatusSuccess,
-		AutoAuditlogAuditEventFilterRequestEventStatusFailed,
-		AutoAuditlogAuditEventFilterRequestEventStatusWarn,
-		AutoAuditlogAuditEventFilterRequestEventStatusSkipped,
-		AutoAuditlogAuditEventFilterRequestEventStatusStarted,
-		AutoAuditlogAuditEventFilterRequestEventStatusCompleted,
-		AutoAuditlogAuditEventFilterRequestEventStatusError,
-		AutoAuditlogAuditEventFilterRequestEventStatusSystemError,
+// SetEntityName sets the value of EntityName.
+func (s *AutoAuditlogAuditLogEventResponse) SetEntityName(val OptNilString) {
+	s.EntityName = val
+}
+
+// SetErrorMessage sets the value of ErrorMessage.
+func (s *AutoAuditlogAuditLogEventResponse) SetErrorMessage(val OptNilString) {
+	s.ErrorMessage = val
+}
+
+// SetEventData sets the value of EventData.
+func (s *AutoAuditlogAuditLogEventResponse) SetEventData(val OptNilAutoAuditlogAuditLogEventResponseEventData) {
+	s.EventData = val
+}
+
+// SetEventStatus sets the value of EventStatus.
+func (s *AutoAuditlogAuditLogEventResponse) SetEventStatus(val string) {
+	s.EventStatus = val
+}
+
+// SetEventType sets the value of EventType.
+func (s *AutoAuditlogAuditLogEventResponse) SetEventType(val string) {
+	s.EventType = val
+}
+
+// SetLogType sets the value of LogType.
+func (s *AutoAuditlogAuditLogEventResponse) SetLogType(val OptNilFloat64) {
+	s.LogType = val
+}
+
+// SetPartitionKey sets the value of PartitionKey.
+func (s *AutoAuditlogAuditLogEventResponse) SetPartitionKey(val OptNilFloat64) {
+	s.PartitionKey = val
+}
+
+// SetStartTime sets the value of StartTime.
+func (s *AutoAuditlogAuditLogEventResponse) SetStartTime(val time.Time) {
+	s.StartTime = val
+}
+
+// SetStartTimestamp sets the value of StartTimestamp.
+func (s *AutoAuditlogAuditLogEventResponse) SetStartTimestamp(val float64) {
+	s.StartTimestamp = val
+}
+
+// SetTaskId sets the value of TaskId.
+func (s *AutoAuditlogAuditLogEventResponse) SetTaskId(val OptNilString) {
+	s.TaskId = val
+}
+
+// SetTaskName sets the value of TaskName.
+func (s *AutoAuditlogAuditLogEventResponse) SetTaskName(val OptNilString) {
+	s.TaskName = val
+}
+
+// SetTitle sets the value of Title.
+func (s *AutoAuditlogAuditLogEventResponse) SetTitle(val OptNilString) {
+	s.Title = val
+}
+
+// SetTraceId sets the value of TraceId.
+func (s *AutoAuditlogAuditLogEventResponse) SetTraceId(val string) {
+	s.TraceId = val
+}
+
+// SetTraceSummaryId sets the value of TraceSummaryId.
+func (s *AutoAuditlogAuditLogEventResponse) SetTraceSummaryId(val OptNilString) {
+	s.TraceSummaryId = val
+}
+
+// SetTriggerUserId sets the value of TriggerUserId.
+func (s *AutoAuditlogAuditLogEventResponse) SetTriggerUserId(val OptNilFloat64) {
+	s.TriggerUserId = val
+}
+
+// SetUserId sets the value of UserId.
+func (s *AutoAuditlogAuditLogEventResponse) SetUserId(val OptNilFloat64) {
+	s.UserId = val
+}
+
+// SetUserType sets the value of UserType.
+func (s *AutoAuditlogAuditLogEventResponse) SetUserType(val OptNilFloat64) {
+	s.UserType = val
+}
+
+// SetVisibilityLevel sets the value of VisibilityLevel.
+func (s *AutoAuditlogAuditLogEventResponse) SetVisibilityLevel(val OptNilFloat64) {
+	s.VisibilityLevel = val
+}
+
+// SetWorkspaceId sets the value of WorkspaceId.
+func (s *AutoAuditlogAuditLogEventResponse) SetWorkspaceId(val float64) {
+	s.WorkspaceId = val
+}
+
+// Additional event details. The shape varies by event type.
+type AutoAuditlogAuditLogEventResponseEventData map[string]jx.Raw
+
+func (s *AutoAuditlogAuditLogEventResponseEventData) init() AutoAuditlogAuditLogEventResponseEventData {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
 	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AutoAuditlogAuditEventFilterRequestEventStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case AutoAuditlogAuditEventFilterRequestEventStatusSuccess:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusFailed:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusWarn:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusSkipped:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusStarted:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusCompleted:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusError:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusSystemError:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AutoAuditlogAuditEventFilterRequestEventStatus) UnmarshalText(data []byte) error {
-	switch AutoAuditlogAuditEventFilterRequestEventStatus(data) {
-	case AutoAuditlogAuditEventFilterRequestEventStatusSuccess:
-		*s = AutoAuditlogAuditEventFilterRequestEventStatusSuccess
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusFailed:
-		*s = AutoAuditlogAuditEventFilterRequestEventStatusFailed
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusWarn:
-		*s = AutoAuditlogAuditEventFilterRequestEventStatusWarn
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusSkipped:
-		*s = AutoAuditlogAuditEventFilterRequestEventStatusSkipped
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusStarted:
-		*s = AutoAuditlogAuditEventFilterRequestEventStatusStarted
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusCompleted:
-		*s = AutoAuditlogAuditEventFilterRequestEventStatusCompleted
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusError:
-		*s = AutoAuditlogAuditEventFilterRequestEventStatusError
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventStatusSystemError:
-		*s = AutoAuditlogAuditEventFilterRequestEventStatusSystemError
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Types of events to filter by. Options include `USER_LOGIN`, `USER_LOGOUT`, `CHANGE_2FA`,
-// `CHANGE_PASSWORD`, `CHANGE_EMAIL`, `JOIN_WORKSPACE`, `LEAVE_WORKSPACE`, `REMOVE_FROM_WORKSPACE`,
-// `RESET_PASSWORD`, `ROLE_CHANGE`, `SCIM_PROVISION`, `SCIM_DEPROVISION`, `SCIM_UPDATE`,
-// `ADVANCED_SETTINGS_UPDATED`, `CHANGE_ROLE_PERMISSIONS`, `INVITE_TO_WORKSPACE`, `CHANGE_USER_ROLE`,
-// `CHANGE_SSO_POLICY`, `CHANGE_2FA_POLICY`, `CUSTOM_ROLE_CREATED`, `CUSTOM_ROLE_UPDATED`,
-// `CUSTOM_ROLE_DELETED`, `SCIM_GROUP_CREATED`, `SCIM_GROUP_UPDATED`, `SCIM_GROUP_DELETED`,
-// `TEAM_CREATED`, `TEAM_DELETED`, `TEAM_EDITED`, `TEAM_MEMBER_ADDED`, `TEAM_MEMBER_REMOVED`,
-// `SSO_CONFIG_UPDATED`, `TASK_CREATED`, `TASK_ARCHIVED`, `TASK_DELETED`, `TASK_RESTORED`,
-// `TASK_UNARCHIVED`, `TASK_STATUS_CHANGED`, `TASK_PRIORITY_CHANGED`, `TASK_ASSIGNEES_CHANGED`, and
-// `TASK_CUSTOM_FIELD_VALUES_CHANGED`.
-type AutoAuditlogAuditEventFilterRequestEventType string
-
-const (
-	AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGIN                         AutoAuditlogAuditEventFilterRequestEventType = "USER_LOGIN"
-	AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGOUT                        AutoAuditlogAuditEventFilterRequestEventType = "USER_LOGOUT"
-	AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FA                         AutoAuditlogAuditEventFilterRequestEventType = "CHANGE_2FA"
-	AutoAuditlogAuditEventFilterRequestEventTypeCHANGEEMAIL                       AutoAuditlogAuditEventFilterRequestEventType = "CHANGE_EMAIL"
-	AutoAuditlogAuditEventFilterRequestEventTypeCHANGEPASSWORD                    AutoAuditlogAuditEventFilterRequestEventType = "CHANGE_PASSWORD"
-	AutoAuditlogAuditEventFilterRequestEventTypeJOINWORKSPACE                     AutoAuditlogAuditEventFilterRequestEventType = "JOIN_WORKSPACE"
-	AutoAuditlogAuditEventFilterRequestEventTypeLEAVEWORKSPACE                    AutoAuditlogAuditEventFilterRequestEventType = "LEAVE_WORKSPACE"
-	AutoAuditlogAuditEventFilterRequestEventTypeRESETPASSWORD                     AutoAuditlogAuditEventFilterRequestEventType = "RESET_PASSWORD"
-	AutoAuditlogAuditEventFilterRequestEventTypeROLECHANGE                        AutoAuditlogAuditEventFilterRequestEventType = "ROLE_CHANGE"
-	AutoAuditlogAuditEventFilterRequestEventTypeSCIMDEPROVISION                   AutoAuditlogAuditEventFilterRequestEventType = "SCIM_DEPROVISION"
-	AutoAuditlogAuditEventFilterRequestEventTypeSCIMPROVISION                     AutoAuditlogAuditEventFilterRequestEventType = "SCIM_PROVISION"
-	AutoAuditlogAuditEventFilterRequestEventTypeSCIMUPDATE                        AutoAuditlogAuditEventFilterRequestEventType = "SCIM_UPDATE"
-	AutoAuditlogAuditEventFilterRequestEventTypeSECURELOGINEMAILSENT              AutoAuditlogAuditEventFilterRequestEventType = "SECURE_LOGIN_EMAIL_SENT"
-	AutoAuditlogAuditEventFilterRequestEventTypeADVANCEDSETTINGSUPDATED           AutoAuditlogAuditEventFilterRequestEventType = "ADVANCED_SETTINGS_UPDATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FAPOLICY                   AutoAuditlogAuditEventFilterRequestEventType = "CHANGE_2FA_POLICY"
-	AutoAuditlogAuditEventFilterRequestEventTypeCHANGEROLEPERMISSIONS             AutoAuditlogAuditEventFilterRequestEventType = "CHANGE_ROLE_PERMISSIONS"
-	AutoAuditlogAuditEventFilterRequestEventTypeCHANGESSOPOLICY                   AutoAuditlogAuditEventFilterRequestEventType = "CHANGE_SSO_POLICY"
-	AutoAuditlogAuditEventFilterRequestEventTypeCHANGEUSERROLE                    AutoAuditlogAuditEventFilterRequestEventType = "CHANGE_USER_ROLE"
-	AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLECREATED                 AutoAuditlogAuditEventFilterRequestEventType = "CUSTOM_ROLE_CREATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEDELETED                 AutoAuditlogAuditEventFilterRequestEventType = "CUSTOM_ROLE_DELETED"
-	AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEUPDATED                 AutoAuditlogAuditEventFilterRequestEventType = "CUSTOM_ROLE_UPDATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTEAMCREATED                       AutoAuditlogAuditEventFilterRequestEventType = "TEAM_CREATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTEAMDELETED                       AutoAuditlogAuditEventFilterRequestEventType = "TEAM_DELETED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTEAMEDITED                        AutoAuditlogAuditEventFilterRequestEventType = "TEAM_EDITED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERADDED                   AutoAuditlogAuditEventFilterRequestEventType = "TEAM_MEMBER_ADDED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERREMOVED                 AutoAuditlogAuditEventFilterRequestEventType = "TEAM_MEMBER_REMOVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeINVITETOWORKSPACE                 AutoAuditlogAuditEventFilterRequestEventType = "INVITE_TO_WORKSPACE"
-	AutoAuditlogAuditEventFilterRequestEventTypeREMOVEFROMWORKSPACE               AutoAuditlogAuditEventFilterRequestEventType = "REMOVE_FROM_WORKSPACE"
-	AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPCREATED                  AutoAuditlogAuditEventFilterRequestEventType = "SCIM_GROUP_CREATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPDELETED                  AutoAuditlogAuditEventFilterRequestEventType = "SCIM_GROUP_DELETED"
-	AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPUPDATED                  AutoAuditlogAuditEventFilterRequestEventType = "SCIM_GROUP_UPDATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeSSOCONFIGUPDATED                  AutoAuditlogAuditEventFilterRequestEventType = "SSO_CONFIG_UPDATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKARCHIVED                      AutoAuditlogAuditEventFilterRequestEventType = "TASK_ARCHIVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKASSIGNEESCHANGED              AutoAuditlogAuditEventFilterRequestEventType = "TASK_ASSIGNEES_CHANGED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKCREATED                       AutoAuditlogAuditEventFilterRequestEventType = "TASK_CREATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKCUSTOMFIELDVALUESCHANGED      AutoAuditlogAuditEventFilterRequestEventType = "TASK_CUSTOM_FIELD_VALUES_CHANGED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKDELETED                       AutoAuditlogAuditEventFilterRequestEventType = "TASK_DELETED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKPRIORITYCHANGED               AutoAuditlogAuditEventFilterRequestEventType = "TASK_PRIORITY_CHANGED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKRESTORED                      AutoAuditlogAuditEventFilterRequestEventType = "TASK_RESTORED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKSTATUSCHANGED                 AutoAuditlogAuditEventFilterRequestEventType = "TASK_STATUS_CHANGED"
-	AutoAuditlogAuditEventFilterRequestEventTypeTASKUNARCHIVED                    AutoAuditlogAuditEventFilterRequestEventType = "TASK_UNARCHIVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDCONVERTED                    AutoAuditlogAuditEventFilterRequestEventType = "FIELD_CONVERTED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDCREATED                      AutoAuditlogAuditEventFilterRequestEventType = "FIELD_CREATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSCREATED       AutoAuditlogAuditEventFilterRequestEventType = "FIELD_DROPDOWN_OPTIONS_CREATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSREMOVED       AutoAuditlogAuditEventFilterRequestEventType = "FIELD_DROPDOWN_OPTIONS_REMOVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSUPDATED       AutoAuditlogAuditEventFilterRequestEventType = "FIELD_DROPDOWN_OPTIONS_UPDATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDDUPLICATED                   AutoAuditlogAuditEventFilterRequestEventType = "FIELD_DUPLICATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONREMOVED AutoAuditlogAuditEventFilterRequestEventType = "FIELD_GROUP_MEMBER_PERMISSION_REMOVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONSET     AutoAuditlogAuditEventFilterRequestEventType = "FIELD_GROUP_MEMBER_PERMISSION_SET"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSCREATED          AutoAuditlogAuditEventFilterRequestEventType = "FIELD_LABEL_OPTIONS_CREATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSREMOVED          AutoAuditlogAuditEventFilterRequestEventType = "FIELD_LABEL_OPTIONS_REMOVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSUPDATED          AutoAuditlogAuditEventFilterRequestEventType = "FIELD_LABEL_OPTIONS_UPDATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONADDED                AutoAuditlogAuditEventFilterRequestEventType = "FIELD_LOCATION_ADDED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONREMOVED              AutoAuditlogAuditEventFilterRequestEventType = "FIELD_LOCATION_REMOVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONUPDATED              AutoAuditlogAuditEventFilterRequestEventType = "FIELD_LOCATION_UPDATED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONREMOVED      AutoAuditlogAuditEventFilterRequestEventType = "FIELD_MEMBER_PERMISSION_REMOVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONSET          AutoAuditlogAuditEventFilterRequestEventType = "FIELD_MEMBER_PERMISSION_SET"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDMERGED                       AutoAuditlogAuditEventFilterRequestEventType = "FIELD_MERGED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDPERMANENTLYREMOVED           AutoAuditlogAuditEventFilterRequestEventType = "FIELD_PERMANENTLY_REMOVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDREMOVED                      AutoAuditlogAuditEventFilterRequestEventType = "FIELD_REMOVED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDRESTORED                     AutoAuditlogAuditEventFilterRequestEventType = "FIELD_RESTORED"
-	AutoAuditlogAuditEventFilterRequestEventTypeFIELDUPDATED                      AutoAuditlogAuditEventFilterRequestEventType = "FIELD_UPDATED"
-)
-
-// AllValues returns all AutoAuditlogAuditEventFilterRequestEventType values.
-func (AutoAuditlogAuditEventFilterRequestEventType) AllValues() []AutoAuditlogAuditEventFilterRequestEventType {
-	return []AutoAuditlogAuditEventFilterRequestEventType{
-		AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGIN,
-		AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGOUT,
-		AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FA,
-		AutoAuditlogAuditEventFilterRequestEventTypeCHANGEEMAIL,
-		AutoAuditlogAuditEventFilterRequestEventTypeCHANGEPASSWORD,
-		AutoAuditlogAuditEventFilterRequestEventTypeJOINWORKSPACE,
-		AutoAuditlogAuditEventFilterRequestEventTypeLEAVEWORKSPACE,
-		AutoAuditlogAuditEventFilterRequestEventTypeRESETPASSWORD,
-		AutoAuditlogAuditEventFilterRequestEventTypeROLECHANGE,
-		AutoAuditlogAuditEventFilterRequestEventTypeSCIMDEPROVISION,
-		AutoAuditlogAuditEventFilterRequestEventTypeSCIMPROVISION,
-		AutoAuditlogAuditEventFilterRequestEventTypeSCIMUPDATE,
-		AutoAuditlogAuditEventFilterRequestEventTypeSECURELOGINEMAILSENT,
-		AutoAuditlogAuditEventFilterRequestEventTypeADVANCEDSETTINGSUPDATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FAPOLICY,
-		AutoAuditlogAuditEventFilterRequestEventTypeCHANGEROLEPERMISSIONS,
-		AutoAuditlogAuditEventFilterRequestEventTypeCHANGESSOPOLICY,
-		AutoAuditlogAuditEventFilterRequestEventTypeCHANGEUSERROLE,
-		AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLECREATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEDELETED,
-		AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEUPDATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTEAMCREATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTEAMDELETED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTEAMEDITED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERADDED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERREMOVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeINVITETOWORKSPACE,
-		AutoAuditlogAuditEventFilterRequestEventTypeREMOVEFROMWORKSPACE,
-		AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPCREATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPDELETED,
-		AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPUPDATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeSSOCONFIGUPDATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKARCHIVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKASSIGNEESCHANGED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKCREATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKCUSTOMFIELDVALUESCHANGED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKDELETED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKPRIORITYCHANGED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKRESTORED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKSTATUSCHANGED,
-		AutoAuditlogAuditEventFilterRequestEventTypeTASKUNARCHIVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDCONVERTED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDCREATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSCREATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSREMOVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSUPDATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDDUPLICATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONREMOVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONSET,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSCREATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSREMOVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSUPDATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONADDED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONREMOVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONUPDATED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONREMOVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONSET,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDMERGED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDPERMANENTLYREMOVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDREMOVED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDRESTORED,
-		AutoAuditlogAuditEventFilterRequestEventTypeFIELDUPDATED,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AutoAuditlogAuditEventFilterRequestEventType) MarshalText() ([]byte, error) {
-	switch s {
-	case AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGIN:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGOUT:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FA:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGEEMAIL:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGEPASSWORD:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeJOINWORKSPACE:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeLEAVEWORKSPACE:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeRESETPASSWORD:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeROLECHANGE:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMDEPROVISION:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMPROVISION:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMUPDATE:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSECURELOGINEMAILSENT:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeADVANCEDSETTINGSUPDATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FAPOLICY:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGEROLEPERMISSIONS:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGESSOPOLICY:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGEUSERROLE:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLECREATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEDELETED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEUPDATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMCREATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMDELETED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMEDITED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERADDED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERREMOVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeINVITETOWORKSPACE:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeREMOVEFROMWORKSPACE:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPCREATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPDELETED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPUPDATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSSOCONFIGUPDATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKARCHIVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKASSIGNEESCHANGED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKCREATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKCUSTOMFIELDVALUESCHANGED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKDELETED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKPRIORITYCHANGED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKRESTORED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKSTATUSCHANGED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKUNARCHIVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDCONVERTED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDCREATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSCREATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSREMOVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSUPDATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDDUPLICATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONREMOVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONSET:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSCREATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSREMOVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSUPDATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONADDED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONREMOVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONUPDATED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONREMOVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONSET:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDMERGED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDPERMANENTLYREMOVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDREMOVED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDRESTORED:
-		return []byte(s), nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDUPDATED:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AutoAuditlogAuditEventFilterRequestEventType) UnmarshalText(data []byte) error {
-	switch AutoAuditlogAuditEventFilterRequestEventType(data) {
-	case AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGIN:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGIN
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGOUT:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeUSERLOGOUT
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FA:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FA
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGEEMAIL:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCHANGEEMAIL
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGEPASSWORD:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCHANGEPASSWORD
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeJOINWORKSPACE:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeJOINWORKSPACE
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeLEAVEWORKSPACE:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeLEAVEWORKSPACE
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeRESETPASSWORD:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeRESETPASSWORD
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeROLECHANGE:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeROLECHANGE
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMDEPROVISION:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeSCIMDEPROVISION
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMPROVISION:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeSCIMPROVISION
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMUPDATE:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeSCIMUPDATE
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSECURELOGINEMAILSENT:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeSECURELOGINEMAILSENT
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeADVANCEDSETTINGSUPDATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeADVANCEDSETTINGSUPDATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FAPOLICY:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCHANGE2FAPOLICY
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGEROLEPERMISSIONS:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCHANGEROLEPERMISSIONS
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGESSOPOLICY:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCHANGESSOPOLICY
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCHANGEUSERROLE:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCHANGEUSERROLE
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLECREATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLECREATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEDELETED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEDELETED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEUPDATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeCUSTOMROLEUPDATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMCREATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTEAMCREATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMDELETED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTEAMDELETED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMEDITED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTEAMEDITED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERADDED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERADDED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERREMOVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTEAMMEMBERREMOVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeINVITETOWORKSPACE:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeINVITETOWORKSPACE
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeREMOVEFROMWORKSPACE:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeREMOVEFROMWORKSPACE
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPCREATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPCREATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPDELETED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPDELETED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPUPDATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeSCIMGROUPUPDATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeSSOCONFIGUPDATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeSSOCONFIGUPDATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKARCHIVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKARCHIVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKASSIGNEESCHANGED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKASSIGNEESCHANGED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKCREATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKCREATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKCUSTOMFIELDVALUESCHANGED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKCUSTOMFIELDVALUESCHANGED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKDELETED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKDELETED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKPRIORITYCHANGED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKPRIORITYCHANGED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKRESTORED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKRESTORED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKSTATUSCHANGED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKSTATUSCHANGED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeTASKUNARCHIVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeTASKUNARCHIVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDCONVERTED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDCONVERTED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDCREATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDCREATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSCREATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSCREATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSREMOVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSREMOVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSUPDATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDDROPDOWNOPTIONSUPDATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDDUPLICATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDDUPLICATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONREMOVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONREMOVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONSET:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDGROUPMEMBERPERMISSIONSET
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSCREATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSCREATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSREMOVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSREMOVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSUPDATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDLABELOPTIONSUPDATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONADDED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONADDED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONREMOVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONREMOVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONUPDATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDLOCATIONUPDATED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONREMOVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONREMOVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONSET:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDMEMBERPERMISSIONSET
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDMERGED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDMERGED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDPERMANENTLYREMOVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDPERMANENTLYREMOVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDREMOVED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDREMOVED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDRESTORED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDRESTORED
-		return nil
-	case AutoAuditlogAuditEventFilterRequestEventTypeFIELDUPDATED:
-		*s = AutoAuditlogAuditEventFilterRequestEventTypeFIELDUPDATED
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The ID of the Workspace.
-type AutoAuditlogAuditEventFilterRequestWorkspaceId struct{}
-
-// Ref: #/components/schemas/AutoAuditlogAuditLogPaginationRequest
-type AutoAuditlogAuditLogPaginationRequest struct {
-	// The number of rows to return.
-	PageRows OptFloat64 `json:"pageRows"`
-	// The timestamp to index on. This should be the timestamp of the last row on the previous page. If you
-	// are requesting the first page, this should be the current timestamp.
-	PageTimestamp OptFloat64 `json:"pageTimestamp"`
-	// Pagination direction. This should be set to `before` for most use cases. Options include `before`
-	// and `after`.
-	PageDirection jx.Raw `json:"pageDirection"`
-}
-
-// GetPageRows returns the value of PageRows.
-func (s *AutoAuditlogAuditLogPaginationRequest) GetPageRows() OptFloat64 {
-	return s.PageRows
-}
-
-// GetPageTimestamp returns the value of PageTimestamp.
-func (s *AutoAuditlogAuditLogPaginationRequest) GetPageTimestamp() OptFloat64 {
-	return s.PageTimestamp
-}
-
-// GetPageDirection returns the value of PageDirection.
-func (s *AutoAuditlogAuditLogPaginationRequest) GetPageDirection() jx.Raw {
-	return s.PageDirection
-}
-
-// SetPageRows sets the value of PageRows.
-func (s *AutoAuditlogAuditLogPaginationRequest) SetPageRows(val OptFloat64) {
-	s.PageRows = val
-}
-
-// SetPageTimestamp sets the value of PageTimestamp.
-func (s *AutoAuditlogAuditLogPaginationRequest) SetPageTimestamp(val OptFloat64) {
-	s.PageTimestamp = val
-}
-
-// SetPageDirection sets the value of PageDirection.
-func (s *AutoAuditlogAuditLogPaginationRequest) SetPageDirection(val jx.Raw) {
-	s.PageDirection = val
+	return m
 }
 
 // Ref: #/components/schemas/AutoAuditlogAuditLogQueryRequest
 type AutoAuditlogAuditLogQueryRequest struct {
-	// A filter containing the criteria to filter logs by.
-	Filter OptAutoAuditlogAuditEventFilterRequest `json:"filter"`
-	// Type of logs to filter by. Options include `auth-and-security`, `custom-fields`,
-	// `hierarchy-activity` and `user-activity`. Most use cases will use `auth-and-security`.
+	// The type of logs to return. Most use cases use `auth-and-security`.
 	Applicability OptAutoAuditlogAuditLogQueryRequestApplicability `json:"applicability"`
-	// The pagination request determines where logs should start and how many to return.
-	Pagination OptAutoAuditlogAuditLogPaginationRequest `json:"pagination"`
-}
-
-// GetFilter returns the value of Filter.
-func (s *AutoAuditlogAuditLogQueryRequest) GetFilter() OptAutoAuditlogAuditEventFilterRequest {
-	return s.Filter
+	// The criteria to filter logs by.
+	Filter OptAutoAuditlogAuditEventFilterRequest `json:"filter"`
 }
 
 // GetApplicability returns the value of Applicability.
@@ -1249,14 +3408,9 @@ func (s *AutoAuditlogAuditLogQueryRequest) GetApplicability() OptAutoAuditlogAud
 	return s.Applicability
 }
 
-// GetPagination returns the value of Pagination.
-func (s *AutoAuditlogAuditLogQueryRequest) GetPagination() OptAutoAuditlogAuditLogPaginationRequest {
-	return s.Pagination
-}
-
-// SetFilter sets the value of Filter.
-func (s *AutoAuditlogAuditLogQueryRequest) SetFilter(val OptAutoAuditlogAuditEventFilterRequest) {
-	s.Filter = val
+// GetFilter returns the value of Filter.
+func (s *AutoAuditlogAuditLogQueryRequest) GetFilter() OptAutoAuditlogAuditEventFilterRequest {
+	return s.Filter
 }
 
 // SetApplicability sets the value of Applicability.
@@ -1264,18 +3418,18 @@ func (s *AutoAuditlogAuditLogQueryRequest) SetApplicability(val OptAutoAuditlogA
 	s.Applicability = val
 }
 
-// SetPagination sets the value of Pagination.
-func (s *AutoAuditlogAuditLogQueryRequest) SetPagination(val OptAutoAuditlogAuditLogPaginationRequest) {
-	s.Pagination = val
+// SetFilter sets the value of Filter.
+func (s *AutoAuditlogAuditLogQueryRequest) SetFilter(val OptAutoAuditlogAuditEventFilterRequest) {
+	s.Filter = val
 }
 
-// Type of logs to filter by. Options include `auth-and-security`, `custom-fields`,
-// `hierarchy-activity` and `user-activity`. Most use cases will use `auth-and-security`.
+// The type of logs to return. Most use cases use `auth-and-security`.
 type AutoAuditlogAuditLogQueryRequestApplicability string
 
 const (
 	AutoAuditlogAuditLogQueryRequestApplicabilityAgentSettingsActivity AutoAuditlogAuditLogQueryRequestApplicability = "agent-settings-activity"
 	AutoAuditlogAuditLogQueryRequestApplicabilityAuthAndSecurity       AutoAuditlogAuditLogQueryRequestApplicability = "auth-and-security"
+	AutoAuditlogAuditLogQueryRequestApplicabilityChatActivity          AutoAuditlogAuditLogQueryRequestApplicability = "chat-activity"
 	AutoAuditlogAuditLogQueryRequestApplicabilityCustomFields          AutoAuditlogAuditLogQueryRequestApplicability = "custom-fields"
 	AutoAuditlogAuditLogQueryRequestApplicabilityHierarchyActivity     AutoAuditlogAuditLogQueryRequestApplicability = "hierarchy-activity"
 	AutoAuditlogAuditLogQueryRequestApplicabilityUserActivity          AutoAuditlogAuditLogQueryRequestApplicability = "user-activity"
@@ -1287,6 +3441,7 @@ func (AutoAuditlogAuditLogQueryRequestApplicability) AllValues() []AutoAuditlogA
 	return []AutoAuditlogAuditLogQueryRequestApplicability{
 		AutoAuditlogAuditLogQueryRequestApplicabilityAgentSettingsActivity,
 		AutoAuditlogAuditLogQueryRequestApplicabilityAuthAndSecurity,
+		AutoAuditlogAuditLogQueryRequestApplicabilityChatActivity,
 		AutoAuditlogAuditLogQueryRequestApplicabilityCustomFields,
 		AutoAuditlogAuditLogQueryRequestApplicabilityHierarchyActivity,
 		AutoAuditlogAuditLogQueryRequestApplicabilityUserActivity,
@@ -1300,6 +3455,8 @@ func (s AutoAuditlogAuditLogQueryRequestApplicability) MarshalText() ([]byte, er
 	case AutoAuditlogAuditLogQueryRequestApplicabilityAgentSettingsActivity:
 		return []byte(s), nil
 	case AutoAuditlogAuditLogQueryRequestApplicabilityAuthAndSecurity:
+		return []byte(s), nil
+	case AutoAuditlogAuditLogQueryRequestApplicabilityChatActivity:
 		return []byte(s), nil
 	case AutoAuditlogAuditLogQueryRequestApplicabilityCustomFields:
 		return []byte(s), nil
@@ -1323,6 +3480,9 @@ func (s *AutoAuditlogAuditLogQueryRequestApplicability) UnmarshalText(data []byt
 	case AutoAuditlogAuditLogQueryRequestApplicabilityAuthAndSecurity:
 		*s = AutoAuditlogAuditLogQueryRequestApplicabilityAuthAndSecurity
 		return nil
+	case AutoAuditlogAuditLogQueryRequestApplicabilityChatActivity:
+		*s = AutoAuditlogAuditLogQueryRequestApplicabilityChatActivity
+		return nil
 	case AutoAuditlogAuditLogQueryRequestApplicabilityCustomFields:
 		*s = AutoAuditlogAuditLogQueryRequestApplicabilityCustomFields
 		return nil
@@ -1340,103 +3500,1008 @@ func (s *AutoAuditlogAuditLogQueryRequestApplicability) UnmarshalText(data []byt
 	}
 }
 
+// Merged schema.
+// Ref: #/components/schemas/AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response
+type AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                              `json:"next_cursor"`
+	Data       []AutoAuditlogAuditLogEventResponse `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response) GetData() []AutoAuditlogAuditLogEventResponse {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response) SetData(val []AutoAuditlogAuditLogEventResponse) {
+	s.Data = val
+}
+
+type AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery int
+
 type AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogWorkspaceIdPath float64
+
+// Ref: #/components/schemas/BillingUsageAiCreditUsageLinks
+type BillingUsageAiCreditUsageLinks struct {
+	// The paginated route that serves the rows of this report: one per feature, user and AI agent with
+	// credits.
+	Rows string `json:"rows"`
+}
+
+// GetRows returns the value of Rows.
+func (s *BillingUsageAiCreditUsageLinks) GetRows() string {
+	return s.Rows
+}
+
+// SetRows sets the value of Rows.
+func (s *BillingUsageAiCreditUsageLinks) SetRows(val string) {
+	s.Rows = val
+}
+
+// Ref: #/components/schemas/BillingUsageAiCreditUsagePeriod
+type BillingUsageAiCreditUsagePeriod struct {
+	// End of the month, exclusive (ISO 8601, UTC).
+	End string `json:"end"`
+	// The reported calendar month (UTC).
+	Month string `json:"month"`
+	// Start of the month, inclusive (ISO 8601, UTC).
+	Start string `json:"start"`
+}
+
+// GetEnd returns the value of End.
+func (s *BillingUsageAiCreditUsagePeriod) GetEnd() string {
+	return s.End
+}
+
+// GetMonth returns the value of Month.
+func (s *BillingUsageAiCreditUsagePeriod) GetMonth() string {
+	return s.Month
+}
+
+// GetStart returns the value of Start.
+func (s *BillingUsageAiCreditUsagePeriod) GetStart() string {
+	return s.Start
+}
+
+// SetEnd sets the value of End.
+func (s *BillingUsageAiCreditUsagePeriod) SetEnd(val string) {
+	s.End = val
+}
+
+// SetMonth sets the value of Month.
+func (s *BillingUsageAiCreditUsagePeriod) SetMonth(val string) {
+	s.Month = val
+}
+
+// SetStart sets the value of Start.
+func (s *BillingUsageAiCreditUsagePeriod) SetStart(val string) {
+	s.Start = val
+}
+
+// Ref: #/components/schemas/BillingUsageAiCreditUsageReport
+type BillingUsageAiCreditUsageReport struct {
+	// The dimensions each row is broken down by.
+	Dimensions []BillingUsageAiCreditUsageReportDimensionsItem `json:"dimensions"`
+	Links      BillingUsageAiCreditUsageLinks                  `json:"links"`
+	Period     BillingUsageAiCreditUsagePeriod                 `json:"period"`
+	Scope      BillingUsageAiCreditUsageScope                  `json:"scope"`
+	Totals     BillingUsageAiCreditUsageTotals                 `json:"totals"`
+	Units      BillingUsageAiCreditUsageUnits                  `json:"units"`
+}
+
+// GetDimensions returns the value of Dimensions.
+func (s *BillingUsageAiCreditUsageReport) GetDimensions() []BillingUsageAiCreditUsageReportDimensionsItem {
+	return s.Dimensions
+}
+
+// GetLinks returns the value of Links.
+func (s *BillingUsageAiCreditUsageReport) GetLinks() BillingUsageAiCreditUsageLinks {
+	return s.Links
+}
+
+// GetPeriod returns the value of Period.
+func (s *BillingUsageAiCreditUsageReport) GetPeriod() BillingUsageAiCreditUsagePeriod {
+	return s.Period
+}
+
+// GetScope returns the value of Scope.
+func (s *BillingUsageAiCreditUsageReport) GetScope() BillingUsageAiCreditUsageScope {
+	return s.Scope
+}
+
+// GetTotals returns the value of Totals.
+func (s *BillingUsageAiCreditUsageReport) GetTotals() BillingUsageAiCreditUsageTotals {
+	return s.Totals
+}
+
+// GetUnits returns the value of Units.
+func (s *BillingUsageAiCreditUsageReport) GetUnits() BillingUsageAiCreditUsageUnits {
+	return s.Units
+}
+
+// SetDimensions sets the value of Dimensions.
+func (s *BillingUsageAiCreditUsageReport) SetDimensions(val []BillingUsageAiCreditUsageReportDimensionsItem) {
+	s.Dimensions = val
+}
+
+// SetLinks sets the value of Links.
+func (s *BillingUsageAiCreditUsageReport) SetLinks(val BillingUsageAiCreditUsageLinks) {
+	s.Links = val
+}
+
+// SetPeriod sets the value of Period.
+func (s *BillingUsageAiCreditUsageReport) SetPeriod(val BillingUsageAiCreditUsagePeriod) {
+	s.Period = val
+}
+
+// SetScope sets the value of Scope.
+func (s *BillingUsageAiCreditUsageReport) SetScope(val BillingUsageAiCreditUsageScope) {
+	s.Scope = val
+}
+
+// SetTotals sets the value of Totals.
+func (s *BillingUsageAiCreditUsageReport) SetTotals(val BillingUsageAiCreditUsageTotals) {
+	s.Totals = val
+}
+
+// SetUnits sets the value of Units.
+func (s *BillingUsageAiCreditUsageReport) SetUnits(val BillingUsageAiCreditUsageUnits) {
+	s.Units = val
+}
+
+type BillingUsageAiCreditUsageReportDimensionsItem string
+
+const (
+	BillingUsageAiCreditUsageReportDimensionsItemFeature BillingUsageAiCreditUsageReportDimensionsItem = "feature"
+	BillingUsageAiCreditUsageReportDimensionsItemUserID  BillingUsageAiCreditUsageReportDimensionsItem = "user_id"
+	BillingUsageAiCreditUsageReportDimensionsItemAgentID BillingUsageAiCreditUsageReportDimensionsItem = "agent_id"
+)
+
+// AllValues returns all BillingUsageAiCreditUsageReportDimensionsItem values.
+func (BillingUsageAiCreditUsageReportDimensionsItem) AllValues() []BillingUsageAiCreditUsageReportDimensionsItem {
+	return []BillingUsageAiCreditUsageReportDimensionsItem{
+		BillingUsageAiCreditUsageReportDimensionsItemFeature,
+		BillingUsageAiCreditUsageReportDimensionsItemUserID,
+		BillingUsageAiCreditUsageReportDimensionsItemAgentID,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BillingUsageAiCreditUsageReportDimensionsItem) MarshalText() ([]byte, error) {
+	switch s {
+	case BillingUsageAiCreditUsageReportDimensionsItemFeature:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageReportDimensionsItemUserID:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageReportDimensionsItemAgentID:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BillingUsageAiCreditUsageReportDimensionsItem) UnmarshalText(data []byte) error {
+	switch BillingUsageAiCreditUsageReportDimensionsItem(data) {
+	case BillingUsageAiCreditUsageReportDimensionsItemFeature:
+		*s = BillingUsageAiCreditUsageReportDimensionsItemFeature
+		return nil
+	case BillingUsageAiCreditUsageReportDimensionsItemUserID:
+		*s = BillingUsageAiCreditUsageReportDimensionsItemUserID
+		return nil
+	case BillingUsageAiCreditUsageReportDimensionsItemAgentID:
+		*s = BillingUsageAiCreditUsageReportDimensionsItemAgentID
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/BillingUsageAiCreditUsageRow
+type BillingUsageAiCreditUsageRow struct {
+	// The AI agent the credits are attributed to. Absent when none was recorded. AI agent IDs are negative
+	// numbers; -4 is ClickUp Brain.
+	AgentID OptString `json:"agent_id"`
+	// `credits` in US dollars.
+	AmountUsd float64 `json:"amount_usd"`
+	// AI credits consumed: the counted usage times the credits the Workspace pays per unit of this
+	// feature, the rate the AI Analytics Usage Trend also applies.
+	Credits float64 `json:"credits"`
+	// The AI feature that consumed the credits. `scope.features` describes each value.
+	Feature BillingUsageAiCreditUsageRowFeature `json:"feature"`
+	// The user the credits are attributed to. Absent when none was recorded. Join it to the Workspace
+	// members to report by department or another user attribute.
+	UserID OptString `json:"user_id"`
+}
+
+// GetAgentID returns the value of AgentID.
+func (s *BillingUsageAiCreditUsageRow) GetAgentID() OptString {
+	return s.AgentID
+}
+
+// GetAmountUsd returns the value of AmountUsd.
+func (s *BillingUsageAiCreditUsageRow) GetAmountUsd() float64 {
+	return s.AmountUsd
+}
+
+// GetCredits returns the value of Credits.
+func (s *BillingUsageAiCreditUsageRow) GetCredits() float64 {
+	return s.Credits
+}
+
+// GetFeature returns the value of Feature.
+func (s *BillingUsageAiCreditUsageRow) GetFeature() BillingUsageAiCreditUsageRowFeature {
+	return s.Feature
+}
+
+// GetUserID returns the value of UserID.
+func (s *BillingUsageAiCreditUsageRow) GetUserID() OptString {
+	return s.UserID
+}
+
+// SetAgentID sets the value of AgentID.
+func (s *BillingUsageAiCreditUsageRow) SetAgentID(val OptString) {
+	s.AgentID = val
+}
+
+// SetAmountUsd sets the value of AmountUsd.
+func (s *BillingUsageAiCreditUsageRow) SetAmountUsd(val float64) {
+	s.AmountUsd = val
+}
+
+// SetCredits sets the value of Credits.
+func (s *BillingUsageAiCreditUsageRow) SetCredits(val float64) {
+	s.Credits = val
+}
+
+// SetFeature sets the value of Feature.
+func (s *BillingUsageAiCreditUsageRow) SetFeature(val BillingUsageAiCreditUsageRowFeature) {
+	s.Feature = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *BillingUsageAiCreditUsageRow) SetUserID(val OptString) {
+	s.UserID = val
+}
+
+// The AI feature that consumed the credits. `scope.features` describes each value.
+type BillingUsageAiCreditUsageRowFeature string
+
+const (
+	BillingUsageAiCreditUsageRowFeatureCardsAutomatedAiUsages       BillingUsageAiCreditUsageRowFeature = "cards_automated_ai_usages"
+	BillingUsageAiCreditUsageRowFeatureCustomFieldAutomatedAiUsages BillingUsageAiCreditUsageRowFeature = "custom_field_automated_ai_usages"
+	BillingUsageAiCreditUsageRowFeatureTaskAutomatedAiUsages        BillingUsageAiCreditUsageRowFeature = "task_automated_ai_usages"
+	BillingUsageAiCreditUsageRowFeatureAutomatedAiAgentUsages       BillingUsageAiCreditUsageRowFeature = "automated_ai_agent_usages"
+	BillingUsageAiCreditUsageRowFeatureCustomAiAgentUsages          BillingUsageAiCreditUsageRowFeature = "custom_ai_agent_usages"
+	BillingUsageAiCreditUsageRowFeatureImageGeneration              BillingUsageAiCreditUsageRowFeature = "image_generation"
+	BillingUsageAiCreditUsageRowFeatureAudioGeneration              BillingUsageAiCreditUsageRowFeature = "audio_generation"
+	BillingUsageAiCreditUsageRowFeatureVideoGeneration              BillingUsageAiCreditUsageRowFeature = "video_generation"
+	BillingUsageAiCreditUsageRowFeatureAiCoding                     BillingUsageAiCreditUsageRowFeature = "ai_coding"
+	BillingUsageAiCreditUsageRowFeatureSuperAgentUsages             BillingUsageAiCreditUsageRowFeature = "super_agent_usages"
+	BillingUsageAiCreditUsageRowFeatureAiNotetakerCreditUsages      BillingUsageAiCreditUsageRowFeature = "ai_notetaker_credit_usages"
+	BillingUsageAiCreditUsageRowFeatureSyncupNotetakerCreditUsages  BillingUsageAiCreditUsageRowFeature = "syncup_notetaker_credit_usages"
+	BillingUsageAiCreditUsageRowFeatureAiBrainCreditUsages          BillingUsageAiCreditUsageRowFeature = "ai_brain_credit_usages"
+)
+
+// AllValues returns all BillingUsageAiCreditUsageRowFeature values.
+func (BillingUsageAiCreditUsageRowFeature) AllValues() []BillingUsageAiCreditUsageRowFeature {
+	return []BillingUsageAiCreditUsageRowFeature{
+		BillingUsageAiCreditUsageRowFeatureCardsAutomatedAiUsages,
+		BillingUsageAiCreditUsageRowFeatureCustomFieldAutomatedAiUsages,
+		BillingUsageAiCreditUsageRowFeatureTaskAutomatedAiUsages,
+		BillingUsageAiCreditUsageRowFeatureAutomatedAiAgentUsages,
+		BillingUsageAiCreditUsageRowFeatureCustomAiAgentUsages,
+		BillingUsageAiCreditUsageRowFeatureImageGeneration,
+		BillingUsageAiCreditUsageRowFeatureAudioGeneration,
+		BillingUsageAiCreditUsageRowFeatureVideoGeneration,
+		BillingUsageAiCreditUsageRowFeatureAiCoding,
+		BillingUsageAiCreditUsageRowFeatureSuperAgentUsages,
+		BillingUsageAiCreditUsageRowFeatureAiNotetakerCreditUsages,
+		BillingUsageAiCreditUsageRowFeatureSyncupNotetakerCreditUsages,
+		BillingUsageAiCreditUsageRowFeatureAiBrainCreditUsages,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BillingUsageAiCreditUsageRowFeature) MarshalText() ([]byte, error) {
+	switch s {
+	case BillingUsageAiCreditUsageRowFeatureCardsAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureCustomFieldAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureTaskAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureAutomatedAiAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureCustomAiAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureImageGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureAudioGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureVideoGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureAiCoding:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureSuperAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureAiNotetakerCreditUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureSyncupNotetakerCreditUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageRowFeatureAiBrainCreditUsages:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BillingUsageAiCreditUsageRowFeature) UnmarshalText(data []byte) error {
+	switch BillingUsageAiCreditUsageRowFeature(data) {
+	case BillingUsageAiCreditUsageRowFeatureCardsAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureCardsAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureCustomFieldAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureCustomFieldAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureTaskAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureTaskAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureAutomatedAiAgentUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureAutomatedAiAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureCustomAiAgentUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureCustomAiAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureImageGeneration:
+		*s = BillingUsageAiCreditUsageRowFeatureImageGeneration
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureAudioGeneration:
+		*s = BillingUsageAiCreditUsageRowFeatureAudioGeneration
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureVideoGeneration:
+		*s = BillingUsageAiCreditUsageRowFeatureVideoGeneration
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureAiCoding:
+		*s = BillingUsageAiCreditUsageRowFeatureAiCoding
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureSuperAgentUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureSuperAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureAiNotetakerCreditUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureAiNotetakerCreditUsages
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureSyncupNotetakerCreditUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureSyncupNotetakerCreditUsages
+		return nil
+	case BillingUsageAiCreditUsageRowFeatureAiBrainCreditUsages:
+		*s = BillingUsageAiCreditUsageRowFeatureAiBrainCreditUsages
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/BillingUsageAiCreditUsageScope
+type BillingUsageAiCreditUsageScope struct {
+	// The credit-consuming AI features the report counts: those the Workspace AI Analytics dashboard
+	// shows. A feature the dashboard does not show is in neither list and not in the figures. Brain usage
+	// that is included in the plan and does not consume AI credits is not reported. Values:
+	// `cards_automated_ai_usages`: AI cards; `custom_field_automated_ai_usages`: AI fields;
+	// `task_automated_ai_usages`: AI task properties; `automated_ai_agent_usages`: answers AI posts on its
+	// own in chats and comments; `custom_ai_agent_usages`: Autopilot Agent actions; `image_generation`:
+	// image generation; `audio_generation`: audio generation; `video_generation`: video generation;
+	// `ai_coding`: artifacts and apps AI builds; `super_agent_usages`: Super Agent runs;
+	// `ai_notetaker_credit_usages`: AI Notetaker meetings; `syncup_notetaker_credit_usages`: SyncUp
+	// Notetaker meetings; `ai_brain_credit_usages`: Brain answers paid with credits once a Brain limit is
+	// reached.
+	Features []BillingUsageAiCreditUsageScopeFeaturesItem `json:"features"`
+	// Features left out of the report because the Workspace counts them over a window other than the
+	// calendar month, so no figure for the requested month exists. Their spend is not in the rows or
+	// `totals`.
+	UnreportedFeatures []BillingUsageAiCreditUsageScopeUnreportedFeaturesItem `json:"unreported_features"`
+	// The Workspace the figures cover.
+	WorkspaceID string `json:"workspace_id"`
+}
+
+// GetFeatures returns the value of Features.
+func (s *BillingUsageAiCreditUsageScope) GetFeatures() []BillingUsageAiCreditUsageScopeFeaturesItem {
+	return s.Features
+}
+
+// GetUnreportedFeatures returns the value of UnreportedFeatures.
+func (s *BillingUsageAiCreditUsageScope) GetUnreportedFeatures() []BillingUsageAiCreditUsageScopeUnreportedFeaturesItem {
+	return s.UnreportedFeatures
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *BillingUsageAiCreditUsageScope) GetWorkspaceID() string {
+	return s.WorkspaceID
+}
+
+// SetFeatures sets the value of Features.
+func (s *BillingUsageAiCreditUsageScope) SetFeatures(val []BillingUsageAiCreditUsageScopeFeaturesItem) {
+	s.Features = val
+}
+
+// SetUnreportedFeatures sets the value of UnreportedFeatures.
+func (s *BillingUsageAiCreditUsageScope) SetUnreportedFeatures(val []BillingUsageAiCreditUsageScopeUnreportedFeaturesItem) {
+	s.UnreportedFeatures = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *BillingUsageAiCreditUsageScope) SetWorkspaceID(val string) {
+	s.WorkspaceID = val
+}
+
+type BillingUsageAiCreditUsageScopeFeaturesItem string
+
+const (
+	BillingUsageAiCreditUsageScopeFeaturesItemCardsAutomatedAiUsages       BillingUsageAiCreditUsageScopeFeaturesItem = "cards_automated_ai_usages"
+	BillingUsageAiCreditUsageScopeFeaturesItemCustomFieldAutomatedAiUsages BillingUsageAiCreditUsageScopeFeaturesItem = "custom_field_automated_ai_usages"
+	BillingUsageAiCreditUsageScopeFeaturesItemTaskAutomatedAiUsages        BillingUsageAiCreditUsageScopeFeaturesItem = "task_automated_ai_usages"
+	BillingUsageAiCreditUsageScopeFeaturesItemAutomatedAiAgentUsages       BillingUsageAiCreditUsageScopeFeaturesItem = "automated_ai_agent_usages"
+	BillingUsageAiCreditUsageScopeFeaturesItemCustomAiAgentUsages          BillingUsageAiCreditUsageScopeFeaturesItem = "custom_ai_agent_usages"
+	BillingUsageAiCreditUsageScopeFeaturesItemImageGeneration              BillingUsageAiCreditUsageScopeFeaturesItem = "image_generation"
+	BillingUsageAiCreditUsageScopeFeaturesItemAudioGeneration              BillingUsageAiCreditUsageScopeFeaturesItem = "audio_generation"
+	BillingUsageAiCreditUsageScopeFeaturesItemVideoGeneration              BillingUsageAiCreditUsageScopeFeaturesItem = "video_generation"
+	BillingUsageAiCreditUsageScopeFeaturesItemAiCoding                     BillingUsageAiCreditUsageScopeFeaturesItem = "ai_coding"
+	BillingUsageAiCreditUsageScopeFeaturesItemSuperAgentUsages             BillingUsageAiCreditUsageScopeFeaturesItem = "super_agent_usages"
+	BillingUsageAiCreditUsageScopeFeaturesItemAiNotetakerCreditUsages      BillingUsageAiCreditUsageScopeFeaturesItem = "ai_notetaker_credit_usages"
+	BillingUsageAiCreditUsageScopeFeaturesItemSyncupNotetakerCreditUsages  BillingUsageAiCreditUsageScopeFeaturesItem = "syncup_notetaker_credit_usages"
+	BillingUsageAiCreditUsageScopeFeaturesItemAiBrainCreditUsages          BillingUsageAiCreditUsageScopeFeaturesItem = "ai_brain_credit_usages"
+)
+
+// AllValues returns all BillingUsageAiCreditUsageScopeFeaturesItem values.
+func (BillingUsageAiCreditUsageScopeFeaturesItem) AllValues() []BillingUsageAiCreditUsageScopeFeaturesItem {
+	return []BillingUsageAiCreditUsageScopeFeaturesItem{
+		BillingUsageAiCreditUsageScopeFeaturesItemCardsAutomatedAiUsages,
+		BillingUsageAiCreditUsageScopeFeaturesItemCustomFieldAutomatedAiUsages,
+		BillingUsageAiCreditUsageScopeFeaturesItemTaskAutomatedAiUsages,
+		BillingUsageAiCreditUsageScopeFeaturesItemAutomatedAiAgentUsages,
+		BillingUsageAiCreditUsageScopeFeaturesItemCustomAiAgentUsages,
+		BillingUsageAiCreditUsageScopeFeaturesItemImageGeneration,
+		BillingUsageAiCreditUsageScopeFeaturesItemAudioGeneration,
+		BillingUsageAiCreditUsageScopeFeaturesItemVideoGeneration,
+		BillingUsageAiCreditUsageScopeFeaturesItemAiCoding,
+		BillingUsageAiCreditUsageScopeFeaturesItemSuperAgentUsages,
+		BillingUsageAiCreditUsageScopeFeaturesItemAiNotetakerCreditUsages,
+		BillingUsageAiCreditUsageScopeFeaturesItemSyncupNotetakerCreditUsages,
+		BillingUsageAiCreditUsageScopeFeaturesItemAiBrainCreditUsages,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BillingUsageAiCreditUsageScopeFeaturesItem) MarshalText() ([]byte, error) {
+	switch s {
+	case BillingUsageAiCreditUsageScopeFeaturesItemCardsAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemCustomFieldAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemTaskAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAutomatedAiAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemCustomAiAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemImageGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAudioGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemVideoGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAiCoding:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemSuperAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAiNotetakerCreditUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemSyncupNotetakerCreditUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAiBrainCreditUsages:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BillingUsageAiCreditUsageScopeFeaturesItem) UnmarshalText(data []byte) error {
+	switch BillingUsageAiCreditUsageScopeFeaturesItem(data) {
+	case BillingUsageAiCreditUsageScopeFeaturesItemCardsAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemCardsAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemCustomFieldAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemCustomFieldAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemTaskAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemTaskAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAutomatedAiAgentUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemAutomatedAiAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemCustomAiAgentUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemCustomAiAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemImageGeneration:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemImageGeneration
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAudioGeneration:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemAudioGeneration
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemVideoGeneration:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemVideoGeneration
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAiCoding:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemAiCoding
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemSuperAgentUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemSuperAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAiNotetakerCreditUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemAiNotetakerCreditUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemSyncupNotetakerCreditUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemSyncupNotetakerCreditUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeFeaturesItemAiBrainCreditUsages:
+		*s = BillingUsageAiCreditUsageScopeFeaturesItemAiBrainCreditUsages
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type BillingUsageAiCreditUsageScopeUnreportedFeaturesItem string
+
+const (
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCardsAutomatedAiUsages       BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "cards_automated_ai_usages"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomFieldAutomatedAiUsages BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "custom_field_automated_ai_usages"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemTaskAutomatedAiUsages        BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "task_automated_ai_usages"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAutomatedAiAgentUsages       BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "automated_ai_agent_usages"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomAiAgentUsages          BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "custom_ai_agent_usages"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemImageGeneration              BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "image_generation"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAudioGeneration              BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "audio_generation"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemVideoGeneration              BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "video_generation"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiCoding                     BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "ai_coding"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSuperAgentUsages             BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "super_agent_usages"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiNotetakerCreditUsages      BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "ai_notetaker_credit_usages"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSyncupNotetakerCreditUsages  BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "syncup_notetaker_credit_usages"
+	BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiBrainCreditUsages          BillingUsageAiCreditUsageScopeUnreportedFeaturesItem = "ai_brain_credit_usages"
+)
+
+// AllValues returns all BillingUsageAiCreditUsageScopeUnreportedFeaturesItem values.
+func (BillingUsageAiCreditUsageScopeUnreportedFeaturesItem) AllValues() []BillingUsageAiCreditUsageScopeUnreportedFeaturesItem {
+	return []BillingUsageAiCreditUsageScopeUnreportedFeaturesItem{
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCardsAutomatedAiUsages,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomFieldAutomatedAiUsages,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemTaskAutomatedAiUsages,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAutomatedAiAgentUsages,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomAiAgentUsages,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemImageGeneration,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAudioGeneration,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemVideoGeneration,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiCoding,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSuperAgentUsages,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiNotetakerCreditUsages,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSyncupNotetakerCreditUsages,
+		BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiBrainCreditUsages,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BillingUsageAiCreditUsageScopeUnreportedFeaturesItem) MarshalText() ([]byte, error) {
+	switch s {
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCardsAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomFieldAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemTaskAutomatedAiUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAutomatedAiAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomAiAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemImageGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAudioGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemVideoGeneration:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiCoding:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSuperAgentUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiNotetakerCreditUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSyncupNotetakerCreditUsages:
+		return []byte(s), nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiBrainCreditUsages:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BillingUsageAiCreditUsageScopeUnreportedFeaturesItem) UnmarshalText(data []byte) error {
+	switch BillingUsageAiCreditUsageScopeUnreportedFeaturesItem(data) {
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCardsAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCardsAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomFieldAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomFieldAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemTaskAutomatedAiUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemTaskAutomatedAiUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAutomatedAiAgentUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAutomatedAiAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomAiAgentUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemCustomAiAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemImageGeneration:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemImageGeneration
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAudioGeneration:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAudioGeneration
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemVideoGeneration:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemVideoGeneration
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiCoding:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiCoding
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSuperAgentUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSuperAgentUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiNotetakerCreditUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiNotetakerCreditUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSyncupNotetakerCreditUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemSyncupNotetakerCreditUsages
+		return nil
+	case BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiBrainCreditUsages:
+		*s = BillingUsageAiCreditUsageScopeUnreportedFeaturesItemAiBrainCreditUsages
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/BillingUsageAiCreditUsageTotals
+type BillingUsageAiCreditUsageTotals struct {
+	// `credits` in US dollars.
+	AmountUsd float64 `json:"amount_usd"`
+	// AI credits consumed across every row.
+	Credits float64 `json:"credits"`
+}
+
+// GetAmountUsd returns the value of AmountUsd.
+func (s *BillingUsageAiCreditUsageTotals) GetAmountUsd() float64 {
+	return s.AmountUsd
+}
+
+// GetCredits returns the value of Credits.
+func (s *BillingUsageAiCreditUsageTotals) GetCredits() float64 {
+	return s.Credits
+}
+
+// SetAmountUsd sets the value of AmountUsd.
+func (s *BillingUsageAiCreditUsageTotals) SetAmountUsd(val float64) {
+	s.AmountUsd = val
+}
+
+// SetCredits sets the value of Credits.
+func (s *BillingUsageAiCreditUsageTotals) SetCredits(val float64) {
+	s.Credits = val
+}
+
+// Ref: #/components/schemas/BillingUsageAiCreditUsageUnits
+type BillingUsageAiCreditUsageUnits struct {
+	// Currency of every `amount_usd` value.
+	Amount BillingUsageAiCreditUsageUnitsAmount `json:"amount"`
+	// Unit of every `credits` value.
+	Credits BillingUsageAiCreditUsageUnitsCredits `json:"credits"`
+	// AI credits per US dollar used to derive `amount_usd`.
+	CreditsPerDollar int `json:"credits_per_dollar"`
+}
+
+// GetAmount returns the value of Amount.
+func (s *BillingUsageAiCreditUsageUnits) GetAmount() BillingUsageAiCreditUsageUnitsAmount {
+	return s.Amount
+}
+
+// GetCredits returns the value of Credits.
+func (s *BillingUsageAiCreditUsageUnits) GetCredits() BillingUsageAiCreditUsageUnitsCredits {
+	return s.Credits
+}
+
+// GetCreditsPerDollar returns the value of CreditsPerDollar.
+func (s *BillingUsageAiCreditUsageUnits) GetCreditsPerDollar() int {
+	return s.CreditsPerDollar
+}
+
+// SetAmount sets the value of Amount.
+func (s *BillingUsageAiCreditUsageUnits) SetAmount(val BillingUsageAiCreditUsageUnitsAmount) {
+	s.Amount = val
+}
+
+// SetCredits sets the value of Credits.
+func (s *BillingUsageAiCreditUsageUnits) SetCredits(val BillingUsageAiCreditUsageUnitsCredits) {
+	s.Credits = val
+}
+
+// SetCreditsPerDollar sets the value of CreditsPerDollar.
+func (s *BillingUsageAiCreditUsageUnits) SetCreditsPerDollar(val int) {
+	s.CreditsPerDollar = val
+}
+
+// Currency of every `amount_usd` value.
+type BillingUsageAiCreditUsageUnitsAmount string
+
+const (
+	BillingUsageAiCreditUsageUnitsAmountUsd BillingUsageAiCreditUsageUnitsAmount = "usd"
+)
+
+// AllValues returns all BillingUsageAiCreditUsageUnitsAmount values.
+func (BillingUsageAiCreditUsageUnitsAmount) AllValues() []BillingUsageAiCreditUsageUnitsAmount {
+	return []BillingUsageAiCreditUsageUnitsAmount{
+		BillingUsageAiCreditUsageUnitsAmountUsd,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BillingUsageAiCreditUsageUnitsAmount) MarshalText() ([]byte, error) {
+	switch s {
+	case BillingUsageAiCreditUsageUnitsAmountUsd:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BillingUsageAiCreditUsageUnitsAmount) UnmarshalText(data []byte) error {
+	switch BillingUsageAiCreditUsageUnitsAmount(data) {
+	case BillingUsageAiCreditUsageUnitsAmountUsd:
+		*s = BillingUsageAiCreditUsageUnitsAmountUsd
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Unit of every `credits` value.
+type BillingUsageAiCreditUsageUnitsCredits string
+
+const (
+	BillingUsageAiCreditUsageUnitsCreditsAiCredits BillingUsageAiCreditUsageUnitsCredits = "ai_credits"
+)
+
+// AllValues returns all BillingUsageAiCreditUsageUnitsCredits values.
+func (BillingUsageAiCreditUsageUnitsCredits) AllValues() []BillingUsageAiCreditUsageUnitsCredits {
+	return []BillingUsageAiCreditUsageUnitsCredits{
+		BillingUsageAiCreditUsageUnitsCreditsAiCredits,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BillingUsageAiCreditUsageUnitsCredits) MarshalText() ([]byte, error) {
+	switch s {
+	case BillingUsageAiCreditUsageUnitsCreditsAiCredits:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BillingUsageAiCreditUsageUnitsCredits) UnmarshalText(data []byte) error {
+	switch BillingUsageAiCreditUsageUnitsCredits(data) {
+	case BillingUsageAiCreditUsageUnitsCreditsAiCredits:
+		*s = BillingUsageAiCreditUsageUnitsCreditsAiCredits
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The AI credit usage of the month.
+// Ref: #/components/schemas/BillingUsageGetAiCreditUsagePublic200Response
+type BillingUsageGetAiCreditUsagePublic200Response struct {
+	Data BillingUsageAiCreditUsageReport `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *BillingUsageGetAiCreditUsagePublic200Response) GetData() BillingUsageAiCreditUsageReport {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *BillingUsageGetAiCreditUsagePublic200Response) SetData(val BillingUsageAiCreditUsageReport) {
+	s.Data = val
+}
+
+func (*BillingUsageGetAiCreditUsagePublic200Response) getAiCreditUsagePublicRes() {}
+
+type BillingUsageGetAiCreditUsagePublicMonthQuery string
+
+// Merged schema.
+// Ref: #/components/schemas/BillingUsageGetAiCreditUsageRowsPublic200Response
+type BillingUsageGetAiCreditUsageRowsPublic200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                         `json:"next_cursor"`
+	Data       []BillingUsageAiCreditUsageRow `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *BillingUsageGetAiCreditUsageRowsPublic200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *BillingUsageGetAiCreditUsageRowsPublic200Response) GetData() []BillingUsageAiCreditUsageRow {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *BillingUsageGetAiCreditUsageRowsPublic200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *BillingUsageGetAiCreditUsageRowsPublic200Response) SetData(val []BillingUsageAiCreditUsageRow) {
+	s.Data = val
+}
+
+func (*BillingUsageGetAiCreditUsageRowsPublic200Response) getAiCreditUsageRowsPublicRes() {}
+
+type BillingUsageGetAiCreditUsageRowsPublicLimitQuery int
+
+type BillingUsageGetAiCreditUsageRowsPublicMonthQuery string
+
+// Ref: #/components/schemas/BillingUsagePublicApiErrorResponse
+type BillingUsagePublicApiErrorResponse struct {
+	// The message describing the error.
+	Message string `json:"message"`
+	// The HTTP Status code for the error.
+	Status int `json:"status"`
+	// The time of the error (Unix epoch milliseconds timestamp).
+	Timestamp int `json:"timestamp"`
+	// Unique trace ID for tracking the request. Used for troubleshooting errors.
+	TraceID NilString `json:"trace_id"`
+}
+
+// GetMessage returns the value of Message.
+func (s *BillingUsagePublicApiErrorResponse) GetMessage() string {
+	return s.Message
+}
+
+// GetStatus returns the value of Status.
+func (s *BillingUsagePublicApiErrorResponse) GetStatus() int {
+	return s.Status
+}
+
+// GetTimestamp returns the value of Timestamp.
+func (s *BillingUsagePublicApiErrorResponse) GetTimestamp() int {
+	return s.Timestamp
+}
+
+// GetTraceID returns the value of TraceID.
+func (s *BillingUsagePublicApiErrorResponse) GetTraceID() NilString {
+	return s.TraceID
+}
+
+// SetMessage sets the value of Message.
+func (s *BillingUsagePublicApiErrorResponse) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetStatus sets the value of Status.
+func (s *BillingUsagePublicApiErrorResponse) SetStatus(val int) {
+	s.Status = val
+}
+
+// SetTimestamp sets the value of Timestamp.
+func (s *BillingUsagePublicApiErrorResponse) SetTimestamp(val int) {
+	s.Timestamp = val
+}
+
+// SetTraceID sets the value of TraceID.
+func (s *BillingUsagePublicApiErrorResponse) SetTraceID(val NilString) {
+	s.TraceID = val
+}
+
+// BillingUsagePublicApiErrorResponseStatusCode wraps BillingUsagePublicApiErrorResponse with StatusCode.
+type BillingUsagePublicApiErrorResponseStatusCode struct {
+	StatusCode int
+	Response   BillingUsagePublicApiErrorResponse
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *BillingUsagePublicApiErrorResponseStatusCode) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// GetResponse returns the value of Response.
+func (s *BillingUsagePublicApiErrorResponseStatusCode) GetResponse() BillingUsagePublicApiErrorResponse {
+	return s.Response
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *BillingUsagePublicApiErrorResponseStatusCode) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// SetResponse sets the value of Response.
+func (s *BillingUsagePublicApiErrorResponseStatusCode) SetResponse(val BillingUsagePublicApiErrorResponse) {
+	s.Response = val
+}
+
+func (*BillingUsagePublicApiErrorResponseStatusCode) getAiCreditUsagePublicRes()     {}
+func (*BillingUsagePublicApiErrorResponseStatusCode) getAiCreditUsageRowsPublicRes() {}
 
 // Ref: #/components/schemas/ChatChannel
 type ChatChannel struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	// The full Description of the Channel.
-	Description OptString          `json:"description"`
-	Topic       OptString          `json:"topic"`
-	Type        ChatRoomType       `json:"type"`
-	Visibility  ChatRoomVisibility `json:"visibility"`
-	// Parent information.
-	Parent ChatRoomParentDTO `json:"parent"`
-	// ID of the user who created this room.
-	Creator string `json:"creator"`
+	Archived bool `json:"archived"`
+	// The id of the canvas owned by the chat room, if any.
+	CanvasID OptString `json:"canvas_id"`
+	// Type of channel (chat, project, etc.) aka subcategory_type.
+	ChannelType OptChatSubcategoryType `json:"channel_type"`
+	// The category of the chat room, e.g. a welcome channel, (in the future, maybe) a ClickBot channel,
+	// etc.
+	ChatRoomCategory OptChatChannelChatRoomCategory `json:"chat_room_category"`
+	// Counts relevant to the user requesting the chat room.
+	Counts OptChatLastReadAtData `json:"counts"`
 	// Timestamp of when this room was created.
 	CreatedAt string `json:"created_at"`
+	// ID of the user who created this room.
+	Creator string `json:"creator"`
+	// Data about the default view that the room should open in.
+	DefaultView OptChatDefaultViewDTO `json:"default_view"`
+	// The full Description of the Channel.
+	Description OptString `json:"description"`
+	ID          string    `json:"id"`
+	// Whether this is the canonical Channel for the parent location.
+	IsCanonicalChannel OptBool `json:"is_canonical_channel"`
+	// Whether the user has hidden this Channel from their sidebar. Only Direct Messages and group Direct
+	// Messages can be hidden.
+	IsHidden OptBool `json:"is_hidden"`
+	// Timestamp of the last comment in this room. Optional in the case of a new room with no comments yet.
+	LatestCommentAt OptString `json:"latest_comment_at"`
+	// The links to elements of the Channel.
+	Links ChatChannelLinks `json:"links"`
+	Name  string           `json:"name"`
+	// Parent information.
+	Parent ChatRoomParentDTO `json:"parent"`
+	// Timestamp of the last room metadata update (e.g. follower changes). Clients should use
+	// MAX(latest_comment_at, room_updated_at) when deriving the delta `:since` parameter.
+	RoomUpdatedAt OptString `json:"room_updated_at"`
+	Topic         OptString `json:"topic"`
+	// The type of the room.
+	Type ChatRoomType `json:"type"`
 	// Timestamp of the last update in this room - Deprecated in favor of latest_comment_at.
 	//
 	// Deprecated: schema marks this property as deprecated.
 	UpdatedAt string `json:"updated_at"`
+	// The visibility of the room.
+	Visibility ChatRoomVisibility `json:"visibility"`
 	// Workspace ID of the chat room.
 	WorkspaceID string `json:"workspace_id"`
-	Archived    bool   `json:"archived"`
-	// Timestamp of the last comment in this room. Optional in the case of a new room with no comments yet.
-	LatestCommentAt OptString `json:"latest_comment_at"`
-	// Is this the canonical channel for the parent location?.
-	IsCanonicalChannel OptBool `json:"is_canonical_channel"`
-	// Has the user hidden this room from their sidebar? Currently only an option for DM/Group DM.
-	IsHidden OptBool `json:"is_hidden"`
-	// Data about the default view that the room should open in.
-	DefaultView OptChatDefaultViewDTO  `json:"default_view"`
-	ChannelType OptChatSubcategoryType `json:"channel_type"`
-	// Counts relevant to the user requesting the chat room.
-	Counts OptChatLastReadAtData `json:"counts"`
-	// The category of the chat room, e.g. a welcome channel, (in the future, maybe) a ClickBot channel,
-	// etc.
-	ChatRoomCategory OptChatChannelChatRoomCategory `json:"chat_room_category"`
-	// The id of the canvas owned by the chat room, if any.
-	CanvasID OptString `json:"canvas_id"`
-	// The links to elements of the Channel.
-	Links ChatChannelLinks `json:"links"`
-}
-
-// GetID returns the value of ID.
-func (s *ChatChannel) GetID() string {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *ChatChannel) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *ChatChannel) GetDescription() OptString {
-	return s.Description
-}
-
-// GetTopic returns the value of Topic.
-func (s *ChatChannel) GetTopic() OptString {
-	return s.Topic
-}
-
-// GetType returns the value of Type.
-func (s *ChatChannel) GetType() ChatRoomType {
-	return s.Type
-}
-
-// GetVisibility returns the value of Visibility.
-func (s *ChatChannel) GetVisibility() ChatRoomVisibility {
-	return s.Visibility
-}
-
-// GetParent returns the value of Parent.
-func (s *ChatChannel) GetParent() ChatRoomParentDTO {
-	return s.Parent
-}
-
-// GetCreator returns the value of Creator.
-func (s *ChatChannel) GetCreator() string {
-	return s.Creator
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *ChatChannel) GetCreatedAt() string {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *ChatChannel) GetUpdatedAt() string {
-	return s.UpdatedAt
-}
-
-// GetWorkspaceID returns the value of WorkspaceID.
-func (s *ChatChannel) GetWorkspaceID() string {
-	return s.WorkspaceID
 }
 
 // GetArchived returns the value of Archived.
@@ -1444,9 +4509,49 @@ func (s *ChatChannel) GetArchived() bool {
 	return s.Archived
 }
 
-// GetLatestCommentAt returns the value of LatestCommentAt.
-func (s *ChatChannel) GetLatestCommentAt() OptString {
-	return s.LatestCommentAt
+// GetCanvasID returns the value of CanvasID.
+func (s *ChatChannel) GetCanvasID() OptString {
+	return s.CanvasID
+}
+
+// GetChannelType returns the value of ChannelType.
+func (s *ChatChannel) GetChannelType() OptChatSubcategoryType {
+	return s.ChannelType
+}
+
+// GetChatRoomCategory returns the value of ChatRoomCategory.
+func (s *ChatChannel) GetChatRoomCategory() OptChatChannelChatRoomCategory {
+	return s.ChatRoomCategory
+}
+
+// GetCounts returns the value of Counts.
+func (s *ChatChannel) GetCounts() OptChatLastReadAtData {
+	return s.Counts
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *ChatChannel) GetCreatedAt() string {
+	return s.CreatedAt
+}
+
+// GetCreator returns the value of Creator.
+func (s *ChatChannel) GetCreator() string {
+	return s.Creator
+}
+
+// GetDefaultView returns the value of DefaultView.
+func (s *ChatChannel) GetDefaultView() OptChatDefaultViewDTO {
+	return s.DefaultView
+}
+
+// GetDescription returns the value of Description.
+func (s *ChatChannel) GetDescription() OptString {
+	return s.Description
+}
+
+// GetID returns the value of ID.
+func (s *ChatChannel) GetID() string {
+	return s.ID
 }
 
 // GetIsCanonicalChannel returns the value of IsCanonicalChannel.
@@ -1459,29 +4564,9 @@ func (s *ChatChannel) GetIsHidden() OptBool {
 	return s.IsHidden
 }
 
-// GetDefaultView returns the value of DefaultView.
-func (s *ChatChannel) GetDefaultView() OptChatDefaultViewDTO {
-	return s.DefaultView
-}
-
-// GetChannelType returns the value of ChannelType.
-func (s *ChatChannel) GetChannelType() OptChatSubcategoryType {
-	return s.ChannelType
-}
-
-// GetCounts returns the value of Counts.
-func (s *ChatChannel) GetCounts() OptChatLastReadAtData {
-	return s.Counts
-}
-
-// GetChatRoomCategory returns the value of ChatRoomCategory.
-func (s *ChatChannel) GetChatRoomCategory() OptChatChannelChatRoomCategory {
-	return s.ChatRoomCategory
-}
-
-// GetCanvasID returns the value of CanvasID.
-func (s *ChatChannel) GetCanvasID() OptString {
-	return s.CanvasID
+// GetLatestCommentAt returns the value of LatestCommentAt.
+func (s *ChatChannel) GetLatestCommentAt() OptString {
+	return s.LatestCommentAt
 }
 
 // GetLinks returns the value of Links.
@@ -1489,59 +4574,44 @@ func (s *ChatChannel) GetLinks() ChatChannelLinks {
 	return s.Links
 }
 
-// SetID sets the value of ID.
-func (s *ChatChannel) SetID(val string) {
-	s.ID = val
+// GetName returns the value of Name.
+func (s *ChatChannel) GetName() string {
+	return s.Name
 }
 
-// SetName sets the value of Name.
-func (s *ChatChannel) SetName(val string) {
-	s.Name = val
+// GetParent returns the value of Parent.
+func (s *ChatChannel) GetParent() ChatRoomParentDTO {
+	return s.Parent
 }
 
-// SetDescription sets the value of Description.
-func (s *ChatChannel) SetDescription(val OptString) {
-	s.Description = val
+// GetRoomUpdatedAt returns the value of RoomUpdatedAt.
+func (s *ChatChannel) GetRoomUpdatedAt() OptString {
+	return s.RoomUpdatedAt
 }
 
-// SetTopic sets the value of Topic.
-func (s *ChatChannel) SetTopic(val OptString) {
-	s.Topic = val
+// GetTopic returns the value of Topic.
+func (s *ChatChannel) GetTopic() OptString {
+	return s.Topic
 }
 
-// SetType sets the value of Type.
-func (s *ChatChannel) SetType(val ChatRoomType) {
-	s.Type = val
+// GetType returns the value of Type.
+func (s *ChatChannel) GetType() ChatRoomType {
+	return s.Type
 }
 
-// SetVisibility sets the value of Visibility.
-func (s *ChatChannel) SetVisibility(val ChatRoomVisibility) {
-	s.Visibility = val
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *ChatChannel) GetUpdatedAt() string {
+	return s.UpdatedAt
 }
 
-// SetParent sets the value of Parent.
-func (s *ChatChannel) SetParent(val ChatRoomParentDTO) {
-	s.Parent = val
+// GetVisibility returns the value of Visibility.
+func (s *ChatChannel) GetVisibility() ChatRoomVisibility {
+	return s.Visibility
 }
 
-// SetCreator sets the value of Creator.
-func (s *ChatChannel) SetCreator(val string) {
-	s.Creator = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *ChatChannel) SetCreatedAt(val string) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *ChatChannel) SetUpdatedAt(val string) {
-	s.UpdatedAt = val
-}
-
-// SetWorkspaceID sets the value of WorkspaceID.
-func (s *ChatChannel) SetWorkspaceID(val string) {
-	s.WorkspaceID = val
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ChatChannel) GetWorkspaceID() string {
+	return s.WorkspaceID
 }
 
 // SetArchived sets the value of Archived.
@@ -1549,9 +4619,49 @@ func (s *ChatChannel) SetArchived(val bool) {
 	s.Archived = val
 }
 
-// SetLatestCommentAt sets the value of LatestCommentAt.
-func (s *ChatChannel) SetLatestCommentAt(val OptString) {
-	s.LatestCommentAt = val
+// SetCanvasID sets the value of CanvasID.
+func (s *ChatChannel) SetCanvasID(val OptString) {
+	s.CanvasID = val
+}
+
+// SetChannelType sets the value of ChannelType.
+func (s *ChatChannel) SetChannelType(val OptChatSubcategoryType) {
+	s.ChannelType = val
+}
+
+// SetChatRoomCategory sets the value of ChatRoomCategory.
+func (s *ChatChannel) SetChatRoomCategory(val OptChatChannelChatRoomCategory) {
+	s.ChatRoomCategory = val
+}
+
+// SetCounts sets the value of Counts.
+func (s *ChatChannel) SetCounts(val OptChatLastReadAtData) {
+	s.Counts = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *ChatChannel) SetCreatedAt(val string) {
+	s.CreatedAt = val
+}
+
+// SetCreator sets the value of Creator.
+func (s *ChatChannel) SetCreator(val string) {
+	s.Creator = val
+}
+
+// SetDefaultView sets the value of DefaultView.
+func (s *ChatChannel) SetDefaultView(val OptChatDefaultViewDTO) {
+	s.DefaultView = val
+}
+
+// SetDescription sets the value of Description.
+func (s *ChatChannel) SetDescription(val OptString) {
+	s.Description = val
+}
+
+// SetID sets the value of ID.
+func (s *ChatChannel) SetID(val string) {
+	s.ID = val
 }
 
 // SetIsCanonicalChannel sets the value of IsCanonicalChannel.
@@ -1564,34 +4674,54 @@ func (s *ChatChannel) SetIsHidden(val OptBool) {
 	s.IsHidden = val
 }
 
-// SetDefaultView sets the value of DefaultView.
-func (s *ChatChannel) SetDefaultView(val OptChatDefaultViewDTO) {
-	s.DefaultView = val
-}
-
-// SetChannelType sets the value of ChannelType.
-func (s *ChatChannel) SetChannelType(val OptChatSubcategoryType) {
-	s.ChannelType = val
-}
-
-// SetCounts sets the value of Counts.
-func (s *ChatChannel) SetCounts(val OptChatLastReadAtData) {
-	s.Counts = val
-}
-
-// SetChatRoomCategory sets the value of ChatRoomCategory.
-func (s *ChatChannel) SetChatRoomCategory(val OptChatChannelChatRoomCategory) {
-	s.ChatRoomCategory = val
-}
-
-// SetCanvasID sets the value of CanvasID.
-func (s *ChatChannel) SetCanvasID(val OptString) {
-	s.CanvasID = val
+// SetLatestCommentAt sets the value of LatestCommentAt.
+func (s *ChatChannel) SetLatestCommentAt(val OptString) {
+	s.LatestCommentAt = val
 }
 
 // SetLinks sets the value of Links.
 func (s *ChatChannel) SetLinks(val ChatChannelLinks) {
 	s.Links = val
+}
+
+// SetName sets the value of Name.
+func (s *ChatChannel) SetName(val string) {
+	s.Name = val
+}
+
+// SetParent sets the value of Parent.
+func (s *ChatChannel) SetParent(val ChatRoomParentDTO) {
+	s.Parent = val
+}
+
+// SetRoomUpdatedAt sets the value of RoomUpdatedAt.
+func (s *ChatChannel) SetRoomUpdatedAt(val OptString) {
+	s.RoomUpdatedAt = val
+}
+
+// SetTopic sets the value of Topic.
+func (s *ChatChannel) SetTopic(val OptString) {
+	s.Topic = val
+}
+
+// SetType sets the value of Type.
+func (s *ChatChannel) SetType(val ChatRoomType) {
+	s.Type = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *ChatChannel) SetUpdatedAt(val string) {
+	s.UpdatedAt = val
+}
+
+// SetVisibility sets the value of Visibility.
+func (s *ChatChannel) SetVisibility(val ChatRoomVisibility) {
+	s.Visibility = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ChatChannel) SetWorkspaceID(val string) {
+	s.WorkspaceID = val
 }
 
 // The category of the chat room, e.g. a welcome channel, (in the future, maybe) a ClickBot channel,
@@ -1632,15 +4762,10 @@ func (s *ChatChannelChatRoomCategory) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ChatChannelLinks
 type ChatChannelLinks struct {
-	// The link to the members of the Channel.
-	Members string `json:"members"`
 	// The link to the followers of the Channel.
 	Followers string `json:"followers"`
-}
-
-// GetMembers returns the value of Members.
-func (s *ChatChannelLinks) GetMembers() string {
-	return s.Members
+	// The link to the members of the Channel.
+	Members string `json:"members"`
 }
 
 // GetFollowers returns the value of Followers.
@@ -1648,9 +4773,9 @@ func (s *ChatChannelLinks) GetFollowers() string {
 	return s.Followers
 }
 
-// SetMembers sets the value of Members.
-func (s *ChatChannelLinks) SetMembers(val string) {
-	s.Members = val
+// GetMembers returns the value of Members.
+func (s *ChatChannelLinks) GetMembers() string {
+	return s.Members
 }
 
 // SetFollowers sets the value of Followers.
@@ -1658,11 +4783,16 @@ func (s *ChatChannelLinks) SetFollowers(val string) {
 	s.Followers = val
 }
 
+// SetMembers sets the value of Members.
+func (s *ChatChannelLinks) SetMembers(val string) {
+	s.Members = val
+}
+
 // Ref: #/components/schemas/ChatChannelLocation
 type ChatChannelLocation struct {
 	// The ID of the hierarchy entity where the chat is to be located.
 	ID string `json:"id"`
-	// The type of the location. Must be a space, folder, or list.
+	// The type of the location. Must be a Space, Folder, or list.
 	Type ChatChannelLocationType `json:"type"`
 }
 
@@ -1686,7 +4816,7 @@ func (s *ChatChannelLocation) SetType(val ChatChannelLocationType) {
 	s.Type = val
 }
 
-// The type of the location. Must be a space, folder, or list.
+// The type of the location. Must be a Space, Folder, or list.
 type ChatChannelLocationType string
 
 const (
@@ -1737,9 +4867,14 @@ func (s *ChatChannelLocationType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ChatCommentVector
 type ChatCommentVector struct {
+	Deleted  bool    `json:"deleted"`
 	MasterID float64 `json:"master_id"`
 	Version  float64 `json:"version"`
-	Deleted  bool    `json:"deleted"`
+}
+
+// GetDeleted returns the value of Deleted.
+func (s *ChatCommentVector) GetDeleted() bool {
+	return s.Deleted
 }
 
 // GetMasterID returns the value of MasterID.
@@ -1752,9 +4887,9 @@ func (s *ChatCommentVector) GetVersion() float64 {
 	return s.Version
 }
 
-// GetDeleted returns the value of Deleted.
-func (s *ChatCommentVector) GetDeleted() bool {
-	return s.Deleted
+// SetDeleted sets the value of Deleted.
+func (s *ChatCommentVector) SetDeleted(val bool) {
+	s.Deleted = val
 }
 
 // SetMasterID sets the value of MasterID.
@@ -1765,11 +4900,6 @@ func (s *ChatCommentVector) SetMasterID(val float64) {
 // SetVersion sets the value of Version.
 func (s *ChatCommentVector) SetVersion(val float64) {
 	s.Version = val
-}
-
-// SetDeleted sets the value of Deleted.
-func (s *ChatCommentVector) SetDeleted(val bool) {
-	s.Deleted = val
 }
 
 // Deprecated: schema marks this type as deprecated.
@@ -1948,19 +5078,24 @@ func (s *ChatCreateDirectMessageChatChannel) SetUserIds(val []string) {
 type ChatCreateLocationChatChannel struct {
 	// The description for the Chat being created.
 	Description OptString `json:"description"`
+	// The location of the chat: Space, Folder, or list.
+	Location ChatChannelLocation `json:"location"`
 	// The topic of the Chat being created.
 	Topic OptString `json:"topic"`
 	// Optionally specify unique user IDs, up to 100.
 	UserIds []string `json:"user_ids"`
 	// The visibility of the Chat being created. If not specified, the Chat is PUBLIC.
 	Visibility OptChatCreateLocationChatChannelVisibility `json:"visibility"`
-	// The location of the chat: space, folder, or list.
-	Location ChatChannelLocation `json:"location"`
 }
 
 // GetDescription returns the value of Description.
 func (s *ChatCreateLocationChatChannel) GetDescription() OptString {
 	return s.Description
+}
+
+// GetLocation returns the value of Location.
+func (s *ChatCreateLocationChatChannel) GetLocation() ChatChannelLocation {
+	return s.Location
 }
 
 // GetTopic returns the value of Topic.
@@ -1978,14 +5113,14 @@ func (s *ChatCreateLocationChatChannel) GetVisibility() OptChatCreateLocationCha
 	return s.Visibility
 }
 
-// GetLocation returns the value of Location.
-func (s *ChatCreateLocationChatChannel) GetLocation() ChatChannelLocation {
-	return s.Location
-}
-
 // SetDescription sets the value of Description.
 func (s *ChatCreateLocationChatChannel) SetDescription(val OptString) {
 	s.Description = val
+}
+
+// SetLocation sets the value of Location.
+func (s *ChatCreateLocationChatChannel) SetLocation(val ChatChannelLocation) {
+	s.Location = val
 }
 
 // SetTopic sets the value of Topic.
@@ -2001,11 +5136,6 @@ func (s *ChatCreateLocationChatChannel) SetUserIds(val []string) {
 // SetVisibility sets the value of Visibility.
 func (s *ChatCreateLocationChatChannel) SetVisibility(val OptChatCreateLocationChatChannelVisibility) {
 	s.Visibility = val
-}
-
-// SetLocation sets the value of Location.
-func (s *ChatCreateLocationChatChannel) SetLocation(val ChatChannelLocation) {
-	s.Location = val
 }
 
 // The visibility of the Chat being created. If not specified, the Chat is PUBLIC.
@@ -2052,9 +5182,21 @@ func (s *ChatCreateLocationChatChannelVisibility) UnmarshalText(data []byte) err
 
 // Ref: #/components/schemas/ChatDefaultViewDTO
 type ChatDefaultViewDTO struct {
-	Type     float64 `json:"type"`
-	ViewID   string  `json:"view_id"`
-	Standard bool    `json:"standard"`
+	// Whether this is the canonical Channel for the parent location.
+	IsCanonical OptBool `json:"is_canonical"`
+	Standard    bool    `json:"standard"`
+	Type        float64 `json:"type"`
+	ViewID      string  `json:"view_id"`
+}
+
+// GetIsCanonical returns the value of IsCanonical.
+func (s *ChatDefaultViewDTO) GetIsCanonical() OptBool {
+	return s.IsCanonical
+}
+
+// GetStandard returns the value of Standard.
+func (s *ChatDefaultViewDTO) GetStandard() bool {
+	return s.Standard
 }
 
 // GetType returns the value of Type.
@@ -2067,9 +5209,14 @@ func (s *ChatDefaultViewDTO) GetViewID() string {
 	return s.ViewID
 }
 
-// GetStandard returns the value of Standard.
-func (s *ChatDefaultViewDTO) GetStandard() bool {
-	return s.Standard
+// SetIsCanonical sets the value of IsCanonical.
+func (s *ChatDefaultViewDTO) SetIsCanonical(val OptBool) {
+	s.IsCanonical = val
+}
+
+// SetStandard sets the value of Standard.
+func (s *ChatDefaultViewDTO) SetStandard(val bool) {
+	s.Standard = val
 }
 
 // SetType sets the value of Type.
@@ -2082,38 +5229,73 @@ func (s *ChatDefaultViewDTO) SetViewID(val string) {
 	s.ViewID = val
 }
 
-// SetStandard sets the value of Standard.
-func (s *ChatDefaultViewDTO) SetStandard(val bool) {
-	s.Standard = val
-}
-
 // Ref: #/components/schemas/ChatLastReadAtData
 type ChatLastReadAtData struct {
+	// Deprecated: schema marks this property as deprecated.
+	VersionVector ChatCommentVersionVector `json:"_version_vector"`
+	// The badge count for this object. (Optional).
+	BadgeCount OptFloat64 `json:"badge_count"`
+	// When the user last read comments to this object, set in the past to mark comments as unread. Should
+	// be a timestamp in milliseconds.
+	Date float64 `json:"date"`
+	// Whether the user has unread comments on this object. (Optional).
+	HasUnread OptBool `json:"has_unread"`
+	// The date of the last update to this object. (Optional).
+	LastUpdatedAt OptFloat64 `json:"last_updated_at"`
+	// The date of the latest comment on this object. (Optional).
+	LatestCommentAt OptFloat64 `json:"latest_comment_at"`
+	// The number of mentions on this object. (Optional).
+	MentionCount OptFloat64 `json:"mention_count"`
+	// How many unread comments there are on this object. (Optional).
+	NumUnread      OptFloat64 `json:"num_unread"`
 	ParentID       string     `json:"parent_id"`
 	ParentType     ObjectType `json:"parent_type"`
 	RootParentID   string     `json:"root_parent_id"`
 	RootParentType ObjectType `json:"root_parent_type"`
-	// When the user last read comments to this object, set in the past to mark comments as unread. Should
-	// be a timestamp in milliseconds.
-	Date float64 `json:"date"`
-	// Deprecated: schema marks this property as deprecated.
-	VersionVector ChatCommentVersionVector `json:"_version_vector"`
-	// The version of the object when the last read at object was last updated.
-	Version OptFloat64 `json:"version"`
-	// Whether the user has unread comments on this object. (Optional).
-	HasUnread OptBool `json:"has_unread"`
-	// How many unread comments there are on this object. (Optional).
-	NumUnread OptFloat64 `json:"num_unread"`
-	// The date of the latest comment on this object. (Optional).
-	LatestCommentAt OptFloat64 `json:"latest_comment_at"`
-	// The badge count for this object. (Optional).
-	BadgeCount OptFloat64 `json:"badge_count"`
 	// The number of unread threads on this object. (Optional).
 	ThreadCount OptFloat64 `json:"thread_count"`
-	// The number of mentions on this object. (Optional).
-	MentionCount OptFloat64 `json:"mention_count"`
-	// The date of the last update to this object. (Optional).
-	LastUpdatedAt OptFloat64 `json:"last_updated_at"`
+	// The version of the object when the last read at object was last updated.
+	Version OptFloat64 `json:"version"`
+}
+
+// GetVersionVector returns the value of VersionVector.
+func (s *ChatLastReadAtData) GetVersionVector() ChatCommentVersionVector {
+	return s.VersionVector
+}
+
+// GetBadgeCount returns the value of BadgeCount.
+func (s *ChatLastReadAtData) GetBadgeCount() OptFloat64 {
+	return s.BadgeCount
+}
+
+// GetDate returns the value of Date.
+func (s *ChatLastReadAtData) GetDate() float64 {
+	return s.Date
+}
+
+// GetHasUnread returns the value of HasUnread.
+func (s *ChatLastReadAtData) GetHasUnread() OptBool {
+	return s.HasUnread
+}
+
+// GetLastUpdatedAt returns the value of LastUpdatedAt.
+func (s *ChatLastReadAtData) GetLastUpdatedAt() OptFloat64 {
+	return s.LastUpdatedAt
+}
+
+// GetLatestCommentAt returns the value of LatestCommentAt.
+func (s *ChatLastReadAtData) GetLatestCommentAt() OptFloat64 {
+	return s.LatestCommentAt
+}
+
+// GetMentionCount returns the value of MentionCount.
+func (s *ChatLastReadAtData) GetMentionCount() OptFloat64 {
+	return s.MentionCount
+}
+
+// GetNumUnread returns the value of NumUnread.
+func (s *ChatLastReadAtData) GetNumUnread() OptFloat64 {
+	return s.NumUnread
 }
 
 // GetParentID returns the value of ParentID.
@@ -2136,14 +5318,9 @@ func (s *ChatLastReadAtData) GetRootParentType() ObjectType {
 	return s.RootParentType
 }
 
-// GetDate returns the value of Date.
-func (s *ChatLastReadAtData) GetDate() float64 {
-	return s.Date
-}
-
-// GetVersionVector returns the value of VersionVector.
-func (s *ChatLastReadAtData) GetVersionVector() ChatCommentVersionVector {
-	return s.VersionVector
+// GetThreadCount returns the value of ThreadCount.
+func (s *ChatLastReadAtData) GetThreadCount() OptFloat64 {
+	return s.ThreadCount
 }
 
 // GetVersion returns the value of Version.
@@ -2151,39 +5328,44 @@ func (s *ChatLastReadAtData) GetVersion() OptFloat64 {
 	return s.Version
 }
 
-// GetHasUnread returns the value of HasUnread.
-func (s *ChatLastReadAtData) GetHasUnread() OptBool {
-	return s.HasUnread
+// SetVersionVector sets the value of VersionVector.
+func (s *ChatLastReadAtData) SetVersionVector(val ChatCommentVersionVector) {
+	s.VersionVector = val
 }
 
-// GetNumUnread returns the value of NumUnread.
-func (s *ChatLastReadAtData) GetNumUnread() OptFloat64 {
-	return s.NumUnread
+// SetBadgeCount sets the value of BadgeCount.
+func (s *ChatLastReadAtData) SetBadgeCount(val OptFloat64) {
+	s.BadgeCount = val
 }
 
-// GetLatestCommentAt returns the value of LatestCommentAt.
-func (s *ChatLastReadAtData) GetLatestCommentAt() OptFloat64 {
-	return s.LatestCommentAt
+// SetDate sets the value of Date.
+func (s *ChatLastReadAtData) SetDate(val float64) {
+	s.Date = val
 }
 
-// GetBadgeCount returns the value of BadgeCount.
-func (s *ChatLastReadAtData) GetBadgeCount() OptFloat64 {
-	return s.BadgeCount
+// SetHasUnread sets the value of HasUnread.
+func (s *ChatLastReadAtData) SetHasUnread(val OptBool) {
+	s.HasUnread = val
 }
 
-// GetThreadCount returns the value of ThreadCount.
-func (s *ChatLastReadAtData) GetThreadCount() OptFloat64 {
-	return s.ThreadCount
+// SetLastUpdatedAt sets the value of LastUpdatedAt.
+func (s *ChatLastReadAtData) SetLastUpdatedAt(val OptFloat64) {
+	s.LastUpdatedAt = val
 }
 
-// GetMentionCount returns the value of MentionCount.
-func (s *ChatLastReadAtData) GetMentionCount() OptFloat64 {
-	return s.MentionCount
+// SetLatestCommentAt sets the value of LatestCommentAt.
+func (s *ChatLastReadAtData) SetLatestCommentAt(val OptFloat64) {
+	s.LatestCommentAt = val
 }
 
-// GetLastUpdatedAt returns the value of LastUpdatedAt.
-func (s *ChatLastReadAtData) GetLastUpdatedAt() OptFloat64 {
-	return s.LastUpdatedAt
+// SetMentionCount sets the value of MentionCount.
+func (s *ChatLastReadAtData) SetMentionCount(val OptFloat64) {
+	s.MentionCount = val
+}
+
+// SetNumUnread sets the value of NumUnread.
+func (s *ChatLastReadAtData) SetNumUnread(val OptFloat64) {
+	s.NumUnread = val
 }
 
 // SetParentID sets the value of ParentID.
@@ -2206,14 +5388,9 @@ func (s *ChatLastReadAtData) SetRootParentType(val ObjectType) {
 	s.RootParentType = val
 }
 
-// SetDate sets the value of Date.
-func (s *ChatLastReadAtData) SetDate(val float64) {
-	s.Date = val
-}
-
-// SetVersionVector sets the value of VersionVector.
-func (s *ChatLastReadAtData) SetVersionVector(val ChatCommentVersionVector) {
-	s.VersionVector = val
+// SetThreadCount sets the value of ThreadCount.
+func (s *ChatLastReadAtData) SetThreadCount(val OptFloat64) {
+	s.ThreadCount = val
 }
 
 // SetVersion sets the value of Version.
@@ -2221,47 +5398,12 @@ func (s *ChatLastReadAtData) SetVersion(val OptFloat64) {
 	s.Version = val
 }
 
-// SetHasUnread sets the value of HasUnread.
-func (s *ChatLastReadAtData) SetHasUnread(val OptBool) {
-	s.HasUnread = val
-}
-
-// SetNumUnread sets the value of NumUnread.
-func (s *ChatLastReadAtData) SetNumUnread(val OptFloat64) {
-	s.NumUnread = val
-}
-
-// SetLatestCommentAt sets the value of LatestCommentAt.
-func (s *ChatLastReadAtData) SetLatestCommentAt(val OptFloat64) {
-	s.LatestCommentAt = val
-}
-
-// SetBadgeCount sets the value of BadgeCount.
-func (s *ChatLastReadAtData) SetBadgeCount(val OptFloat64) {
-	s.BadgeCount = val
-}
-
-// SetThreadCount sets the value of ThreadCount.
-func (s *ChatLastReadAtData) SetThreadCount(val OptFloat64) {
-	s.ThreadCount = val
-}
-
-// SetMentionCount sets the value of MentionCount.
-func (s *ChatLastReadAtData) SetMentionCount(val OptFloat64) {
-	s.MentionCount = val
-}
-
-// SetLastUpdatedAt sets the value of LastUpdatedAt.
-func (s *ChatLastReadAtData) SetLastUpdatedAt(val OptFloat64) {
-	s.LastUpdatedAt = val
-}
-
 // Ref: #/components/schemas/ChatMessage
 type ChatMessage struct {
-	// The possible assignee of the message.
-	Assignee OptString `json:"assignee"`
 	// The user who assigned the message.
 	AssignedBy OptString `json:"assigned_by"`
+	// The possible assignee of the message.
+	Assignee OptString `json:"assignee"`
 	// The full content of the message.
 	Content string `json:"content"`
 	// The date & time the message was created (Unix epoch milliseconds timestamp).
@@ -2276,13 +5418,17 @@ type ChatMessage struct {
 	GroupAssignee OptString `json:"group_assignee"`
 	// The ID of the message.
 	ID string `json:"id"`
+	// The links to elements of the message.
+	Links CommentChatMessageLinks2 `json:"links"`
 	// The ID of the chat this message belongs to.
 	ParentChannel string `json:"parent_channel"`
 	// The ID of the message this message is a reply to.
 	ParentMessage OptString `json:"parent_message"`
 	// The data of the post message.
 	PostData OptChatPostData `json:"post_data"`
-	// The resolved status of the message.
+	// The number of replies to the message.
+	RepliesCount float64 `json:"replies_count"`
+	// Whether the message is resolved.
 	Resolved bool `json:"resolved"`
 	// The user who resolved the message.
 	ResolvedBy OptString `json:"resolved_by"`
@@ -2292,24 +5438,21 @@ type ChatMessage struct {
 	TriagedObjectID OptString `json:"triaged_object_id"`
 	// The message triaged action object type.
 	TriagedObjectType OptFloat64 `json:"triaged_object_type"`
-	// The type of message.
+	// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+	// `post`, you may optionally include `post_data` to specify a subtype and title.
 	Type ChatMessageType `json:"type"`
 	// The ID of the user who created the message.
 	UserID string `json:"user_id"`
-	// The links to elements of the message.
-	Links CommentChatMessageLinks2 `json:"links"`
-	// The number of replies to the message.
-	RepliesCount float64 `json:"replies_count"`
-}
-
-// GetAssignee returns the value of Assignee.
-func (s *ChatMessage) GetAssignee() OptString {
-	return s.Assignee
 }
 
 // GetAssignedBy returns the value of AssignedBy.
 func (s *ChatMessage) GetAssignedBy() OptString {
 	return s.AssignedBy
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *ChatMessage) GetAssignee() OptString {
+	return s.Assignee
 }
 
 // GetContent returns the value of Content.
@@ -2347,6 +5490,11 @@ func (s *ChatMessage) GetID() string {
 	return s.ID
 }
 
+// GetLinks returns the value of Links.
+func (s *ChatMessage) GetLinks() CommentChatMessageLinks2 {
+	return s.Links
+}
+
 // GetParentChannel returns the value of ParentChannel.
 func (s *ChatMessage) GetParentChannel() string {
 	return s.ParentChannel
@@ -2360,6 +5508,11 @@ func (s *ChatMessage) GetParentMessage() OptString {
 // GetPostData returns the value of PostData.
 func (s *ChatMessage) GetPostData() OptChatPostData {
 	return s.PostData
+}
+
+// GetRepliesCount returns the value of RepliesCount.
+func (s *ChatMessage) GetRepliesCount() float64 {
+	return s.RepliesCount
 }
 
 // GetResolved returns the value of Resolved.
@@ -2397,24 +5550,14 @@ func (s *ChatMessage) GetUserID() string {
 	return s.UserID
 }
 
-// GetLinks returns the value of Links.
-func (s *ChatMessage) GetLinks() CommentChatMessageLinks2 {
-	return s.Links
-}
-
-// GetRepliesCount returns the value of RepliesCount.
-func (s *ChatMessage) GetRepliesCount() float64 {
-	return s.RepliesCount
+// SetAssignedBy sets the value of AssignedBy.
+func (s *ChatMessage) SetAssignedBy(val OptString) {
+	s.AssignedBy = val
 }
 
 // SetAssignee sets the value of Assignee.
 func (s *ChatMessage) SetAssignee(val OptString) {
 	s.Assignee = val
-}
-
-// SetAssignedBy sets the value of AssignedBy.
-func (s *ChatMessage) SetAssignedBy(val OptString) {
-	s.AssignedBy = val
 }
 
 // SetContent sets the value of Content.
@@ -2452,6 +5595,11 @@ func (s *ChatMessage) SetID(val string) {
 	s.ID = val
 }
 
+// SetLinks sets the value of Links.
+func (s *ChatMessage) SetLinks(val CommentChatMessageLinks2) {
+	s.Links = val
+}
+
 // SetParentChannel sets the value of ParentChannel.
 func (s *ChatMessage) SetParentChannel(val string) {
 	s.ParentChannel = val
@@ -2465,6 +5613,11 @@ func (s *ChatMessage) SetParentMessage(val OptString) {
 // SetPostData sets the value of PostData.
 func (s *ChatMessage) SetPostData(val OptChatPostData) {
 	s.PostData = val
+}
+
+// SetRepliesCount sets the value of RepliesCount.
+func (s *ChatMessage) SetRepliesCount(val float64) {
+	s.RepliesCount = val
 }
 
 // SetResolved sets the value of Resolved.
@@ -2502,16 +5655,6 @@ func (s *ChatMessage) SetUserID(val string) {
 	s.UserID = val
 }
 
-// SetLinks sets the value of Links.
-func (s *ChatMessage) SetLinks(val CommentChatMessageLinks2) {
-	s.Links = val
-}
-
-// SetRepliesCount sets the value of RepliesCount.
-func (s *ChatMessage) SetRepliesCount(val float64) {
-	s.RepliesCount = val
-}
-
 // The triaged action applied to the message.
 type ChatMessageTriagedAction float64
 
@@ -2528,7 +5671,8 @@ func (ChatMessageTriagedAction) AllValues() []ChatMessageTriagedAction {
 	}
 }
 
-// The type of message.
+// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+// `post`, you may optionally include `post_data` to specify a subtype and title.
 type ChatMessageType string
 
 const (
@@ -2625,24 +5769,6 @@ func (s *ChatPostSubtype) SetID(val string) {
 func (s *ChatPostSubtype) SetName(val string) {
 	s.Name = val
 }
-
-// The existing Channel that is matching the creation request.
-// Ref: #/components/schemas/ChatPublicApiChatChannelsControllerCreateChatChannel200Response
-type ChatPublicApiChatChannelsControllerCreateChatChannel200Response struct {
-	Data ChatChannel `json:"data"`
-}
-
-// GetData returns the value of Data.
-func (s *ChatPublicApiChatChannelsControllerCreateChatChannel200Response) GetData() ChatChannel {
-	return s.Data
-}
-
-// SetData sets the value of Data.
-func (s *ChatPublicApiChatChannelsControllerCreateChatChannel200Response) SetData(val ChatChannel) {
-	s.Data = val
-}
-
-func (*ChatPublicApiChatChannelsControllerCreateChatChannel200Response) createChatChannelRes() {}
 
 // The new Channel.
 // Ref: #/components/schemas/ChatPublicApiChatChannelsControllerCreateChatChannel201Response
@@ -2745,6 +5871,10 @@ func (*ChatPublicApiChatChannelsControllerCreateLocationChatChannel201Response) 
 type ChatPublicApiChatChannelsControllerCreateLocationChatChannelWorkspaceIdPath int
 
 type ChatPublicApiChatChannelsControllerDeleteChatChannelWorkspaceIdPath int
+
+type ChatPublicApiChatChannelsControllerFollowChatChannelUserIdPath string
+
+type ChatPublicApiChatChannelsControllerFollowChatChannelWorkspaceIdPath int
 
 // The requested Channel.
 // Ref: #/components/schemas/ChatPublicApiChatChannelsControllerGetChatChannel200Response
@@ -2866,7 +5996,55 @@ func (s *ChatPublicApiChatChannelsControllerGetChatChannels200Response) SetData(
 
 func (*ChatPublicApiChatChannelsControllerGetChatChannels200Response) getChatChannelsRes() {}
 
-type ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQuery any
+type ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQuery []ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem
+
+type ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem string
+
+const (
+	ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemCHANNEL ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem = "CHANNEL"
+	ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemDM      ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem = "DM"
+	ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemGROUPDM ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem = "GROUP_DM"
+)
+
+// AllValues returns all ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem values.
+func (ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem) AllValues() []ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem {
+	return []ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem{
+		ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemCHANNEL,
+		ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemDM,
+		ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemGROUPDM,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem) MarshalText() ([]byte, error) {
+	switch s {
+	case ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemCHANNEL:
+		return []byte(s), nil
+	case ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemDM:
+		return []byte(s), nil
+	case ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemGROUPDM:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem) UnmarshalText(data []byte) error {
+	switch ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem(data) {
+	case ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemCHANNEL:
+		*s = ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemCHANNEL
+		return nil
+	case ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemDM:
+		*s = ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemDM
+		return nil
+	case ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemGROUPDM:
+		*s = ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItemGROUPDM
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 type ChatPublicApiChatChannelsControllerGetChatChannelsIncludeClosedQuery bool
 
@@ -2877,6 +6055,10 @@ type ChatPublicApiChatChannelsControllerGetChatChannelsLimitQuery int
 type ChatPublicApiChatChannelsControllerGetChatChannelsWithMessageSinceQuery float64
 
 type ChatPublicApiChatChannelsControllerGetChatChannelsWorkspaceIdPath int
+
+type ChatPublicApiChatChannelsControllerUnfollowChatChannelUserIdPath string
+
+type ChatPublicApiChatChannelsControllerUnfollowChatChannelWorkspaceIdPath int
 
 // The Channel was successfully updated.
 // Ref: #/components/schemas/ChatPublicApiChatChannelsControllerUpdateChatChannel200Response
@@ -2900,19 +6082,14 @@ type ChatPublicApiChatChannelsControllerUpdateChatChannelWorkspaceIdPath int
 
 // Ref: #/components/schemas/ChatPublicApiErrorResponse
 type ChatPublicApiErrorResponse struct {
-	// The HTTP Status code for the error.
-	Status int `json:"status"`
 	// The message describing the error.
 	Message string `json:"message"`
-	// Unique trace ID for tracking the request. Used for troubleshooting errors.
-	TraceID NilInt `json:"trace_id"`
+	// The HTTP Status code for the error.
+	Status int `json:"status"`
 	// The time of the error (Unix epoch milliseconds timestamp).
 	Timestamp int `json:"timestamp"`
-}
-
-// GetStatus returns the value of Status.
-func (s *ChatPublicApiErrorResponse) GetStatus() int {
-	return s.Status
+	// Unique trace ID for tracking the request. Used for troubleshooting errors.
+	TraceID NilString `json:"trace_id"`
 }
 
 // GetMessage returns the value of Message.
@@ -2920,9 +6097,9 @@ func (s *ChatPublicApiErrorResponse) GetMessage() string {
 	return s.Message
 }
 
-// GetTraceID returns the value of TraceID.
-func (s *ChatPublicApiErrorResponse) GetTraceID() NilInt {
-	return s.TraceID
+// GetStatus returns the value of Status.
+func (s *ChatPublicApiErrorResponse) GetStatus() int {
+	return s.Status
 }
 
 // GetTimestamp returns the value of Timestamp.
@@ -2930,9 +6107,9 @@ func (s *ChatPublicApiErrorResponse) GetTimestamp() int {
 	return s.Timestamp
 }
 
-// SetStatus sets the value of Status.
-func (s *ChatPublicApiErrorResponse) SetStatus(val int) {
-	s.Status = val
+// GetTraceID returns the value of TraceID.
+func (s *ChatPublicApiErrorResponse) GetTraceID() NilString {
+	return s.TraceID
 }
 
 // SetMessage sets the value of Message.
@@ -2940,14 +6117,19 @@ func (s *ChatPublicApiErrorResponse) SetMessage(val string) {
 	s.Message = val
 }
 
-// SetTraceID sets the value of TraceID.
-func (s *ChatPublicApiErrorResponse) SetTraceID(val NilInt) {
-	s.TraceID = val
+// SetStatus sets the value of Status.
+func (s *ChatPublicApiErrorResponse) SetStatus(val int) {
+	s.Status = val
 }
 
 // SetTimestamp sets the value of Timestamp.
 func (s *ChatPublicApiErrorResponse) SetTimestamp(val int) {
 	s.Timestamp = val
+}
+
+// SetTraceID sets the value of TraceID.
+func (s *ChatPublicApiErrorResponse) SetTraceID(val NilString) {
+	s.TraceID = val
 }
 
 func (*ChatPublicApiErrorResponse) deleteChatChannelRes()       {}
@@ -2984,10 +6166,12 @@ func (*ChatPublicApiErrorResponseStatusCode) createChatChannelRes()             
 func (*ChatPublicApiErrorResponseStatusCode) createDirectMessageChatChannelRes() {}
 func (*ChatPublicApiErrorResponseStatusCode) createLocationChatChannelRes()      {}
 func (*ChatPublicApiErrorResponseStatusCode) deleteChatChannelRes()              {}
+func (*ChatPublicApiErrorResponseStatusCode) followChatChannelRes()              {}
 func (*ChatPublicApiErrorResponseStatusCode) getChatChannelFollowersRes()        {}
 func (*ChatPublicApiErrorResponseStatusCode) getChatChannelMembersRes()          {}
 func (*ChatPublicApiErrorResponseStatusCode) getChatChannelRes()                 {}
 func (*ChatPublicApiErrorResponseStatusCode) getChatChannelsRes()                {}
+func (*ChatPublicApiErrorResponseStatusCode) unfollowChatChannelRes()            {}
 func (*ChatPublicApiErrorResponseStatusCode) updateChatChannelRes()              {}
 
 // Ref: #/components/schemas/ChatReaction
@@ -3066,6 +6250,7 @@ const (
 	ChatRoomTypeCHANNEL ChatRoomType = "CHANNEL"
 	ChatRoomTypeDM      ChatRoomType = "DM"
 	ChatRoomTypeGROUPDM ChatRoomType = "GROUP_DM"
+	ChatRoomTypeASKAI   ChatRoomType = "ASK_AI"
 )
 
 // AllValues returns all ChatRoomType values.
@@ -3074,6 +6259,7 @@ func (ChatRoomType) AllValues() []ChatRoomType {
 		ChatRoomTypeCHANNEL,
 		ChatRoomTypeDM,
 		ChatRoomTypeGROUPDM,
+		ChatRoomTypeASKAI,
 	}
 }
 
@@ -3085,6 +6271,8 @@ func (s ChatRoomType) MarshalText() ([]byte, error) {
 	case ChatRoomTypeDM:
 		return []byte(s), nil
 	case ChatRoomTypeGROUPDM:
+		return []byte(s), nil
+	case ChatRoomTypeASKAI:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3102,6 +6290,9 @@ func (s *ChatRoomType) UnmarshalText(data []byte) error {
 		return nil
 	case ChatRoomTypeGROUPDM:
 		*s = ChatRoomTypeGROUPDM
+		return nil
+	case ChatRoomTypeASKAI:
+		*s = ChatRoomTypeASKAI
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -3284,7 +6475,7 @@ type ChatUpdateChatChannel struct {
 	ContentFormat OptChatUpdateChatChannelContentFormat `json:"content_format"`
 	// The updated description of the Chat.
 	Description OptString `json:"description"`
-	// The updated location of the chat: space, folder, or list.
+	// The updated location of the chat: Space, Folder, or list.
 	Location OptChatChannelLocation `json:"location"`
 	// The updated name of the Chat.
 	Name OptString `json:"name"`
@@ -3480,15 +6671,10 @@ func (s *CommentChatMessageLinks2) SetTaggedUsers(val string) {
 
 // Ref: #/components/schemas/CommentChatPostDataCreate
 type CommentChatPostDataCreate struct {
-	// The title of the chat post.
-	Title string `json:"title"`
 	// The subtype of the chat post.
 	Subtype CommentChatPostSubtypeCreate `json:"subtype"`
-}
-
-// GetTitle returns the value of Title.
-func (s *CommentChatPostDataCreate) GetTitle() string {
-	return s.Title
+	// The title of the chat post.
+	Title OptString `json:"title"`
 }
 
 // GetSubtype returns the value of Subtype.
@@ -3496,14 +6682,19 @@ func (s *CommentChatPostDataCreate) GetSubtype() CommentChatPostSubtypeCreate {
 	return s.Subtype
 }
 
-// SetTitle sets the value of Title.
-func (s *CommentChatPostDataCreate) SetTitle(val string) {
-	s.Title = val
+// GetTitle returns the value of Title.
+func (s *CommentChatPostDataCreate) GetTitle() OptString {
+	return s.Title
 }
 
 // SetSubtype sets the value of Subtype.
 func (s *CommentChatPostDataCreate) SetSubtype(val CommentChatPostSubtypeCreate) {
 	s.Subtype = val
+}
+
+// SetTitle sets the value of Title.
+func (s *CommentChatPostDataCreate) SetTitle(val OptString) {
+	s.Title = val
 }
 
 // Ref: #/components/schemas/CommentChatPostDataPatch
@@ -3537,9 +6728,9 @@ func (s *CommentChatPostDataPatch) SetTitle(val OptString) {
 // Ref: #/components/schemas/CommentChatPostSubtypeCreate
 type CommentChatPostSubtypeCreate struct {
 	// The subtype ID of the chat post. You can retrieve the available subtypes for your Workspace using
-	// the [Get Post Subtype IDs] endpoint.
+	// the [Retrieve post subtypes] endpoint.
 	//
-	// [Get Post Subtype IDs]: https://developer.clickup.com/reference/getsubtypes
+	// [Retrieve post subtypes]: https://developer.clickup.com/reference/getsubtypes
 	ID string `json:"id"`
 }
 
@@ -3573,27 +6764,31 @@ func (s *CommentChatPostSubtypePatch) SetID(val string) {
 type CommentCreateChatMessage struct {
 	// The possible assignee of the message.
 	Assignee OptString `json:"assignee"`
+	// The full content of the message to be created. In `text/md`, `[title](#attachment#<attachment_id>)`
+	// adds a file and `![title](#attachment#<attachment_id>)` adds an inline image; the attachment must
+	// already be uploaded to this Workspace, and its stored title is shown instead of `title`.
+	Content string `json:"content"`
+	// The format of content field values (Default: text/md).
+	ContentFormat OptCommentCreateChatMessageContentFormat `json:"content_format"`
+	// The ids of the followers of the message.
+	Followers []string `json:"followers"`
 	// The possible group assignee of the message.
 	GroupAssignee OptString `json:"group_assignee"`
+	// Additional data for post-type messages. Required only when `type` is `post`. If omitted, a default
+	// post subtype for the Workspace will be used automatically. When provided, `subtype.id` is required
+	// (use the List Post Subtypes endpoint to get valid IDs).
+	PostData OptCommentChatPostDataCreate `json:"post_data"`
+	// The reactions to the message that exist at creation time.
+	Reactions []ChatReaction `json:"reactions"`
 	// The triaged action applied to the message.
 	TriagedAction OptCommentCreateChatMessageTriagedAction `json:"triaged_action"`
 	// The message triaged action object id.
 	TriagedObjectID OptString `json:"triaged_object_id"`
 	// The message triaged action object type.
 	TriagedObjectType OptFloat64 `json:"triaged_object_type"`
-	// The type of message.
+	// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+	// `post`, you may optionally include `post_data` to specify a subtype and title.
 	Type CommentCreateChatMessageType `json:"type"`
-	// The full content of the message to be created. Note: Some code examples may display additional
-	// backslashes.
-	Content string `json:"content"`
-	// The reactions to the message that exist at creation time.
-	Reactions []ChatReaction `json:"reactions"`
-	// The ids of the followers of the message.
-	Followers []string `json:"followers"`
-	// The format of the Chat Message content (Default: text/md).
-	ContentFormat OptCommentCreateChatMessageContentFormat `json:"content_format"`
-	// The data of the post message.
-	PostData OptCommentChatPostDataCreate `json:"post_data"`
 }
 
 // GetAssignee returns the value of Assignee.
@@ -3601,9 +6796,34 @@ func (s *CommentCreateChatMessage) GetAssignee() OptString {
 	return s.Assignee
 }
 
+// GetContent returns the value of Content.
+func (s *CommentCreateChatMessage) GetContent() string {
+	return s.Content
+}
+
+// GetContentFormat returns the value of ContentFormat.
+func (s *CommentCreateChatMessage) GetContentFormat() OptCommentCreateChatMessageContentFormat {
+	return s.ContentFormat
+}
+
+// GetFollowers returns the value of Followers.
+func (s *CommentCreateChatMessage) GetFollowers() []string {
+	return s.Followers
+}
+
 // GetGroupAssignee returns the value of GroupAssignee.
 func (s *CommentCreateChatMessage) GetGroupAssignee() OptString {
 	return s.GroupAssignee
+}
+
+// GetPostData returns the value of PostData.
+func (s *CommentCreateChatMessage) GetPostData() OptCommentChatPostDataCreate {
+	return s.PostData
+}
+
+// GetReactions returns the value of Reactions.
+func (s *CommentCreateChatMessage) GetReactions() []ChatReaction {
+	return s.Reactions
 }
 
 // GetTriagedAction returns the value of TriagedAction.
@@ -3626,39 +6846,39 @@ func (s *CommentCreateChatMessage) GetType() CommentCreateChatMessageType {
 	return s.Type
 }
 
-// GetContent returns the value of Content.
-func (s *CommentCreateChatMessage) GetContent() string {
-	return s.Content
-}
-
-// GetReactions returns the value of Reactions.
-func (s *CommentCreateChatMessage) GetReactions() []ChatReaction {
-	return s.Reactions
-}
-
-// GetFollowers returns the value of Followers.
-func (s *CommentCreateChatMessage) GetFollowers() []string {
-	return s.Followers
-}
-
-// GetContentFormat returns the value of ContentFormat.
-func (s *CommentCreateChatMessage) GetContentFormat() OptCommentCreateChatMessageContentFormat {
-	return s.ContentFormat
-}
-
-// GetPostData returns the value of PostData.
-func (s *CommentCreateChatMessage) GetPostData() OptCommentChatPostDataCreate {
-	return s.PostData
-}
-
 // SetAssignee sets the value of Assignee.
 func (s *CommentCreateChatMessage) SetAssignee(val OptString) {
 	s.Assignee = val
 }
 
+// SetContent sets the value of Content.
+func (s *CommentCreateChatMessage) SetContent(val string) {
+	s.Content = val
+}
+
+// SetContentFormat sets the value of ContentFormat.
+func (s *CommentCreateChatMessage) SetContentFormat(val OptCommentCreateChatMessageContentFormat) {
+	s.ContentFormat = val
+}
+
+// SetFollowers sets the value of Followers.
+func (s *CommentCreateChatMessage) SetFollowers(val []string) {
+	s.Followers = val
+}
+
 // SetGroupAssignee sets the value of GroupAssignee.
 func (s *CommentCreateChatMessage) SetGroupAssignee(val OptString) {
 	s.GroupAssignee = val
+}
+
+// SetPostData sets the value of PostData.
+func (s *CommentCreateChatMessage) SetPostData(val OptCommentChatPostDataCreate) {
+	s.PostData = val
+}
+
+// SetReactions sets the value of Reactions.
+func (s *CommentCreateChatMessage) SetReactions(val []ChatReaction) {
+	s.Reactions = val
 }
 
 // SetTriagedAction sets the value of TriagedAction.
@@ -3681,32 +6901,7 @@ func (s *CommentCreateChatMessage) SetType(val CommentCreateChatMessageType) {
 	s.Type = val
 }
 
-// SetContent sets the value of Content.
-func (s *CommentCreateChatMessage) SetContent(val string) {
-	s.Content = val
-}
-
-// SetReactions sets the value of Reactions.
-func (s *CommentCreateChatMessage) SetReactions(val []ChatReaction) {
-	s.Reactions = val
-}
-
-// SetFollowers sets the value of Followers.
-func (s *CommentCreateChatMessage) SetFollowers(val []string) {
-	s.Followers = val
-}
-
-// SetContentFormat sets the value of ContentFormat.
-func (s *CommentCreateChatMessage) SetContentFormat(val OptCommentCreateChatMessageContentFormat) {
-	s.ContentFormat = val
-}
-
-// SetPostData sets the value of PostData.
-func (s *CommentCreateChatMessage) SetPostData(val OptCommentChatPostDataCreate) {
-	s.PostData = val
-}
-
-// The format of the Chat Message content (Default: text/md).
+// The format of content field values (Default: text/md).
 type CommentCreateChatMessageContentFormat string
 
 const (
@@ -3750,12 +6945,10 @@ func (s *CommentCreateChatMessageContentFormat) UnmarshalText(data []byte) error
 
 // Ref: #/components/schemas/CommentCreateChatMessageResponse
 type CommentCreateChatMessageResponse struct {
-	// The data of the post message.
-	PostData OptCommentChatPostDataCreate `json:"post_data"`
-	// The possible assignee of the message.
-	Assignee OptString `json:"assignee"`
 	// The user who assigned the message.
 	AssignedBy OptString `json:"assigned_by"`
+	// The possible assignee of the message.
+	Assignee OptString `json:"assignee"`
 	// The full content of the message.
 	Content string `json:"content"`
 	// The date & time the message was created (Unix epoch milliseconds timestamp).
@@ -3770,11 +6963,19 @@ type CommentCreateChatMessageResponse struct {
 	GroupAssignee OptString `json:"group_assignee"`
 	// The ID of the message.
 	ID string `json:"id"`
+	// The links to elements of the message.
+	Links CommentChatMessageLinks2 `json:"links"`
 	// The ID of the chat this message belongs to.
 	ParentChannel string `json:"parent_channel"`
 	// The ID of the message this message is a reply to.
 	ParentMessage OptString `json:"parent_message"`
-	// The resolved status of the message.
+	// Additional data for post-type messages. Required only when `type` is `post`. If omitted, a default
+	// post subtype for the Workspace will be used automatically. When provided, `subtype.id` is required
+	// (use the List Post Subtypes endpoint to get valid IDs).
+	PostData OptCommentChatPostDataCreate `json:"post_data"`
+	// The number of replies to the message.
+	RepliesCount float64 `json:"replies_count"`
+	// Whether the message is resolved.
 	Resolved bool `json:"resolved"`
 	// The user who resolved the message.
 	ResolvedBy OptString `json:"resolved_by"`
@@ -3784,29 +6985,21 @@ type CommentCreateChatMessageResponse struct {
 	TriagedObjectID OptString `json:"triaged_object_id"`
 	// The message triaged action object type.
 	TriagedObjectType OptFloat64 `json:"triaged_object_type"`
-	// The type of message.
+	// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+	// `post`, you may optionally include `post_data` to specify a subtype and title.
 	Type CommentCreateChatMessageResponseType `json:"type"`
 	// The ID of the user who created the message.
 	UserID string `json:"user_id"`
-	// The links to elements of the message.
-	Links CommentChatMessageLinks2 `json:"links"`
-	// The number of replies to the message.
-	RepliesCount float64 `json:"replies_count"`
-}
-
-// GetPostData returns the value of PostData.
-func (s *CommentCreateChatMessageResponse) GetPostData() OptCommentChatPostDataCreate {
-	return s.PostData
-}
-
-// GetAssignee returns the value of Assignee.
-func (s *CommentCreateChatMessageResponse) GetAssignee() OptString {
-	return s.Assignee
 }
 
 // GetAssignedBy returns the value of AssignedBy.
 func (s *CommentCreateChatMessageResponse) GetAssignedBy() OptString {
 	return s.AssignedBy
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *CommentCreateChatMessageResponse) GetAssignee() OptString {
+	return s.Assignee
 }
 
 // GetContent returns the value of Content.
@@ -3844,6 +7037,11 @@ func (s *CommentCreateChatMessageResponse) GetID() string {
 	return s.ID
 }
 
+// GetLinks returns the value of Links.
+func (s *CommentCreateChatMessageResponse) GetLinks() CommentChatMessageLinks2 {
+	return s.Links
+}
+
 // GetParentChannel returns the value of ParentChannel.
 func (s *CommentCreateChatMessageResponse) GetParentChannel() string {
 	return s.ParentChannel
@@ -3852,6 +7050,16 @@ func (s *CommentCreateChatMessageResponse) GetParentChannel() string {
 // GetParentMessage returns the value of ParentMessage.
 func (s *CommentCreateChatMessageResponse) GetParentMessage() OptString {
 	return s.ParentMessage
+}
+
+// GetPostData returns the value of PostData.
+func (s *CommentCreateChatMessageResponse) GetPostData() OptCommentChatPostDataCreate {
+	return s.PostData
+}
+
+// GetRepliesCount returns the value of RepliesCount.
+func (s *CommentCreateChatMessageResponse) GetRepliesCount() float64 {
+	return s.RepliesCount
 }
 
 // GetResolved returns the value of Resolved.
@@ -3889,29 +7097,14 @@ func (s *CommentCreateChatMessageResponse) GetUserID() string {
 	return s.UserID
 }
 
-// GetLinks returns the value of Links.
-func (s *CommentCreateChatMessageResponse) GetLinks() CommentChatMessageLinks2 {
-	return s.Links
-}
-
-// GetRepliesCount returns the value of RepliesCount.
-func (s *CommentCreateChatMessageResponse) GetRepliesCount() float64 {
-	return s.RepliesCount
-}
-
-// SetPostData sets the value of PostData.
-func (s *CommentCreateChatMessageResponse) SetPostData(val OptCommentChatPostDataCreate) {
-	s.PostData = val
+// SetAssignedBy sets the value of AssignedBy.
+func (s *CommentCreateChatMessageResponse) SetAssignedBy(val OptString) {
+	s.AssignedBy = val
 }
 
 // SetAssignee sets the value of Assignee.
 func (s *CommentCreateChatMessageResponse) SetAssignee(val OptString) {
 	s.Assignee = val
-}
-
-// SetAssignedBy sets the value of AssignedBy.
-func (s *CommentCreateChatMessageResponse) SetAssignedBy(val OptString) {
-	s.AssignedBy = val
 }
 
 // SetContent sets the value of Content.
@@ -3949,6 +7142,11 @@ func (s *CommentCreateChatMessageResponse) SetID(val string) {
 	s.ID = val
 }
 
+// SetLinks sets the value of Links.
+func (s *CommentCreateChatMessageResponse) SetLinks(val CommentChatMessageLinks2) {
+	s.Links = val
+}
+
 // SetParentChannel sets the value of ParentChannel.
 func (s *CommentCreateChatMessageResponse) SetParentChannel(val string) {
 	s.ParentChannel = val
@@ -3957,6 +7155,16 @@ func (s *CommentCreateChatMessageResponse) SetParentChannel(val string) {
 // SetParentMessage sets the value of ParentMessage.
 func (s *CommentCreateChatMessageResponse) SetParentMessage(val OptString) {
 	s.ParentMessage = val
+}
+
+// SetPostData sets the value of PostData.
+func (s *CommentCreateChatMessageResponse) SetPostData(val OptCommentChatPostDataCreate) {
+	s.PostData = val
+}
+
+// SetRepliesCount sets the value of RepliesCount.
+func (s *CommentCreateChatMessageResponse) SetRepliesCount(val float64) {
+	s.RepliesCount = val
 }
 
 // SetResolved sets the value of Resolved.
@@ -3994,16 +7202,6 @@ func (s *CommentCreateChatMessageResponse) SetUserID(val string) {
 	s.UserID = val
 }
 
-// SetLinks sets the value of Links.
-func (s *CommentCreateChatMessageResponse) SetLinks(val CommentChatMessageLinks2) {
-	s.Links = val
-}
-
-// SetRepliesCount sets the value of RepliesCount.
-func (s *CommentCreateChatMessageResponse) SetRepliesCount(val float64) {
-	s.RepliesCount = val
-}
-
 func (*CommentCreateChatMessageResponse) createChatMessageRes() {}
 
 // The triaged action applied to the message.
@@ -4022,7 +7220,8 @@ func (CommentCreateChatMessageResponseTriagedAction) AllValues() []CommentCreate
 	}
 }
 
-// The type of message.
+// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+// `post`, you may optionally include `post_data` to specify a subtype and title.
 type CommentCreateChatMessageResponseType string
 
 const (
@@ -4080,7 +7279,8 @@ func (CommentCreateChatMessageTriagedAction) AllValues() []CommentCreateChatMess
 	}
 }
 
-// The type of message.
+// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+// `post`, you may optionally include `post_data` to specify a subtype and title.
 type CommentCreateChatMessageType string
 
 const (
@@ -4138,14 +7338,208 @@ func (s *CommentCreateChatReaction) SetReaction(val string) {
 	s.Reaction = val
 }
 
-// Ref: #/components/schemas/CommentCreateReplyMessageResponse
-type CommentCreateReplyMessageResponse struct {
-	// The data of the post message.
-	PostData OptCommentChatPostDataCreate `json:"post_data"`
+// Ref: #/components/schemas/CommentCreateReplyMessage
+type CommentCreateReplyMessage struct {
 	// The possible assignee of the message.
 	Assignee OptString `json:"assignee"`
+	// The full content of the message to be created. In `text/md`, `[title](#attachment#<attachment_id>)`
+	// adds a file and `![title](#attachment#<attachment_id>)` adds an inline image; the attachment must
+	// already be uploaded to this Workspace, and its stored title is shown instead of `title`.
+	Content string `json:"content"`
+	// The format of content field values (Default: text/md).
+	ContentFormat OptCommentCreateReplyMessageContentFormat `json:"content_format"`
+	// The ids of the followers of the message.
+	Followers []string `json:"followers"`
+	// The possible group assignee of the message.
+	GroupAssignee OptString `json:"group_assignee"`
+	// Additional data for post-type messages. Required only when `type` is `post`. If omitted, a default
+	// post subtype for the Workspace will be used automatically. When provided, `subtype.id` is required
+	// (use the List Post Subtypes endpoint to get valid IDs).
+	PostData OptCommentChatPostDataCreate `json:"post_data"`
+	// The reactions to the message that exist at creation time.
+	Reactions []ChatReaction `json:"reactions"`
+	// Whether the reply is also shown in the Channel, like "Also send to Channel" in the app. Defaults to
+	// `false`, which keeps the reply in the thread only.
+	SendReplyToChannel OptBool `json:"send_reply_to_channel"`
+	// The triaged action applied to the message.
+	TriagedAction OptCommentCreateReplyMessageTriagedAction `json:"triaged_action"`
+	// The message triaged action object id.
+	TriagedObjectID OptString `json:"triaged_object_id"`
+	// The message triaged action object type.
+	TriagedObjectType OptFloat64 `json:"triaged_object_type"`
+	// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+	// `post`, you may optionally include `post_data` to specify a subtype and title.
+	Type CommentCreateReplyMessageType `json:"type"`
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *CommentCreateReplyMessage) GetAssignee() OptString {
+	return s.Assignee
+}
+
+// GetContent returns the value of Content.
+func (s *CommentCreateReplyMessage) GetContent() string {
+	return s.Content
+}
+
+// GetContentFormat returns the value of ContentFormat.
+func (s *CommentCreateReplyMessage) GetContentFormat() OptCommentCreateReplyMessageContentFormat {
+	return s.ContentFormat
+}
+
+// GetFollowers returns the value of Followers.
+func (s *CommentCreateReplyMessage) GetFollowers() []string {
+	return s.Followers
+}
+
+// GetGroupAssignee returns the value of GroupAssignee.
+func (s *CommentCreateReplyMessage) GetGroupAssignee() OptString {
+	return s.GroupAssignee
+}
+
+// GetPostData returns the value of PostData.
+func (s *CommentCreateReplyMessage) GetPostData() OptCommentChatPostDataCreate {
+	return s.PostData
+}
+
+// GetReactions returns the value of Reactions.
+func (s *CommentCreateReplyMessage) GetReactions() []ChatReaction {
+	return s.Reactions
+}
+
+// GetSendReplyToChannel returns the value of SendReplyToChannel.
+func (s *CommentCreateReplyMessage) GetSendReplyToChannel() OptBool {
+	return s.SendReplyToChannel
+}
+
+// GetTriagedAction returns the value of TriagedAction.
+func (s *CommentCreateReplyMessage) GetTriagedAction() OptCommentCreateReplyMessageTriagedAction {
+	return s.TriagedAction
+}
+
+// GetTriagedObjectID returns the value of TriagedObjectID.
+func (s *CommentCreateReplyMessage) GetTriagedObjectID() OptString {
+	return s.TriagedObjectID
+}
+
+// GetTriagedObjectType returns the value of TriagedObjectType.
+func (s *CommentCreateReplyMessage) GetTriagedObjectType() OptFloat64 {
+	return s.TriagedObjectType
+}
+
+// GetType returns the value of Type.
+func (s *CommentCreateReplyMessage) GetType() CommentCreateReplyMessageType {
+	return s.Type
+}
+
+// SetAssignee sets the value of Assignee.
+func (s *CommentCreateReplyMessage) SetAssignee(val OptString) {
+	s.Assignee = val
+}
+
+// SetContent sets the value of Content.
+func (s *CommentCreateReplyMessage) SetContent(val string) {
+	s.Content = val
+}
+
+// SetContentFormat sets the value of ContentFormat.
+func (s *CommentCreateReplyMessage) SetContentFormat(val OptCommentCreateReplyMessageContentFormat) {
+	s.ContentFormat = val
+}
+
+// SetFollowers sets the value of Followers.
+func (s *CommentCreateReplyMessage) SetFollowers(val []string) {
+	s.Followers = val
+}
+
+// SetGroupAssignee sets the value of GroupAssignee.
+func (s *CommentCreateReplyMessage) SetGroupAssignee(val OptString) {
+	s.GroupAssignee = val
+}
+
+// SetPostData sets the value of PostData.
+func (s *CommentCreateReplyMessage) SetPostData(val OptCommentChatPostDataCreate) {
+	s.PostData = val
+}
+
+// SetReactions sets the value of Reactions.
+func (s *CommentCreateReplyMessage) SetReactions(val []ChatReaction) {
+	s.Reactions = val
+}
+
+// SetSendReplyToChannel sets the value of SendReplyToChannel.
+func (s *CommentCreateReplyMessage) SetSendReplyToChannel(val OptBool) {
+	s.SendReplyToChannel = val
+}
+
+// SetTriagedAction sets the value of TriagedAction.
+func (s *CommentCreateReplyMessage) SetTriagedAction(val OptCommentCreateReplyMessageTriagedAction) {
+	s.TriagedAction = val
+}
+
+// SetTriagedObjectID sets the value of TriagedObjectID.
+func (s *CommentCreateReplyMessage) SetTriagedObjectID(val OptString) {
+	s.TriagedObjectID = val
+}
+
+// SetTriagedObjectType sets the value of TriagedObjectType.
+func (s *CommentCreateReplyMessage) SetTriagedObjectType(val OptFloat64) {
+	s.TriagedObjectType = val
+}
+
+// SetType sets the value of Type.
+func (s *CommentCreateReplyMessage) SetType(val CommentCreateReplyMessageType) {
+	s.Type = val
+}
+
+// The format of content field values (Default: text/md).
+type CommentCreateReplyMessageContentFormat string
+
+const (
+	CommentCreateReplyMessageContentFormatTextMd    CommentCreateReplyMessageContentFormat = "text/md"
+	CommentCreateReplyMessageContentFormatTextPlain CommentCreateReplyMessageContentFormat = "text/plain"
+)
+
+// AllValues returns all CommentCreateReplyMessageContentFormat values.
+func (CommentCreateReplyMessageContentFormat) AllValues() []CommentCreateReplyMessageContentFormat {
+	return []CommentCreateReplyMessageContentFormat{
+		CommentCreateReplyMessageContentFormatTextMd,
+		CommentCreateReplyMessageContentFormatTextPlain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentCreateReplyMessageContentFormat) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentCreateReplyMessageContentFormatTextMd:
+		return []byte(s), nil
+	case CommentCreateReplyMessageContentFormatTextPlain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentCreateReplyMessageContentFormat) UnmarshalText(data []byte) error {
+	switch CommentCreateReplyMessageContentFormat(data) {
+	case CommentCreateReplyMessageContentFormatTextMd:
+		*s = CommentCreateReplyMessageContentFormatTextMd
+		return nil
+	case CommentCreateReplyMessageContentFormatTextPlain:
+		*s = CommentCreateReplyMessageContentFormatTextPlain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/CommentCreateReplyMessageResponse
+type CommentCreateReplyMessageResponse struct {
 	// The user who assigned the message.
 	AssignedBy OptString `json:"assigned_by"`
+	// The possible assignee of the message.
+	Assignee OptString `json:"assignee"`
 	// The full content of the message.
 	Content string `json:"content"`
 	// The date & time the message was created (Unix epoch milliseconds timestamp).
@@ -4160,11 +7554,17 @@ type CommentCreateReplyMessageResponse struct {
 	GroupAssignee OptString `json:"group_assignee"`
 	// The ID of the message.
 	ID string `json:"id"`
+	// The links to elements of the message.
+	Links CommentReplyMessageLinks2 `json:"links"`
 	// The ID of the chat this message belongs to.
 	ParentChannel string `json:"parent_channel"`
 	// The ID of the message this message is a reply to.
 	ParentMessage string `json:"parent_message"`
-	// The resolved status of the message.
+	// Additional data for post-type messages. Required only when `type` is `post`. If omitted, a default
+	// post subtype for the Workspace will be used automatically. When provided, `subtype.id` is required
+	// (use the List Post Subtypes endpoint to get valid IDs).
+	PostData OptCommentChatPostDataCreate `json:"post_data"`
+	// Whether the message is resolved.
 	Resolved bool `json:"resolved"`
 	// The user who resolved the message.
 	ResolvedBy OptString `json:"resolved_by"`
@@ -4174,27 +7574,21 @@ type CommentCreateReplyMessageResponse struct {
 	TriagedObjectID OptString `json:"triaged_object_id"`
 	// The message triaged action object type.
 	TriagedObjectType OptFloat64 `json:"triaged_object_type"`
-	// The type of message.
+	// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+	// `post`, you may optionally include `post_data` to specify a subtype and title.
 	Type CommentCreateReplyMessageResponseType `json:"type"`
 	// The ID of the user who created the message.
 	UserID string `json:"user_id"`
-	// The links to elements of the message.
-	Links CommentReplyMessageLinks2 `json:"links"`
-}
-
-// GetPostData returns the value of PostData.
-func (s *CommentCreateReplyMessageResponse) GetPostData() OptCommentChatPostDataCreate {
-	return s.PostData
-}
-
-// GetAssignee returns the value of Assignee.
-func (s *CommentCreateReplyMessageResponse) GetAssignee() OptString {
-	return s.Assignee
 }
 
 // GetAssignedBy returns the value of AssignedBy.
 func (s *CommentCreateReplyMessageResponse) GetAssignedBy() OptString {
 	return s.AssignedBy
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *CommentCreateReplyMessageResponse) GetAssignee() OptString {
+	return s.Assignee
 }
 
 // GetContent returns the value of Content.
@@ -4232,6 +7626,11 @@ func (s *CommentCreateReplyMessageResponse) GetID() string {
 	return s.ID
 }
 
+// GetLinks returns the value of Links.
+func (s *CommentCreateReplyMessageResponse) GetLinks() CommentReplyMessageLinks2 {
+	return s.Links
+}
+
 // GetParentChannel returns the value of ParentChannel.
 func (s *CommentCreateReplyMessageResponse) GetParentChannel() string {
 	return s.ParentChannel
@@ -4240,6 +7639,11 @@ func (s *CommentCreateReplyMessageResponse) GetParentChannel() string {
 // GetParentMessage returns the value of ParentMessage.
 func (s *CommentCreateReplyMessageResponse) GetParentMessage() string {
 	return s.ParentMessage
+}
+
+// GetPostData returns the value of PostData.
+func (s *CommentCreateReplyMessageResponse) GetPostData() OptCommentChatPostDataCreate {
+	return s.PostData
 }
 
 // GetResolved returns the value of Resolved.
@@ -4277,24 +7681,14 @@ func (s *CommentCreateReplyMessageResponse) GetUserID() string {
 	return s.UserID
 }
 
-// GetLinks returns the value of Links.
-func (s *CommentCreateReplyMessageResponse) GetLinks() CommentReplyMessageLinks2 {
-	return s.Links
-}
-
-// SetPostData sets the value of PostData.
-func (s *CommentCreateReplyMessageResponse) SetPostData(val OptCommentChatPostDataCreate) {
-	s.PostData = val
+// SetAssignedBy sets the value of AssignedBy.
+func (s *CommentCreateReplyMessageResponse) SetAssignedBy(val OptString) {
+	s.AssignedBy = val
 }
 
 // SetAssignee sets the value of Assignee.
 func (s *CommentCreateReplyMessageResponse) SetAssignee(val OptString) {
 	s.Assignee = val
-}
-
-// SetAssignedBy sets the value of AssignedBy.
-func (s *CommentCreateReplyMessageResponse) SetAssignedBy(val OptString) {
-	s.AssignedBy = val
 }
 
 // SetContent sets the value of Content.
@@ -4332,6 +7726,11 @@ func (s *CommentCreateReplyMessageResponse) SetID(val string) {
 	s.ID = val
 }
 
+// SetLinks sets the value of Links.
+func (s *CommentCreateReplyMessageResponse) SetLinks(val CommentReplyMessageLinks2) {
+	s.Links = val
+}
+
 // SetParentChannel sets the value of ParentChannel.
 func (s *CommentCreateReplyMessageResponse) SetParentChannel(val string) {
 	s.ParentChannel = val
@@ -4340,6 +7739,11 @@ func (s *CommentCreateReplyMessageResponse) SetParentChannel(val string) {
 // SetParentMessage sets the value of ParentMessage.
 func (s *CommentCreateReplyMessageResponse) SetParentMessage(val string) {
 	s.ParentMessage = val
+}
+
+// SetPostData sets the value of PostData.
+func (s *CommentCreateReplyMessageResponse) SetPostData(val OptCommentChatPostDataCreate) {
+	s.PostData = val
 }
 
 // SetResolved sets the value of Resolved.
@@ -4377,11 +7781,6 @@ func (s *CommentCreateReplyMessageResponse) SetUserID(val string) {
 	s.UserID = val
 }
 
-// SetLinks sets the value of Links.
-func (s *CommentCreateReplyMessageResponse) SetLinks(val CommentReplyMessageLinks2) {
-	s.Links = val
-}
-
 func (*CommentCreateReplyMessageResponse) createReplyMessageRes() {}
 
 // The triaged action applied to the message.
@@ -4400,7 +7799,8 @@ func (CommentCreateReplyMessageResponseTriagedAction) AllValues() []CommentCreat
 	}
 }
 
-// The type of message.
+// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+// `post`, you may optionally include `post_data` to specify a subtype and title.
 type CommentCreateReplyMessageResponseType string
 
 const (
@@ -4442,30 +7842,329 @@ func (s *CommentCreateReplyMessageResponseType) UnmarshalText(data []byte) error
 	}
 }
 
+// The triaged action applied to the message.
+type CommentCreateReplyMessageTriagedAction float64
+
+const (
+	CommentCreateReplyMessageTriagedAction1 CommentCreateReplyMessageTriagedAction = 1
+	CommentCreateReplyMessageTriagedAction2 CommentCreateReplyMessageTriagedAction = 2
+)
+
+// AllValues returns all CommentCreateReplyMessageTriagedAction values.
+func (CommentCreateReplyMessageTriagedAction) AllValues() []CommentCreateReplyMessageTriagedAction {
+	return []CommentCreateReplyMessageTriagedAction{
+		CommentCreateReplyMessageTriagedAction1,
+		CommentCreateReplyMessageTriagedAction2,
+	}
+}
+
+// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+// `post`, you may optionally include `post_data` to specify a subtype and title.
+type CommentCreateReplyMessageType string
+
+const (
+	CommentCreateReplyMessageTypeMessage CommentCreateReplyMessageType = "message"
+	CommentCreateReplyMessageTypePost    CommentCreateReplyMessageType = "post"
+)
+
+// AllValues returns all CommentCreateReplyMessageType values.
+func (CommentCreateReplyMessageType) AllValues() []CommentCreateReplyMessageType {
+	return []CommentCreateReplyMessageType{
+		CommentCreateReplyMessageTypeMessage,
+		CommentCreateReplyMessageTypePost,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentCreateReplyMessageType) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentCreateReplyMessageTypeMessage:
+		return []byte(s), nil
+	case CommentCreateReplyMessageTypePost:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentCreateReplyMessageType) UnmarshalText(data []byte) error {
+	switch CommentCreateReplyMessageType(data) {
+	case CommentCreateReplyMessageTypeMessage:
+		*s = CommentCreateReplyMessageTypeMessage
+		return nil
+	case CommentCreateReplyMessageTypePost:
+		*s = CommentCreateReplyMessageTypePost
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/CommentCreateScheduledChatMessage
+type CommentCreateScheduledChatMessage struct {
+	// The possible assignee of the message.
+	Assignee OptString `json:"assignee"`
+	// The full content of the message to be created. In `text/md`, `[title](#attachment#<attachment_id>)`
+	// adds a file and `![title](#attachment#<attachment_id>)` adds an inline image; the attachment must
+	// already be uploaded to this Workspace, and its stored title is shown instead of `title`.
+	Content string `json:"content"`
+	// The format of content field values (Default: text/md).
+	ContentFormat OptCommentCreateScheduledChatMessageContentFormat `json:"content_format"`
+	// The ids of the followers of the message.
+	Followers []string `json:"followers"`
+	// The possible group assignee of the message.
+	GroupAssignee OptString `json:"group_assignee"`
+	// Additional data for post-type messages. Required only when `type` is `post`. If omitted, a default
+	// post subtype for the Workspace will be used automatically. When provided, `subtype.id` is required
+	// (use the List Post Subtypes endpoint to get valid IDs).
+	PostData OptCommentChatPostDataCreate `json:"post_data"`
+	// The date & time to send the message (Unix epoch milliseconds timestamp). It must be at least 1
+	// minute and at most 30 days in the future.
+	ScheduledAt int `json:"scheduled_at"`
+	// The triaged action applied to the message.
+	TriagedAction OptCommentCreateScheduledChatMessageTriagedAction `json:"triaged_action"`
+	// The message triaged action object id.
+	TriagedObjectID OptString `json:"triaged_object_id"`
+	// The message triaged action object type.
+	TriagedObjectType OptFloat64 `json:"triaged_object_type"`
+	// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+	// `post`, you may optionally include `post_data` to specify a subtype and title.
+	Type CommentCreateScheduledChatMessageType `json:"type"`
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *CommentCreateScheduledChatMessage) GetAssignee() OptString {
+	return s.Assignee
+}
+
+// GetContent returns the value of Content.
+func (s *CommentCreateScheduledChatMessage) GetContent() string {
+	return s.Content
+}
+
+// GetContentFormat returns the value of ContentFormat.
+func (s *CommentCreateScheduledChatMessage) GetContentFormat() OptCommentCreateScheduledChatMessageContentFormat {
+	return s.ContentFormat
+}
+
+// GetFollowers returns the value of Followers.
+func (s *CommentCreateScheduledChatMessage) GetFollowers() []string {
+	return s.Followers
+}
+
+// GetGroupAssignee returns the value of GroupAssignee.
+func (s *CommentCreateScheduledChatMessage) GetGroupAssignee() OptString {
+	return s.GroupAssignee
+}
+
+// GetPostData returns the value of PostData.
+func (s *CommentCreateScheduledChatMessage) GetPostData() OptCommentChatPostDataCreate {
+	return s.PostData
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *CommentCreateScheduledChatMessage) GetScheduledAt() int {
+	return s.ScheduledAt
+}
+
+// GetTriagedAction returns the value of TriagedAction.
+func (s *CommentCreateScheduledChatMessage) GetTriagedAction() OptCommentCreateScheduledChatMessageTriagedAction {
+	return s.TriagedAction
+}
+
+// GetTriagedObjectID returns the value of TriagedObjectID.
+func (s *CommentCreateScheduledChatMessage) GetTriagedObjectID() OptString {
+	return s.TriagedObjectID
+}
+
+// GetTriagedObjectType returns the value of TriagedObjectType.
+func (s *CommentCreateScheduledChatMessage) GetTriagedObjectType() OptFloat64 {
+	return s.TriagedObjectType
+}
+
+// GetType returns the value of Type.
+func (s *CommentCreateScheduledChatMessage) GetType() CommentCreateScheduledChatMessageType {
+	return s.Type
+}
+
+// SetAssignee sets the value of Assignee.
+func (s *CommentCreateScheduledChatMessage) SetAssignee(val OptString) {
+	s.Assignee = val
+}
+
+// SetContent sets the value of Content.
+func (s *CommentCreateScheduledChatMessage) SetContent(val string) {
+	s.Content = val
+}
+
+// SetContentFormat sets the value of ContentFormat.
+func (s *CommentCreateScheduledChatMessage) SetContentFormat(val OptCommentCreateScheduledChatMessageContentFormat) {
+	s.ContentFormat = val
+}
+
+// SetFollowers sets the value of Followers.
+func (s *CommentCreateScheduledChatMessage) SetFollowers(val []string) {
+	s.Followers = val
+}
+
+// SetGroupAssignee sets the value of GroupAssignee.
+func (s *CommentCreateScheduledChatMessage) SetGroupAssignee(val OptString) {
+	s.GroupAssignee = val
+}
+
+// SetPostData sets the value of PostData.
+func (s *CommentCreateScheduledChatMessage) SetPostData(val OptCommentChatPostDataCreate) {
+	s.PostData = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *CommentCreateScheduledChatMessage) SetScheduledAt(val int) {
+	s.ScheduledAt = val
+}
+
+// SetTriagedAction sets the value of TriagedAction.
+func (s *CommentCreateScheduledChatMessage) SetTriagedAction(val OptCommentCreateScheduledChatMessageTriagedAction) {
+	s.TriagedAction = val
+}
+
+// SetTriagedObjectID sets the value of TriagedObjectID.
+func (s *CommentCreateScheduledChatMessage) SetTriagedObjectID(val OptString) {
+	s.TriagedObjectID = val
+}
+
+// SetTriagedObjectType sets the value of TriagedObjectType.
+func (s *CommentCreateScheduledChatMessage) SetTriagedObjectType(val OptFloat64) {
+	s.TriagedObjectType = val
+}
+
+// SetType sets the value of Type.
+func (s *CommentCreateScheduledChatMessage) SetType(val CommentCreateScheduledChatMessageType) {
+	s.Type = val
+}
+
+// The format of content field values (Default: text/md).
+type CommentCreateScheduledChatMessageContentFormat string
+
+const (
+	CommentCreateScheduledChatMessageContentFormatTextMd    CommentCreateScheduledChatMessageContentFormat = "text/md"
+	CommentCreateScheduledChatMessageContentFormatTextPlain CommentCreateScheduledChatMessageContentFormat = "text/plain"
+)
+
+// AllValues returns all CommentCreateScheduledChatMessageContentFormat values.
+func (CommentCreateScheduledChatMessageContentFormat) AllValues() []CommentCreateScheduledChatMessageContentFormat {
+	return []CommentCreateScheduledChatMessageContentFormat{
+		CommentCreateScheduledChatMessageContentFormatTextMd,
+		CommentCreateScheduledChatMessageContentFormatTextPlain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentCreateScheduledChatMessageContentFormat) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentCreateScheduledChatMessageContentFormatTextMd:
+		return []byte(s), nil
+	case CommentCreateScheduledChatMessageContentFormatTextPlain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentCreateScheduledChatMessageContentFormat) UnmarshalText(data []byte) error {
+	switch CommentCreateScheduledChatMessageContentFormat(data) {
+	case CommentCreateScheduledChatMessageContentFormatTextMd:
+		*s = CommentCreateScheduledChatMessageContentFormatTextMd
+		return nil
+	case CommentCreateScheduledChatMessageContentFormatTextPlain:
+		*s = CommentCreateScheduledChatMessageContentFormatTextPlain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The triaged action applied to the message.
+type CommentCreateScheduledChatMessageTriagedAction float64
+
+const (
+	CommentCreateScheduledChatMessageTriagedAction1 CommentCreateScheduledChatMessageTriagedAction = 1
+	CommentCreateScheduledChatMessageTriagedAction2 CommentCreateScheduledChatMessageTriagedAction = 2
+)
+
+// AllValues returns all CommentCreateScheduledChatMessageTriagedAction values.
+func (CommentCreateScheduledChatMessageTriagedAction) AllValues() []CommentCreateScheduledChatMessageTriagedAction {
+	return []CommentCreateScheduledChatMessageTriagedAction{
+		CommentCreateScheduledChatMessageTriagedAction1,
+		CommentCreateScheduledChatMessageTriagedAction2,
+	}
+}
+
+// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+// `post`, you may optionally include `post_data` to specify a subtype and title.
+type CommentCreateScheduledChatMessageType string
+
+const (
+	CommentCreateScheduledChatMessageTypeMessage CommentCreateScheduledChatMessageType = "message"
+	CommentCreateScheduledChatMessageTypePost    CommentCreateScheduledChatMessageType = "post"
+)
+
+// AllValues returns all CommentCreateScheduledChatMessageType values.
+func (CommentCreateScheduledChatMessageType) AllValues() []CommentCreateScheduledChatMessageType {
+	return []CommentCreateScheduledChatMessageType{
+		CommentCreateScheduledChatMessageTypeMessage,
+		CommentCreateScheduledChatMessageTypePost,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentCreateScheduledChatMessageType) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentCreateScheduledChatMessageTypeMessage:
+		return []byte(s), nil
+	case CommentCreateScheduledChatMessageTypePost:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentCreateScheduledChatMessageType) UnmarshalText(data []byte) error {
+	switch CommentCreateScheduledChatMessageType(data) {
+	case CommentCreateScheduledChatMessageTypeMessage:
+		*s = CommentCreateScheduledChatMessageTypeMessage
+		return nil
+	case CommentCreateScheduledChatMessageTypePost:
+		*s = CommentCreateScheduledChatMessageTypePost
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/CommentPatchChatMessage
 type CommentPatchChatMessage struct {
 	// The possible assignee of the message.
 	Assignee OptString `json:"assignee"`
+	// The full content of the message to be created. In `text/md`, `[title](#attachment#<attachment_id>)`
+	// adds a file and `![title](#attachment#<attachment_id>)` adds an inline image; the attachment must
+	// already be uploaded to this Workspace, and its stored title is shown instead of `title`.
+	Content OptString `json:"content"`
+	// The format of content field values (Default: text/md).
+	ContentFormat OptCommentPatchChatMessageContentFormat `json:"content_format"`
 	// The possible group assignee of the message.
 	GroupAssignee OptString `json:"group_assignee"`
-	// The full content of the message to be created.
-	Content OptString `json:"content"`
-	// The format of the Chat Message content (Default: text/md).
-	ContentFormat OptCommentPatchChatMessageContentFormat `json:"content_format"`
 	// The data of the post message.
 	PostData OptCommentChatPostDataPatch `json:"post_data"`
-	// The resolved status of the message.
+	// Whether the message is resolved.
 	Resolved OptBool `json:"resolved"`
 }
 
 // GetAssignee returns the value of Assignee.
 func (s *CommentPatchChatMessage) GetAssignee() OptString {
 	return s.Assignee
-}
-
-// GetGroupAssignee returns the value of GroupAssignee.
-func (s *CommentPatchChatMessage) GetGroupAssignee() OptString {
-	return s.GroupAssignee
 }
 
 // GetContent returns the value of Content.
@@ -4476,6 +8175,11 @@ func (s *CommentPatchChatMessage) GetContent() OptString {
 // GetContentFormat returns the value of ContentFormat.
 func (s *CommentPatchChatMessage) GetContentFormat() OptCommentPatchChatMessageContentFormat {
 	return s.ContentFormat
+}
+
+// GetGroupAssignee returns the value of GroupAssignee.
+func (s *CommentPatchChatMessage) GetGroupAssignee() OptString {
+	return s.GroupAssignee
 }
 
 // GetPostData returns the value of PostData.
@@ -4493,11 +8197,6 @@ func (s *CommentPatchChatMessage) SetAssignee(val OptString) {
 	s.Assignee = val
 }
 
-// SetGroupAssignee sets the value of GroupAssignee.
-func (s *CommentPatchChatMessage) SetGroupAssignee(val OptString) {
-	s.GroupAssignee = val
-}
-
 // SetContent sets the value of Content.
 func (s *CommentPatchChatMessage) SetContent(val OptString) {
 	s.Content = val
@@ -4506,6 +8205,11 @@ func (s *CommentPatchChatMessage) SetContent(val OptString) {
 // SetContentFormat sets the value of ContentFormat.
 func (s *CommentPatchChatMessage) SetContentFormat(val OptCommentPatchChatMessageContentFormat) {
 	s.ContentFormat = val
+}
+
+// SetGroupAssignee sets the value of GroupAssignee.
+func (s *CommentPatchChatMessage) SetGroupAssignee(val OptString) {
+	s.GroupAssignee = val
 }
 
 // SetPostData sets the value of PostData.
@@ -4518,7 +8222,7 @@ func (s *CommentPatchChatMessage) SetResolved(val OptBool) {
 	s.Resolved = val
 }
 
-// The format of the Chat Message content (Default: text/md).
+// The format of content field values (Default: text/md).
 type CommentPatchChatMessageContentFormat string
 
 const (
@@ -4562,12 +8266,10 @@ func (s *CommentPatchChatMessageContentFormat) UnmarshalText(data []byte) error 
 
 // Ref: #/components/schemas/CommentPatchChatMessageResponse
 type CommentPatchChatMessageResponse struct {
-	// The data of the post message.
-	PostData OptCommentChatPostDataCreate `json:"post_data"`
-	// The possible assignee of the message.
-	Assignee OptString `json:"assignee"`
 	// The user who assigned the message.
 	AssignedBy OptString `json:"assigned_by"`
+	// The possible assignee of the message.
+	Assignee OptString `json:"assignee"`
 	// The full content of the message.
 	Content string `json:"content"`
 	// The date & time the message was created (Unix epoch milliseconds timestamp).
@@ -4582,11 +8284,19 @@ type CommentPatchChatMessageResponse struct {
 	GroupAssignee OptString `json:"group_assignee"`
 	// The ID of the message.
 	ID string `json:"id"`
+	// The links to elements of the message.
+	Links CommentPatchChatMessageResponseLinks `json:"links"`
 	// The ID of the chat this message belongs to.
 	ParentChannel string `json:"parent_channel"`
 	// The ID of the message this message is a reply to.
 	ParentMessage OptString `json:"parent_message"`
-	// The resolved status of the message.
+	// Additional data for post-type messages. Required only when `type` is `post`. If omitted, a default
+	// post subtype for the Workspace will be used automatically. When provided, `subtype.id` is required
+	// (use the List Post Subtypes endpoint to get valid IDs).
+	PostData OptCommentChatPostDataCreate `json:"post_data"`
+	// The number of replies to the message.
+	RepliesCount float64 `json:"replies_count"`
+	// Whether the message is resolved.
 	Resolved bool `json:"resolved"`
 	// The user who resolved the message.
 	ResolvedBy OptString `json:"resolved_by"`
@@ -4596,29 +8306,21 @@ type CommentPatchChatMessageResponse struct {
 	TriagedObjectID OptString `json:"triaged_object_id"`
 	// The message triaged action object type.
 	TriagedObjectType OptFloat64 `json:"triaged_object_type"`
-	// The type of message.
+	// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+	// `post`, you may optionally include `post_data` to specify a subtype and title.
 	Type CommentPatchChatMessageResponseType `json:"type"`
 	// The ID of the user who created the message.
 	UserID string `json:"user_id"`
-	// The number of replies to the message.
-	RepliesCount float64 `json:"replies_count"`
-	// The links to elements of the message.
-	Links CommentPatchChatMessageResponseLinks `json:"links"`
-}
-
-// GetPostData returns the value of PostData.
-func (s *CommentPatchChatMessageResponse) GetPostData() OptCommentChatPostDataCreate {
-	return s.PostData
-}
-
-// GetAssignee returns the value of Assignee.
-func (s *CommentPatchChatMessageResponse) GetAssignee() OptString {
-	return s.Assignee
 }
 
 // GetAssignedBy returns the value of AssignedBy.
 func (s *CommentPatchChatMessageResponse) GetAssignedBy() OptString {
 	return s.AssignedBy
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *CommentPatchChatMessageResponse) GetAssignee() OptString {
+	return s.Assignee
 }
 
 // GetContent returns the value of Content.
@@ -4656,6 +8358,11 @@ func (s *CommentPatchChatMessageResponse) GetID() string {
 	return s.ID
 }
 
+// GetLinks returns the value of Links.
+func (s *CommentPatchChatMessageResponse) GetLinks() CommentPatchChatMessageResponseLinks {
+	return s.Links
+}
+
 // GetParentChannel returns the value of ParentChannel.
 func (s *CommentPatchChatMessageResponse) GetParentChannel() string {
 	return s.ParentChannel
@@ -4664,6 +8371,16 @@ func (s *CommentPatchChatMessageResponse) GetParentChannel() string {
 // GetParentMessage returns the value of ParentMessage.
 func (s *CommentPatchChatMessageResponse) GetParentMessage() OptString {
 	return s.ParentMessage
+}
+
+// GetPostData returns the value of PostData.
+func (s *CommentPatchChatMessageResponse) GetPostData() OptCommentChatPostDataCreate {
+	return s.PostData
+}
+
+// GetRepliesCount returns the value of RepliesCount.
+func (s *CommentPatchChatMessageResponse) GetRepliesCount() float64 {
+	return s.RepliesCount
 }
 
 // GetResolved returns the value of Resolved.
@@ -4701,29 +8418,14 @@ func (s *CommentPatchChatMessageResponse) GetUserID() string {
 	return s.UserID
 }
 
-// GetRepliesCount returns the value of RepliesCount.
-func (s *CommentPatchChatMessageResponse) GetRepliesCount() float64 {
-	return s.RepliesCount
-}
-
-// GetLinks returns the value of Links.
-func (s *CommentPatchChatMessageResponse) GetLinks() CommentPatchChatMessageResponseLinks {
-	return s.Links
-}
-
-// SetPostData sets the value of PostData.
-func (s *CommentPatchChatMessageResponse) SetPostData(val OptCommentChatPostDataCreate) {
-	s.PostData = val
+// SetAssignedBy sets the value of AssignedBy.
+func (s *CommentPatchChatMessageResponse) SetAssignedBy(val OptString) {
+	s.AssignedBy = val
 }
 
 // SetAssignee sets the value of Assignee.
 func (s *CommentPatchChatMessageResponse) SetAssignee(val OptString) {
 	s.Assignee = val
-}
-
-// SetAssignedBy sets the value of AssignedBy.
-func (s *CommentPatchChatMessageResponse) SetAssignedBy(val OptString) {
-	s.AssignedBy = val
 }
 
 // SetContent sets the value of Content.
@@ -4761,6 +8463,11 @@ func (s *CommentPatchChatMessageResponse) SetID(val string) {
 	s.ID = val
 }
 
+// SetLinks sets the value of Links.
+func (s *CommentPatchChatMessageResponse) SetLinks(val CommentPatchChatMessageResponseLinks) {
+	s.Links = val
+}
+
 // SetParentChannel sets the value of ParentChannel.
 func (s *CommentPatchChatMessageResponse) SetParentChannel(val string) {
 	s.ParentChannel = val
@@ -4769,6 +8476,16 @@ func (s *CommentPatchChatMessageResponse) SetParentChannel(val string) {
 // SetParentMessage sets the value of ParentMessage.
 func (s *CommentPatchChatMessageResponse) SetParentMessage(val OptString) {
 	s.ParentMessage = val
+}
+
+// SetPostData sets the value of PostData.
+func (s *CommentPatchChatMessageResponse) SetPostData(val OptCommentChatPostDataCreate) {
+	s.PostData = val
+}
+
+// SetRepliesCount sets the value of RepliesCount.
+func (s *CommentPatchChatMessageResponse) SetRepliesCount(val float64) {
+	s.RepliesCount = val
 }
 
 // SetResolved sets the value of Resolved.
@@ -4804,16 +8521,6 @@ func (s *CommentPatchChatMessageResponse) SetType(val CommentPatchChatMessageRes
 // SetUserID sets the value of UserID.
 func (s *CommentPatchChatMessageResponse) SetUserID(val string) {
 	s.UserID = val
-}
-
-// SetRepliesCount sets the value of RepliesCount.
-func (s *CommentPatchChatMessageResponse) SetRepliesCount(val float64) {
-	s.RepliesCount = val
-}
-
-// SetLinks sets the value of Links.
-func (s *CommentPatchChatMessageResponse) SetLinks(val CommentPatchChatMessageResponseLinks) {
-	s.Links = val
 }
 
 func (*CommentPatchChatMessageResponse) patchChatMessageRes() {}
@@ -4970,7 +8677,8 @@ func (CommentPatchChatMessageResponseTriagedAction) AllValues() []CommentPatchCh
 	}
 }
 
-// The type of message.
+// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+// `post`, you may optionally include `post_data` to specify a subtype and title.
 type CommentPatchChatMessageResponseType string
 
 const (
@@ -5012,13 +8720,104 @@ func (s *CommentPatchChatMessageResponseType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/CommentPatchScheduledChatMessage
+type CommentPatchScheduledChatMessage struct {
+	// The new content of the message.
+	Content OptString `json:"content"`
+	// The format of content field values (Default: text/md).
+	ContentFormat OptCommentPatchScheduledChatMessageContentFormat `json:"content_format"`
+	// The new date & time to send the message (Unix epoch milliseconds timestamp). It must be at least 1
+	// minute and at most 30 days in the future.
+	ScheduledAt OptInt `json:"scheduled_at"`
+}
+
+// GetContent returns the value of Content.
+func (s *CommentPatchScheduledChatMessage) GetContent() OptString {
+	return s.Content
+}
+
+// GetContentFormat returns the value of ContentFormat.
+func (s *CommentPatchScheduledChatMessage) GetContentFormat() OptCommentPatchScheduledChatMessageContentFormat {
+	return s.ContentFormat
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *CommentPatchScheduledChatMessage) GetScheduledAt() OptInt {
+	return s.ScheduledAt
+}
+
+// SetContent sets the value of Content.
+func (s *CommentPatchScheduledChatMessage) SetContent(val OptString) {
+	s.Content = val
+}
+
+// SetContentFormat sets the value of ContentFormat.
+func (s *CommentPatchScheduledChatMessage) SetContentFormat(val OptCommentPatchScheduledChatMessageContentFormat) {
+	s.ContentFormat = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *CommentPatchScheduledChatMessage) SetScheduledAt(val OptInt) {
+	s.ScheduledAt = val
+}
+
+// The format of content field values (Default: text/md).
+type CommentPatchScheduledChatMessageContentFormat string
+
+const (
+	CommentPatchScheduledChatMessageContentFormatTextMd    CommentPatchScheduledChatMessageContentFormat = "text/md"
+	CommentPatchScheduledChatMessageContentFormatTextPlain CommentPatchScheduledChatMessageContentFormat = "text/plain"
+)
+
+// AllValues returns all CommentPatchScheduledChatMessageContentFormat values.
+func (CommentPatchScheduledChatMessageContentFormat) AllValues() []CommentPatchScheduledChatMessageContentFormat {
+	return []CommentPatchScheduledChatMessageContentFormat{
+		CommentPatchScheduledChatMessageContentFormatTextMd,
+		CommentPatchScheduledChatMessageContentFormatTextPlain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentPatchScheduledChatMessageContentFormat) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentPatchScheduledChatMessageContentFormatTextMd:
+		return []byte(s), nil
+	case CommentPatchScheduledChatMessageContentFormatTextPlain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentPatchScheduledChatMessageContentFormat) UnmarshalText(data []byte) error {
+	switch CommentPatchScheduledChatMessageContentFormat(data) {
+	case CommentPatchScheduledChatMessageContentFormatTextMd:
+		*s = CommentPatchScheduledChatMessageContentFormatTextMd
+		return nil
+	case CommentPatchScheduledChatMessageContentFormatTextPlain:
+		*s = CommentPatchScheduledChatMessageContentFormatTextPlain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type CommentPublicApiChatMessagesControllerCreateChatMessageWorkspaceIdPath int
+
+type CommentPublicApiChatMessagesControllerCreateChatReactionMessageIdPath string
 
 type CommentPublicApiChatMessagesControllerCreateChatReactionWorkspaceIdPath int
 
+type CommentPublicApiChatMessagesControllerCreateReplyMessageMessageIdPath string
+
 type CommentPublicApiChatMessagesControllerCreateReplyMessageWorkspaceIdPath int
 
+type CommentPublicApiChatMessagesControllerDeleteChatMessageMessageIdPath string
+
 type CommentPublicApiChatMessagesControllerDeleteChatMessageWorkspaceIdPath int
+
+type CommentPublicApiChatMessagesControllerDeleteChatReactionMessageIdPath string
 
 type CommentPublicApiChatMessagesControllerDeleteChatReactionWorkspaceIdPath int
 
@@ -5054,6 +8853,8 @@ func (*CommentPublicApiChatMessagesControllerGetChatMessageReactions200Response)
 }
 
 type CommentPublicApiChatMessagesControllerGetChatMessageReactionsLimitQuery int
+
+type CommentPublicApiChatMessagesControllerGetChatMessageReactionsMessageIdPath string
 
 type CommentPublicApiChatMessagesControllerGetChatMessageReactionsWorkspaceIdPath int
 
@@ -5132,6 +8933,8 @@ func (s *CommentPublicApiChatMessagesControllerGetChatMessageRepliesContentForma
 
 type CommentPublicApiChatMessagesControllerGetChatMessageRepliesLimitQuery int
 
+type CommentPublicApiChatMessagesControllerGetChatMessageRepliesMessageIdPath string
+
 type CommentPublicApiChatMessagesControllerGetChatMessageRepliesWorkspaceIdPath int
 
 // Merged schema.
@@ -5166,6 +8969,8 @@ func (*CommentPublicApiChatMessagesControllerGetChatMessageTaggedUsers200Respons
 }
 
 type CommentPublicApiChatMessagesControllerGetChatMessageTaggedUsersLimitQuery int
+
+type CommentPublicApiChatMessagesControllerGetChatMessageTaggedUsersMessageIdPath string
 
 type CommentPublicApiChatMessagesControllerGetChatMessageTaggedUsersWorkspaceIdPath int
 
@@ -5245,38 +9050,54 @@ type CommentPublicApiChatMessagesControllerGetChatMessagesLimitQuery int
 
 type CommentPublicApiChatMessagesControllerGetChatMessagesWorkspaceIdPath int
 
-type CommentPublicApiChatMessagesControllerPatchChatMessageWorkspaceIdPath int
+// Merged schema.
+// Ref: #/components/schemas/CommentPublicApiChatMessagesControllerGetSubtypes200Response
+type CommentPublicApiChatMessagesControllerGetSubtypes200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string            `json:"next_cursor"`
+	Data       []ChatPostSubtype `json:"data"`
+}
 
-// Ref: #/components/schemas/CommentPublicApiCommentsControllerGetSubtypesCommentTypePath
-type CommentPublicApiCommentsControllerGetSubtypesCommentTypePath string
+// GetNextCursor returns the value of NextCursor.
+func (s *CommentPublicApiChatMessagesControllerGetSubtypes200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *CommentPublicApiChatMessagesControllerGetSubtypes200Response) GetData() []ChatPostSubtype {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *CommentPublicApiChatMessagesControllerGetSubtypes200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *CommentPublicApiChatMessagesControllerGetSubtypes200Response) SetData(val []ChatPostSubtype) {
+	s.Data = val
+}
+
+func (*CommentPublicApiChatMessagesControllerGetSubtypes200Response) getSubtypesRes() {}
+
+// Ref: #/components/schemas/CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath
+type CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath string
 
 const (
-	CommentPublicApiCommentsControllerGetSubtypesCommentTypePathPost       CommentPublicApiCommentsControllerGetSubtypesCommentTypePath = "post"
-	CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAi         CommentPublicApiCommentsControllerGetSubtypesCommentTypePath = "ai"
-	CommentPublicApiCommentsControllerGetSubtypesCommentTypePathSyncup     CommentPublicApiCommentsControllerGetSubtypesCommentTypePath = "syncup"
-	CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAiViaBrain CommentPublicApiCommentsControllerGetSubtypesCommentTypePath = "ai_via_brain"
+	CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePathPost CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath = "post"
 )
 
-// AllValues returns all CommentPublicApiCommentsControllerGetSubtypesCommentTypePath values.
-func (CommentPublicApiCommentsControllerGetSubtypesCommentTypePath) AllValues() []CommentPublicApiCommentsControllerGetSubtypesCommentTypePath {
-	return []CommentPublicApiCommentsControllerGetSubtypesCommentTypePath{
-		CommentPublicApiCommentsControllerGetSubtypesCommentTypePathPost,
-		CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAi,
-		CommentPublicApiCommentsControllerGetSubtypesCommentTypePathSyncup,
-		CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAiViaBrain,
+// AllValues returns all CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath values.
+func (CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath) AllValues() []CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath {
+	return []CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath{
+		CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePathPost,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s CommentPublicApiCommentsControllerGetSubtypesCommentTypePath) MarshalText() ([]byte, error) {
+func (s CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath) MarshalText() ([]byte, error) {
 	switch s {
-	case CommentPublicApiCommentsControllerGetSubtypesCommentTypePathPost:
-		return []byte(s), nil
-	case CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAi:
-		return []byte(s), nil
-	case CommentPublicApiCommentsControllerGetSubtypesCommentTypePathSyncup:
-		return []byte(s), nil
-	case CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAiViaBrain:
+	case CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePathPost:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5284,42 +9105,301 @@ func (s CommentPublicApiCommentsControllerGetSubtypesCommentTypePath) MarshalTex
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *CommentPublicApiCommentsControllerGetSubtypesCommentTypePath) UnmarshalText(data []byte) error {
-	switch CommentPublicApiCommentsControllerGetSubtypesCommentTypePath(data) {
-	case CommentPublicApiCommentsControllerGetSubtypesCommentTypePathPost:
-		*s = CommentPublicApiCommentsControllerGetSubtypesCommentTypePathPost
-		return nil
-	case CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAi:
-		*s = CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAi
-		return nil
-	case CommentPublicApiCommentsControllerGetSubtypesCommentTypePathSyncup:
-		*s = CommentPublicApiCommentsControllerGetSubtypesCommentTypePathSyncup
-		return nil
-	case CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAiViaBrain:
-		*s = CommentPublicApiCommentsControllerGetSubtypesCommentTypePathAiViaBrain
+func (s *CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath) UnmarshalText(data []byte) error {
+	switch CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath(data) {
+	case CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePathPost:
+		*s = CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePathPost
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-type CommentPublicApiCommentsControllerGetSubtypesWorkspaceIdPath int
+type CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery int
+
+type CommentPublicApiChatMessagesControllerGetSubtypesWorkspaceIdPath int
+
+type CommentPublicApiChatMessagesControllerPatchChatMessageMessageIdPath string
+
+type CommentPublicApiChatMessagesControllerPatchChatMessageWorkspaceIdPath int
+
+// The scheduled message.
+// Ref: #/components/schemas/CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessage201Response
+type CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessage201Response struct {
+	Data CommentScheduledChatMessage `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessage201Response) GetData() CommentScheduledChatMessage {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessage201Response) SetData(val CommentScheduledChatMessage) {
+	s.Data = val
+}
+
+func (*CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessage201Response) createScheduledChatMessageRes() {
+}
+
+type CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessageWorkspaceIdPath int
+
+type CommentPublicApiChatScheduledMessagesControllerDeleteScheduledChatMessageScheduledMessageIdPath string
+
+type CommentPublicApiChatScheduledMessagesControllerDeleteScheduledChatMessageWorkspaceIdPath int
+
+// Merged schema.
+// Ref: #/components/schemas/CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessages200Response
+type CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessages200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                        `json:"next_cursor"`
+	Data       []CommentScheduledChatMessage `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessages200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessages200Response) GetData() []CommentScheduledChatMessage {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessages200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessages200Response) SetData(val []CommentScheduledChatMessage) {
+	s.Data = val
+}
+
+func (*CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessages200Response) getChannelScheduledChatMessagesRes() {
+}
+
+// Ref: #/components/schemas/CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery
+type CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery string
+
+const (
+	CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextMd    CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery = "text/md"
+	CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextPlain CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery = "text/plain"
+)
+
+// AllValues returns all CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery values.
+func (CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) AllValues() []CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery {
+	return []CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery{
+		CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextMd,
+		CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextPlain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextMd:
+		return []byte(s), nil
+	case CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextPlain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) UnmarshalText(data []byte) error {
+	switch CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery(data) {
+	case CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextMd:
+		*s = CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextMd
+		return nil
+	case CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextPlain:
+		*s = CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQueryTextPlain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery int
+
+type CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesWorkspaceIdPath int
+
+// The requested scheduled message.
+// Ref: #/components/schemas/CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessage200Response
+type CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessage200Response struct {
+	Data CommentScheduledChatMessage `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessage200Response) GetData() CommentScheduledChatMessage {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessage200Response) SetData(val CommentScheduledChatMessage) {
+	s.Data = val
+}
+
+func (*CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessage200Response) getScheduledChatMessageRes() {
+}
+
+// Ref: #/components/schemas/CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery
+type CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery string
+
+const (
+	CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextMd    CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery = "text/md"
+	CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextPlain CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery = "text/plain"
+)
+
+// AllValues returns all CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery values.
+func (CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) AllValues() []CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery {
+	return []CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery{
+		CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextMd,
+		CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextPlain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextMd:
+		return []byte(s), nil
+	case CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextPlain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) UnmarshalText(data []byte) error {
+	switch CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery(data) {
+	case CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextMd:
+		*s = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextMd
+		return nil
+	case CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextPlain:
+		*s = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQueryTextPlain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageScheduledMessageIdPath string
+
+type CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageWorkspaceIdPath int
+
+// Merged schema.
+// Ref: #/components/schemas/CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessages200Response
+type CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessages200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                        `json:"next_cursor"`
+	Data       []CommentScheduledChatMessage `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessages200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessages200Response) GetData() []CommentScheduledChatMessage {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessages200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessages200Response) SetData(val []CommentScheduledChatMessage) {
+	s.Data = val
+}
+
+func (*CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessages200Response) getScheduledChatMessagesRes() {
+}
+
+// Ref: #/components/schemas/CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery
+type CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery string
+
+const (
+	CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextMd    CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery = "text/md"
+	CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextPlain CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery = "text/plain"
+)
+
+// AllValues returns all CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery values.
+func (CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) AllValues() []CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery {
+	return []CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery{
+		CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextMd,
+		CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextPlain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextMd:
+		return []byte(s), nil
+	case CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextPlain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) UnmarshalText(data []byte) error {
+	switch CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery(data) {
+	case CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextMd:
+		*s = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextMd
+		return nil
+	case CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextPlain:
+		*s = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQueryTextPlain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery int
+
+type CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesWorkspaceIdPath int
+
+// The updated scheduled message.
+// Ref: #/components/schemas/CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessage200Response
+type CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessage200Response struct {
+	Data CommentScheduledChatMessage `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessage200Response) GetData() CommentScheduledChatMessage {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessage200Response) SetData(val CommentScheduledChatMessage) {
+	s.Data = val
+}
+
+func (*CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessage200Response) patchScheduledChatMessageRes() {
+}
+
+type CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessageScheduledMessageIdPath string
+
+type CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessageWorkspaceIdPath int
 
 // Ref: #/components/schemas/CommentPublicApiErrorResponse
 type CommentPublicApiErrorResponse struct {
-	// The HTTP Status code for the error.
-	Status int `json:"status"`
 	// The message describing the error.
 	Message string `json:"message"`
-	// Unique trace ID for tracking the request. Used for troubleshooting errors.
-	TraceID NilInt `json:"trace_id"`
+	// The HTTP Status code for the error.
+	Status int `json:"status"`
 	// The time of the error (Unix epoch milliseconds timestamp).
 	Timestamp int `json:"timestamp"`
-}
-
-// GetStatus returns the value of Status.
-func (s *CommentPublicApiErrorResponse) GetStatus() int {
-	return s.Status
+	// Unique trace ID for tracking the request. Used for troubleshooting errors.
+	TraceID NilString `json:"trace_id"`
 }
 
 // GetMessage returns the value of Message.
@@ -5327,9 +9407,9 @@ func (s *CommentPublicApiErrorResponse) GetMessage() string {
 	return s.Message
 }
 
-// GetTraceID returns the value of TraceID.
-func (s *CommentPublicApiErrorResponse) GetTraceID() NilInt {
-	return s.TraceID
+// GetStatus returns the value of Status.
+func (s *CommentPublicApiErrorResponse) GetStatus() int {
+	return s.Status
 }
 
 // GetTimestamp returns the value of Timestamp.
@@ -5337,9 +9417,9 @@ func (s *CommentPublicApiErrorResponse) GetTimestamp() int {
 	return s.Timestamp
 }
 
-// SetStatus sets the value of Status.
-func (s *CommentPublicApiErrorResponse) SetStatus(val int) {
-	s.Status = val
+// GetTraceID returns the value of TraceID.
+func (s *CommentPublicApiErrorResponse) GetTraceID() NilString {
+	return s.TraceID
 }
 
 // SetMessage sets the value of Message.
@@ -5347,9 +9427,9 @@ func (s *CommentPublicApiErrorResponse) SetMessage(val string) {
 	s.Message = val
 }
 
-// SetTraceID sets the value of TraceID.
-func (s *CommentPublicApiErrorResponse) SetTraceID(val NilInt) {
-	s.TraceID = val
+// SetStatus sets the value of Status.
+func (s *CommentPublicApiErrorResponse) SetStatus(val int) {
+	s.Status = val
 }
 
 // SetTimestamp sets the value of Timestamp.
@@ -5357,11 +9437,21 @@ func (s *CommentPublicApiErrorResponse) SetTimestamp(val int) {
 	s.Timestamp = val
 }
 
-func (*CommentPublicApiErrorResponse) createChatMessageRes()         {}
-func (*CommentPublicApiErrorResponse) getChatMessageReactionsRes()   {}
-func (*CommentPublicApiErrorResponse) getChatMessageRepliesRes()     {}
-func (*CommentPublicApiErrorResponse) getChatMessageTaggedUsersRes() {}
-func (*CommentPublicApiErrorResponse) getChatMessagesRes()           {}
+// SetTraceID sets the value of TraceID.
+func (s *CommentPublicApiErrorResponse) SetTraceID(val NilString) {
+	s.TraceID = val
+}
+
+func (*CommentPublicApiErrorResponse) createChatMessageRes()               {}
+func (*CommentPublicApiErrorResponse) createReplyMessageRes()              {}
+func (*CommentPublicApiErrorResponse) createScheduledChatMessageRes()      {}
+func (*CommentPublicApiErrorResponse) deleteScheduledChatMessageRes()      {}
+func (*CommentPublicApiErrorResponse) getChannelScheduledChatMessagesRes() {}
+func (*CommentPublicApiErrorResponse) getChatMessageReactionsRes()         {}
+func (*CommentPublicApiErrorResponse) getChatMessageRepliesRes()           {}
+func (*CommentPublicApiErrorResponse) getChatMessageTaggedUsersRes()       {}
+func (*CommentPublicApiErrorResponse) getChatMessagesRes()                 {}
+func (*CommentPublicApiErrorResponse) getScheduledChatMessageRes()         {}
 
 // CommentPublicApiErrorResponseStatusCode wraps CommentPublicApiErrorResponse with StatusCode.
 type CommentPublicApiErrorResponseStatusCode struct {
@@ -5389,16 +9479,23 @@ func (s *CommentPublicApiErrorResponseStatusCode) SetResponse(val CommentPublicA
 	s.Response = val
 }
 
-func (*CommentPublicApiErrorResponseStatusCode) createChatMessageRes()         {}
-func (*CommentPublicApiErrorResponseStatusCode) createChatReactionRes()        {}
-func (*CommentPublicApiErrorResponseStatusCode) createReplyMessageRes()        {}
-func (*CommentPublicApiErrorResponseStatusCode) deleteChatMessageRes()         {}
-func (*CommentPublicApiErrorResponseStatusCode) deleteChatReactionRes()        {}
-func (*CommentPublicApiErrorResponseStatusCode) getChatMessageReactionsRes()   {}
-func (*CommentPublicApiErrorResponseStatusCode) getChatMessageRepliesRes()     {}
-func (*CommentPublicApiErrorResponseStatusCode) getChatMessageTaggedUsersRes() {}
-func (*CommentPublicApiErrorResponseStatusCode) getChatMessagesRes()           {}
-func (*CommentPublicApiErrorResponseStatusCode) patchChatMessageRes()          {}
+func (*CommentPublicApiErrorResponseStatusCode) createChatMessageRes()               {}
+func (*CommentPublicApiErrorResponseStatusCode) createChatReactionRes()              {}
+func (*CommentPublicApiErrorResponseStatusCode) createReplyMessageRes()              {}
+func (*CommentPublicApiErrorResponseStatusCode) createScheduledChatMessageRes()      {}
+func (*CommentPublicApiErrorResponseStatusCode) deleteChatMessageRes()               {}
+func (*CommentPublicApiErrorResponseStatusCode) deleteChatReactionRes()              {}
+func (*CommentPublicApiErrorResponseStatusCode) deleteScheduledChatMessageRes()      {}
+func (*CommentPublicApiErrorResponseStatusCode) getChannelScheduledChatMessagesRes() {}
+func (*CommentPublicApiErrorResponseStatusCode) getChatMessageReactionsRes()         {}
+func (*CommentPublicApiErrorResponseStatusCode) getChatMessageRepliesRes()           {}
+func (*CommentPublicApiErrorResponseStatusCode) getChatMessageTaggedUsersRes()       {}
+func (*CommentPublicApiErrorResponseStatusCode) getChatMessagesRes()                 {}
+func (*CommentPublicApiErrorResponseStatusCode) getScheduledChatMessageRes()         {}
+func (*CommentPublicApiErrorResponseStatusCode) getScheduledChatMessagesRes()        {}
+func (*CommentPublicApiErrorResponseStatusCode) getSubtypesRes()                     {}
+func (*CommentPublicApiErrorResponseStatusCode) patchChatMessageRes()                {}
+func (*CommentPublicApiErrorResponseStatusCode) patchScheduledChatMessageRes()       {}
 
 // Ref: #/components/schemas/CommentReplyMessageLinks2
 type CommentReplyMessageLinks2 struct {
@@ -5426,6 +9523,179 @@ func (s *CommentReplyMessageLinks2) SetReactions(val string) {
 // SetTaggedUsers sets the value of TaggedUsers.
 func (s *CommentReplyMessageLinks2) SetTaggedUsers(val string) {
 	s.TaggedUsers = val
+}
+
+// Ref: #/components/schemas/CommentScheduledChatMessage
+type CommentScheduledChatMessage struct {
+	// The full content of the message that will be sent.
+	Content string `json:"content"`
+	// The ID of the scheduled message.
+	ID string `json:"id"`
+	// The ID of the Channel the message will be sent to.
+	ParentChannel string `json:"parent_channel"`
+	// The date & time the message will be sent (Unix epoch milliseconds timestamp).
+	ScheduledAt float64 `json:"scheduled_at"`
+	// The delivery status of the scheduled message. `scheduled` messages are waiting to be sent. `failed`
+	// messages could not be sent and can be rescheduled; a rescheduled `failed` message keeps that status
+	// until it is sent. `undeliverable` messages can never be sent because the Channel was deleted or the
+	// user lost access to it, and cannot be updated.
+	Status CommentScheduledChatMessageStatus `json:"status"`
+	// The type of message that will be sent.
+	Type CommentScheduledChatMessageType `json:"type"`
+}
+
+// GetContent returns the value of Content.
+func (s *CommentScheduledChatMessage) GetContent() string {
+	return s.Content
+}
+
+// GetID returns the value of ID.
+func (s *CommentScheduledChatMessage) GetID() string {
+	return s.ID
+}
+
+// GetParentChannel returns the value of ParentChannel.
+func (s *CommentScheduledChatMessage) GetParentChannel() string {
+	return s.ParentChannel
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *CommentScheduledChatMessage) GetScheduledAt() float64 {
+	return s.ScheduledAt
+}
+
+// GetStatus returns the value of Status.
+func (s *CommentScheduledChatMessage) GetStatus() CommentScheduledChatMessageStatus {
+	return s.Status
+}
+
+// GetType returns the value of Type.
+func (s *CommentScheduledChatMessage) GetType() CommentScheduledChatMessageType {
+	return s.Type
+}
+
+// SetContent sets the value of Content.
+func (s *CommentScheduledChatMessage) SetContent(val string) {
+	s.Content = val
+}
+
+// SetID sets the value of ID.
+func (s *CommentScheduledChatMessage) SetID(val string) {
+	s.ID = val
+}
+
+// SetParentChannel sets the value of ParentChannel.
+func (s *CommentScheduledChatMessage) SetParentChannel(val string) {
+	s.ParentChannel = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *CommentScheduledChatMessage) SetScheduledAt(val float64) {
+	s.ScheduledAt = val
+}
+
+// SetStatus sets the value of Status.
+func (s *CommentScheduledChatMessage) SetStatus(val CommentScheduledChatMessageStatus) {
+	s.Status = val
+}
+
+// SetType sets the value of Type.
+func (s *CommentScheduledChatMessage) SetType(val CommentScheduledChatMessageType) {
+	s.Type = val
+}
+
+// The delivery status of the scheduled message. `scheduled` messages are waiting to be sent. `failed`
+// messages could not be sent and can be rescheduled; a rescheduled `failed` message keeps that status
+// until it is sent. `undeliverable` messages can never be sent because the Channel was deleted or the
+// user lost access to it, and cannot be updated.
+type CommentScheduledChatMessageStatus string
+
+const (
+	CommentScheduledChatMessageStatusScheduled     CommentScheduledChatMessageStatus = "scheduled"
+	CommentScheduledChatMessageStatusFailed        CommentScheduledChatMessageStatus = "failed"
+	CommentScheduledChatMessageStatusUndeliverable CommentScheduledChatMessageStatus = "undeliverable"
+)
+
+// AllValues returns all CommentScheduledChatMessageStatus values.
+func (CommentScheduledChatMessageStatus) AllValues() []CommentScheduledChatMessageStatus {
+	return []CommentScheduledChatMessageStatus{
+		CommentScheduledChatMessageStatusScheduled,
+		CommentScheduledChatMessageStatusFailed,
+		CommentScheduledChatMessageStatusUndeliverable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentScheduledChatMessageStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentScheduledChatMessageStatusScheduled:
+		return []byte(s), nil
+	case CommentScheduledChatMessageStatusFailed:
+		return []byte(s), nil
+	case CommentScheduledChatMessageStatusUndeliverable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentScheduledChatMessageStatus) UnmarshalText(data []byte) error {
+	switch CommentScheduledChatMessageStatus(data) {
+	case CommentScheduledChatMessageStatusScheduled:
+		*s = CommentScheduledChatMessageStatusScheduled
+		return nil
+	case CommentScheduledChatMessageStatusFailed:
+		*s = CommentScheduledChatMessageStatusFailed
+		return nil
+	case CommentScheduledChatMessageStatusUndeliverable:
+		*s = CommentScheduledChatMessageStatusUndeliverable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The type of message that will be sent.
+type CommentScheduledChatMessageType string
+
+const (
+	CommentScheduledChatMessageTypeMessage CommentScheduledChatMessageType = "message"
+	CommentScheduledChatMessageTypePost    CommentScheduledChatMessageType = "post"
+)
+
+// AllValues returns all CommentScheduledChatMessageType values.
+func (CommentScheduledChatMessageType) AllValues() []CommentScheduledChatMessageType {
+	return []CommentScheduledChatMessageType{
+		CommentScheduledChatMessageTypeMessage,
+		CommentScheduledChatMessageTypePost,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CommentScheduledChatMessageType) MarshalText() ([]byte, error) {
+	switch s {
+	case CommentScheduledChatMessageTypeMessage:
+		return []byte(s), nil
+	case CommentScheduledChatMessageTypePost:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CommentScheduledChatMessageType) UnmarshalText(data []byte) error {
+	switch CommentScheduledChatMessageType(data) {
+	case CommentScheduledChatMessageTypeMessage:
+		*s = CommentScheduledChatMessageTypeMessage
+		return nil
+	case CommentScheduledChatMessageTypePost:
+		*s = CommentScheduledChatMessageTypePost
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Ref: #/components/schemas/CommentSimpleUser
@@ -5500,6 +9770,30 @@ type CreateChatReactionNotFound CommentPublicApiErrorResponse
 
 func (*CreateChatReactionNotFound) createChatReactionRes() {}
 
+type CreatePagePublicConflictApplicationJSON jx.Raw
+
+func (*CreatePagePublicConflictApplicationJSON) createPagePublicRes() {}
+
+type CreatePagePublicNotFoundApplicationJSON jx.Raw
+
+func (*CreatePagePublicNotFoundApplicationJSON) createPagePublicRes() {}
+
+type CreateSkillBadGateway AiPublicApiErrorResponse
+
+func (*CreateSkillBadGateway) createSkillRes() {}
+
+type CreateSkillBadRequest AiPublicApiErrorResponse
+
+func (*CreateSkillBadRequest) createSkillRes() {}
+
+type CreateSkillNotFound AiPublicApiErrorResponse
+
+func (*CreateSkillNotFound) createSkillRes() {}
+
+type DeleteAttachmentNoContentApplicationJSON jx.Raw
+
+func (*DeleteAttachmentNoContentApplicationJSON) deleteAttachmentRes() {}
+
 type DeleteChatChannelNoContentApplicationJSON jx.Raw
 
 func (*DeleteChatChannelNoContentApplicationJSON) deleteChatChannelRes() {}
@@ -5520,6 +9814,82 @@ type DeleteChatReactionNotFound CommentPublicApiErrorResponse
 
 func (*DeleteChatReactionNotFound) deleteChatReactionRes() {}
 
+type DeleteScheduledChatMessageNoContentApplicationJSON jx.Raw
+
+func (*DeleteScheduledChatMessageNoContentApplicationJSON) deleteScheduledChatMessageRes() {}
+
+type DeleteSkillBadGateway AiPublicApiErrorResponse
+
+func (*DeleteSkillBadGateway) deleteSkillRes() {}
+
+type DeleteSkillBadRequest AiPublicApiErrorResponse
+
+func (*DeleteSkillBadRequest) deleteSkillRes() {}
+
+type DeleteSkillNoContentApplicationJSON jx.Raw
+
+func (*DeleteSkillNoContentApplicationJSON) deleteSkillRes() {}
+
+type DeleteSkillNotFound AiPublicApiErrorResponse
+
+func (*DeleteSkillNotFound) deleteSkillRes() {}
+
+type EditPagePublicConflictApplicationJSON jx.Raw
+
+func (*EditPagePublicConflictApplicationJSON) editPagePublicRes() {}
+
+type EditPagePublicForbiddenApplicationJSON jx.Raw
+
+func (*EditPagePublicForbiddenApplicationJSON) editPagePublicRes() {}
+
+type EditPagePublicOKApplicationJSON jx.Raw
+
+func (*EditPagePublicOKApplicationJSON) editPagePublicRes() {}
+
+type EditPagePublicRequestEntityTooLargeApplicationJSON jx.Raw
+
+func (*EditPagePublicRequestEntityTooLargeApplicationJSON) editPagePublicRes() {}
+
+type FollowChatChannelBadRequest ChatPublicApiErrorResponse
+
+func (*FollowChatChannelBadRequest) followChatChannelRes() {}
+
+type FollowChatChannelNoContentApplicationJSON jx.Raw
+
+func (*FollowChatChannelNoContentApplicationJSON) followChatChannelRes() {}
+
+type FollowChatChannelNotFound ChatPublicApiErrorResponse
+
+func (*FollowChatChannelNotFound) followChatChannelRes() {}
+
+type FollowChatChannelUnauthorized ChatPublicApiErrorResponse
+
+func (*FollowChatChannelUnauthorized) followChatChannelRes() {}
+
+type GetAiCreditUsagePublicBadRequest BillingUsagePublicApiErrorResponse
+
+func (*GetAiCreditUsagePublicBadRequest) getAiCreditUsagePublicRes() {}
+
+type GetAiCreditUsagePublicNotFound BillingUsagePublicApiErrorResponse
+
+func (*GetAiCreditUsagePublicNotFound) getAiCreditUsagePublicRes() {}
+
+type GetAiCreditUsagePublicUnauthorized BillingUsagePublicApiErrorResponse
+
+func (*GetAiCreditUsagePublicUnauthorized) getAiCreditUsagePublicRes() {}
+
+type GetAiCreditUsageRowsPublicBadRequest BillingUsagePublicApiErrorResponse
+
+func (*GetAiCreditUsageRowsPublicBadRequest) getAiCreditUsageRowsPublicRes() {}
+
+type GetAiCreditUsageRowsPublicNotFound BillingUsagePublicApiErrorResponse
+
+func (*GetAiCreditUsageRowsPublicNotFound) getAiCreditUsageRowsPublicRes() {}
+
+type GetAiCreditUsageRowsPublicUnauthorized BillingUsagePublicApiErrorResponse
+
+func (*GetAiCreditUsageRowsPublicUnauthorized) getAiCreditUsageRowsPublicRes() {}
+
 type GetDocPageListingPublicNotFoundApplicationJSON jx.Raw
 
 func (*GetDocPageListingPublicNotFoundApplicationJSON) getDocPageListingPublicRes() {}
@@ -5527,6 +9897,14 @@ func (*GetDocPageListingPublicNotFoundApplicationJSON) getDocPageListingPublicRe
 type GetDocPublicNotFoundApplicationJSON jx.Raw
 
 func (*GetDocPublicNotFoundApplicationJSON) getDocPublicRes() {}
+
+type GetOidcUserinfoForbidden AuthenticationOidcBearerErrorDto
+
+func (*GetOidcUserinfoForbidden) getOidcUserinfoRes() {}
+
+type GetOidcUserinfoUnauthorized AuthenticationOidcBearerErrorDto
+
+func (*GetOidcUserinfoUnauthorized) getOidcUserinfoRes() {}
 
 type GetPagePublicNotFoundApplicationJSON jx.Raw
 
@@ -5540,6 +9918,94 @@ type GetParentEntityAttachmentsNotFound AttachmentsPublicApiErrorResponse
 
 func (*GetParentEntityAttachmentsNotFound) getParentEntityAttachmentsRes() {}
 
+type GetPersonalPrioritiesBadRequest TaskPublicApiErrorResponse
+
+func (*GetPersonalPrioritiesBadRequest) getPersonalPrioritiesRes() {}
+
+type GetPersonalPrioritiesNotFound TaskPublicApiErrorResponse
+
+func (*GetPersonalPrioritiesNotFound) getPersonalPrioritiesRes() {}
+
+type GetPointEstimatesBadRequest TaskPublicApiErrorResponse
+
+func (*GetPointEstimatesBadRequest) getPointEstimatesRes() {}
+
+type GetPointEstimatesNotFound TaskPublicApiErrorResponse
+
+func (*GetPointEstimatesNotFound) getPointEstimatesRes() {}
+
+type GetSkillBadGateway AiPublicApiErrorResponse
+
+func (*GetSkillBadGateway) getSkillRes() {}
+
+type GetSkillBadRequest AiPublicApiErrorResponse
+
+func (*GetSkillBadRequest) getSkillRes() {}
+
+type GetSkillNotFound AiPublicApiErrorResponse
+
+func (*GetSkillNotFound) getSkillRes() {}
+
+type GetSubtypesBadRequest CommentPublicApiErrorResponse
+
+func (*GetSubtypesBadRequest) getSubtypesRes() {}
+
+type GetSubtypesNotFound CommentPublicApiErrorResponse
+
+func (*GetSubtypesNotFound) getSubtypesRes() {}
+
+type GetTaskGroupWatchersBadRequest TaskPublicApiErrorResponse
+
+func (*GetTaskGroupWatchersBadRequest) getTaskGroupWatchersRes() {}
+
+type GetTaskGroupWatchersNotFound TaskPublicApiErrorResponse
+
+func (*GetTaskGroupWatchersNotFound) getTaskGroupWatchersRes() {}
+
+type GetTaskListsBadRequest TaskPublicApiErrorResponse
+
+func (*GetTaskListsBadRequest) getTaskListsRes() {}
+
+type GetTaskListsNotFound TaskPublicApiErrorResponse
+
+func (*GetTaskListsNotFound) getTaskListsRes() {}
+
+type GetTaskTagsPublicBadRequest TaskPublicApiErrorResponse
+
+func (*GetTaskTagsPublicBadRequest) getTaskTagsPublicRes() {}
+
+type GetTaskTagsPublicNotFound TaskPublicApiErrorResponse
+
+func (*GetTaskTagsPublicNotFound) getTaskTagsPublicRes() {}
+
+type GetTimeEstimatesByUserBadRequest TaskPublicApiErrorResponse
+
+func (*GetTimeEstimatesByUserBadRequest) getTimeEstimatesByUserRes() {}
+
+type GetTimeEstimatesByUserNotFound TaskPublicApiErrorResponse
+
+func (*GetTimeEstimatesByUserNotFound) getTimeEstimatesByUserRes() {}
+
+type ListSkillsBadRequest AiPublicApiErrorResponse
+
+func (*ListSkillsBadRequest) listSkillsRes() {}
+
+type ListSkillsNotFound AiPublicApiErrorResponse
+
+func (*ListSkillsNotFound) listSkillsRes() {}
+
+type MovePersonalPriorityBadRequest TaskPublicApiErrorResponse
+
+func (*MovePersonalPriorityBadRequest) movePersonalPriorityRes() {}
+
+type MovePersonalPriorityNoContentApplicationJSON jx.Raw
+
+func (*MovePersonalPriorityNoContentApplicationJSON) movePersonalPriorityRes() {}
+
+type MovePersonalPriorityNotFound TaskPublicApiErrorResponse
+
+func (*MovePersonalPriorityNotFound) movePersonalPriorityRes() {}
+
 type MoveTaskBadRequest TaskPublicApiErrorResponse
 
 func (*MoveTaskBadRequest) moveTaskRes() {}
@@ -5548,37 +10014,37 @@ type MoveTaskNotFound TaskPublicApiErrorResponse
 
 func (*MoveTaskNotFound) moveTaskRes() {}
 
-// NewNilInt returns new NilInt with value set to v.
-func NewNilInt(v int) NilInt {
-	return NilInt{
+// NewNilString returns new NilString with value set to v.
+func NewNilString(v string) NilString {
+	return NilString{
 		Value: v,
 	}
 }
 
-// NilInt is nullable int.
-type NilInt struct {
-	Value int
+// NilString is nullable string.
+type NilString struct {
+	Value string
 	Null  bool
 }
 
 // SetTo sets value to v.
-func (o *NilInt) SetTo(v int) {
+func (o *NilString) SetTo(v string) {
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o NilInt) IsNull() bool { return o.Null }
+func (o NilString) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *NilInt) SetToNull() {
+func (o *NilString) SetToNull() {
 	o.Null = true
-	var v int
+	var v string
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o NilInt) Get() (v int, ok bool) {
+func (o NilString) Get() (v string, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -5586,23 +10052,70 @@ func (o NilInt) Get() (v int, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o NilInt) Or(d int) int {
+func (o NilString) Or(d string) string {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// Any object that can be shared in a Workspace. For example, `customField`, `dashboard`, `folder`,
-// `goal`, `goalFolder`, `list`, `space`, `task`, and `view`.
+// NewNilUserPublicSetPeopleFieldValueItemValue returns new NilUserPublicSetPeopleFieldValueItemValue with value set to v.
+func NewNilUserPublicSetPeopleFieldValueItemValue(v UserPublicSetPeopleFieldValueItemValue) NilUserPublicSetPeopleFieldValueItemValue {
+	return NilUserPublicSetPeopleFieldValueItemValue{
+		Value: v,
+	}
+}
+
+// NilUserPublicSetPeopleFieldValueItemValue is nullable UserPublicSetPeopleFieldValueItemValue.
+type NilUserPublicSetPeopleFieldValueItemValue struct {
+	Value UserPublicSetPeopleFieldValueItemValue
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilUserPublicSetPeopleFieldValueItemValue) SetTo(v UserPublicSetPeopleFieldValueItemValue) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilUserPublicSetPeopleFieldValueItemValue) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilUserPublicSetPeopleFieldValueItemValue) SetToNull() {
+	o.Null = true
+	var v UserPublicSetPeopleFieldValueItemValue
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilUserPublicSetPeopleFieldValueItemValue) Get() (v UserPublicSetPeopleFieldValueItemValue, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilUserPublicSetPeopleFieldValueItemValue) Or(d UserPublicSetPeopleFieldValueItemValue) UserPublicSetPeopleFieldValueItemValue {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// The versioned object's type.
 // Ref: #/components/schemas/ObjectType
 type ObjectType string
 
 const (
 	ObjectTypeApproval                       ObjectType = "approval"
+	ObjectTypeAskAi                          ObjectType = "askAi"
 	ObjectTypeAttachment                     ObjectType = "attachment"
 	ObjectTypeAttachmentAccess               ObjectType = "attachmentAccess"
+	ObjectTypeAttachmentVersion              ObjectType = "attachmentVersion"
 	ObjectTypeBanWorkspace                   ObjectType = "banWorkspace"
+	ObjectTypeBaseline                       ObjectType = "baseline"
 	ObjectTypeChecklist                      ObjectType = "checklist"
 	ObjectTypeChecklistItem                  ObjectType = "checklistItem"
 	ObjectTypeChecklistTemplateAccess        ObjectType = "checklistTemplateAccess"
@@ -5611,6 +10124,7 @@ const (
 	ObjectTypeCommentsLastReadAt             ObjectType = "commentsLastReadAt"
 	ObjectTypeCustomField                    ObjectType = "customField"
 	ObjectTypeCustomFieldAccess              ObjectType = "customFieldAccess"
+	ObjectTypeCustomFieldValue               ObjectType = "customFieldValue"
 	ObjectTypeCustomItem                     ObjectType = "customItem"
 	ObjectTypeCustomPermissionLevel          ObjectType = "customPermissionLevel"
 	ObjectTypeDashboard                      ObjectType = "dashboard"
@@ -5620,6 +10134,7 @@ const (
 	ObjectTypeFolder                         ObjectType = "folder"
 	ObjectTypeFolderDescendantsSet           ObjectType = "folderDescendantsSet"
 	ObjectTypeFolderTemplateAccess           ObjectType = "folderTemplateAccess"
+	ObjectTypeFollower                       ObjectType = "follower"
 	ObjectTypeForm                           ObjectType = "form"
 	ObjectTypeFormulaValue                   ObjectType = "formulaValue"
 	ObjectTypeFoundationalJob                ObjectType = "foundationalJob"
@@ -5627,6 +10142,7 @@ const (
 	ObjectTypeGoalAccess                     ObjectType = "goalAccess"
 	ObjectTypeGoalFolder                     ObjectType = "goalFolder"
 	ObjectTypeGoalFolderAccess               ObjectType = "goalFolderAccess"
+	ObjectTypeGovernanceSettings             ObjectType = "governanceSettings"
 	ObjectTypeHierarchy                      ObjectType = "hierarchy"
 	ObjectTypeList                           ObjectType = "list"
 	ObjectTypeListDescendantsPoints          ObjectType = "listDescendantsPoints"
@@ -5634,6 +10150,7 @@ const (
 	ObjectTypeListDescendantsTimeEstimates   ObjectType = "listDescendantsTimeEstimates"
 	ObjectTypeListTemplateAccess             ObjectType = "listTemplateAccess"
 	ObjectTypeNotepad                        ObjectType = "notepad"
+	ObjectTypeOutboxRequest                  ObjectType = "outboxRequest"
 	ObjectTypePage                           ObjectType = "page"
 	ObjectTypePageAccess                     ObjectType = "pageAccess"
 	ObjectTypePost                           ObjectType = "post"
@@ -5644,9 +10161,11 @@ const (
 	ObjectTypeSpace                          ObjectType = "space"
 	ObjectTypeSpaceDescendantsSet            ObjectType = "spaceDescendantsSet"
 	ObjectTypeSpaceTemplateAccess            ObjectType = "spaceTemplateAccess"
+	ObjectTypeTab                            ObjectType = "tab"
 	ObjectTypeTask                           ObjectType = "task"
 	ObjectTypeTaskAccess                     ObjectType = "taskAccess"
 	ObjectTypeTaskHistory                    ObjectType = "taskHistory"
+	ObjectTypeTaskMention                    ObjectType = "taskMention"
 	ObjectTypeTaskProperty                   ObjectType = "taskProperty"
 	ObjectTypeTaskTemplateAccess             ObjectType = "taskTemplateAccess"
 	ObjectTypeTemplate                       ObjectType = "template"
@@ -5655,6 +10174,9 @@ const (
 	ObjectTypeUserGroup                      ObjectType = "userGroup"
 	ObjectTypeUserHierarchy                  ObjectType = "userHierarchy"
 	ObjectTypeUserPresence                   ObjectType = "userPresence"
+	ObjectTypeUserSection                    ObjectType = "userSection"
+	ObjectTypeUserSectionItem                ObjectType = "userSectionItem"
+	ObjectTypeUserVisibility                 ObjectType = "userVisibility"
 	ObjectTypeView                           ObjectType = "view"
 	ObjectTypeViewAccess                     ObjectType = "viewAccess"
 	ObjectTypeViewTemplateAccess             ObjectType = "viewTemplateAccess"
@@ -5671,9 +10193,12 @@ const (
 func (ObjectType) AllValues() []ObjectType {
 	return []ObjectType{
 		ObjectTypeApproval,
+		ObjectTypeAskAi,
 		ObjectTypeAttachment,
 		ObjectTypeAttachmentAccess,
+		ObjectTypeAttachmentVersion,
 		ObjectTypeBanWorkspace,
+		ObjectTypeBaseline,
 		ObjectTypeChecklist,
 		ObjectTypeChecklistItem,
 		ObjectTypeChecklistTemplateAccess,
@@ -5682,6 +10207,7 @@ func (ObjectType) AllValues() []ObjectType {
 		ObjectTypeCommentsLastReadAt,
 		ObjectTypeCustomField,
 		ObjectTypeCustomFieldAccess,
+		ObjectTypeCustomFieldValue,
 		ObjectTypeCustomItem,
 		ObjectTypeCustomPermissionLevel,
 		ObjectTypeDashboard,
@@ -5691,6 +10217,7 @@ func (ObjectType) AllValues() []ObjectType {
 		ObjectTypeFolder,
 		ObjectTypeFolderDescendantsSet,
 		ObjectTypeFolderTemplateAccess,
+		ObjectTypeFollower,
 		ObjectTypeForm,
 		ObjectTypeFormulaValue,
 		ObjectTypeFoundationalJob,
@@ -5698,6 +10225,7 @@ func (ObjectType) AllValues() []ObjectType {
 		ObjectTypeGoalAccess,
 		ObjectTypeGoalFolder,
 		ObjectTypeGoalFolderAccess,
+		ObjectTypeGovernanceSettings,
 		ObjectTypeHierarchy,
 		ObjectTypeList,
 		ObjectTypeListDescendantsPoints,
@@ -5705,6 +10233,7 @@ func (ObjectType) AllValues() []ObjectType {
 		ObjectTypeListDescendantsTimeEstimates,
 		ObjectTypeListTemplateAccess,
 		ObjectTypeNotepad,
+		ObjectTypeOutboxRequest,
 		ObjectTypePage,
 		ObjectTypePageAccess,
 		ObjectTypePost,
@@ -5715,9 +10244,11 @@ func (ObjectType) AllValues() []ObjectType {
 		ObjectTypeSpace,
 		ObjectTypeSpaceDescendantsSet,
 		ObjectTypeSpaceTemplateAccess,
+		ObjectTypeTab,
 		ObjectTypeTask,
 		ObjectTypeTaskAccess,
 		ObjectTypeTaskHistory,
+		ObjectTypeTaskMention,
 		ObjectTypeTaskProperty,
 		ObjectTypeTaskTemplateAccess,
 		ObjectTypeTemplate,
@@ -5726,6 +10257,9 @@ func (ObjectType) AllValues() []ObjectType {
 		ObjectTypeUserGroup,
 		ObjectTypeUserHierarchy,
 		ObjectTypeUserPresence,
+		ObjectTypeUserSection,
+		ObjectTypeUserSectionItem,
+		ObjectTypeUserVisibility,
 		ObjectTypeView,
 		ObjectTypeViewAccess,
 		ObjectTypeViewTemplateAccess,
@@ -5744,11 +10278,17 @@ func (s ObjectType) MarshalText() ([]byte, error) {
 	switch s {
 	case ObjectTypeApproval:
 		return []byte(s), nil
+	case ObjectTypeAskAi:
+		return []byte(s), nil
 	case ObjectTypeAttachment:
 		return []byte(s), nil
 	case ObjectTypeAttachmentAccess:
 		return []byte(s), nil
+	case ObjectTypeAttachmentVersion:
+		return []byte(s), nil
 	case ObjectTypeBanWorkspace:
+		return []byte(s), nil
+	case ObjectTypeBaseline:
 		return []byte(s), nil
 	case ObjectTypeChecklist:
 		return []byte(s), nil
@@ -5765,6 +10305,8 @@ func (s ObjectType) MarshalText() ([]byte, error) {
 	case ObjectTypeCustomField:
 		return []byte(s), nil
 	case ObjectTypeCustomFieldAccess:
+		return []byte(s), nil
+	case ObjectTypeCustomFieldValue:
 		return []byte(s), nil
 	case ObjectTypeCustomItem:
 		return []byte(s), nil
@@ -5784,6 +10326,8 @@ func (s ObjectType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ObjectTypeFolderTemplateAccess:
 		return []byte(s), nil
+	case ObjectTypeFollower:
+		return []byte(s), nil
 	case ObjectTypeForm:
 		return []byte(s), nil
 	case ObjectTypeFormulaValue:
@@ -5798,6 +10342,8 @@ func (s ObjectType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ObjectTypeGoalFolderAccess:
 		return []byte(s), nil
+	case ObjectTypeGovernanceSettings:
+		return []byte(s), nil
 	case ObjectTypeHierarchy:
 		return []byte(s), nil
 	case ObjectTypeList:
@@ -5811,6 +10357,8 @@ func (s ObjectType) MarshalText() ([]byte, error) {
 	case ObjectTypeListTemplateAccess:
 		return []byte(s), nil
 	case ObjectTypeNotepad:
+		return []byte(s), nil
+	case ObjectTypeOutboxRequest:
 		return []byte(s), nil
 	case ObjectTypePage:
 		return []byte(s), nil
@@ -5832,11 +10380,15 @@ func (s ObjectType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ObjectTypeSpaceTemplateAccess:
 		return []byte(s), nil
+	case ObjectTypeTab:
+		return []byte(s), nil
 	case ObjectTypeTask:
 		return []byte(s), nil
 	case ObjectTypeTaskAccess:
 		return []byte(s), nil
 	case ObjectTypeTaskHistory:
+		return []byte(s), nil
+	case ObjectTypeTaskMention:
 		return []byte(s), nil
 	case ObjectTypeTaskProperty:
 		return []byte(s), nil
@@ -5853,6 +10405,12 @@ func (s ObjectType) MarshalText() ([]byte, error) {
 	case ObjectTypeUserHierarchy:
 		return []byte(s), nil
 	case ObjectTypeUserPresence:
+		return []byte(s), nil
+	case ObjectTypeUserSection:
+		return []byte(s), nil
+	case ObjectTypeUserSectionItem:
+		return []byte(s), nil
+	case ObjectTypeUserVisibility:
 		return []byte(s), nil
 	case ObjectTypeView:
 		return []byte(s), nil
@@ -5885,14 +10443,23 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 	case ObjectTypeApproval:
 		*s = ObjectTypeApproval
 		return nil
+	case ObjectTypeAskAi:
+		*s = ObjectTypeAskAi
+		return nil
 	case ObjectTypeAttachment:
 		*s = ObjectTypeAttachment
 		return nil
 	case ObjectTypeAttachmentAccess:
 		*s = ObjectTypeAttachmentAccess
 		return nil
+	case ObjectTypeAttachmentVersion:
+		*s = ObjectTypeAttachmentVersion
+		return nil
 	case ObjectTypeBanWorkspace:
 		*s = ObjectTypeBanWorkspace
+		return nil
+	case ObjectTypeBaseline:
+		*s = ObjectTypeBaseline
 		return nil
 	case ObjectTypeChecklist:
 		*s = ObjectTypeChecklist
@@ -5917,6 +10484,9 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 		return nil
 	case ObjectTypeCustomFieldAccess:
 		*s = ObjectTypeCustomFieldAccess
+		return nil
+	case ObjectTypeCustomFieldValue:
+		*s = ObjectTypeCustomFieldValue
 		return nil
 	case ObjectTypeCustomItem:
 		*s = ObjectTypeCustomItem
@@ -5945,6 +10515,9 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 	case ObjectTypeFolderTemplateAccess:
 		*s = ObjectTypeFolderTemplateAccess
 		return nil
+	case ObjectTypeFollower:
+		*s = ObjectTypeFollower
+		return nil
 	case ObjectTypeForm:
 		*s = ObjectTypeForm
 		return nil
@@ -5966,6 +10539,9 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 	case ObjectTypeGoalFolderAccess:
 		*s = ObjectTypeGoalFolderAccess
 		return nil
+	case ObjectTypeGovernanceSettings:
+		*s = ObjectTypeGovernanceSettings
+		return nil
 	case ObjectTypeHierarchy:
 		*s = ObjectTypeHierarchy
 		return nil
@@ -5986,6 +10562,9 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 		return nil
 	case ObjectTypeNotepad:
 		*s = ObjectTypeNotepad
+		return nil
+	case ObjectTypeOutboxRequest:
+		*s = ObjectTypeOutboxRequest
 		return nil
 	case ObjectTypePage:
 		*s = ObjectTypePage
@@ -6017,6 +10596,9 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 	case ObjectTypeSpaceTemplateAccess:
 		*s = ObjectTypeSpaceTemplateAccess
 		return nil
+	case ObjectTypeTab:
+		*s = ObjectTypeTab
+		return nil
 	case ObjectTypeTask:
 		*s = ObjectTypeTask
 		return nil
@@ -6025,6 +10607,9 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 		return nil
 	case ObjectTypeTaskHistory:
 		*s = ObjectTypeTaskHistory
+		return nil
+	case ObjectTypeTaskMention:
+		*s = ObjectTypeTaskMention
 		return nil
 	case ObjectTypeTaskProperty:
 		*s = ObjectTypeTaskProperty
@@ -6049,6 +10634,15 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 		return nil
 	case ObjectTypeUserPresence:
 		*s = ObjectTypeUserPresence
+		return nil
+	case ObjectTypeUserSection:
+		*s = ObjectTypeUserSection
+		return nil
+	case ObjectTypeUserSectionItem:
+		*s = ObjectTypeUserSectionItem
+		return nil
+	case ObjectTypeUserVisibility:
+		*s = ObjectTypeUserVisibility
 		return nil
 	case ObjectTypeView:
 		*s = ObjectTypeView
@@ -6083,6 +10677,328 @@ func (s *ObjectType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// NewOptAiCreateSkillRequestStatus returns new OptAiCreateSkillRequestStatus with value set to v.
+func NewOptAiCreateSkillRequestStatus(v AiCreateSkillRequestStatus) OptAiCreateSkillRequestStatus {
+	return OptAiCreateSkillRequestStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAiCreateSkillRequestStatus is optional AiCreateSkillRequestStatus.
+type OptAiCreateSkillRequestStatus struct {
+	Value AiCreateSkillRequestStatus
+	Set   bool
+}
+
+// IsSet returns true if OptAiCreateSkillRequestStatus was set.
+func (o OptAiCreateSkillRequestStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAiCreateSkillRequestStatus) Reset() {
+	var v AiCreateSkillRequestStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAiCreateSkillRequestStatus) SetTo(v AiCreateSkillRequestStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAiCreateSkillRequestStatus) Get() (v AiCreateSkillRequestStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAiCreateSkillRequestStatus) Or(d AiCreateSkillRequestStatus) AiCreateSkillRequestStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAiListSkillsCategoryQuery returns new OptAiListSkillsCategoryQuery with value set to v.
+func NewOptAiListSkillsCategoryQuery(v AiListSkillsCategoryQuery) OptAiListSkillsCategoryQuery {
+	return OptAiListSkillsCategoryQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAiListSkillsCategoryQuery is optional AiListSkillsCategoryQuery.
+type OptAiListSkillsCategoryQuery struct {
+	Value AiListSkillsCategoryQuery
+	Set   bool
+}
+
+// IsSet returns true if OptAiListSkillsCategoryQuery was set.
+func (o OptAiListSkillsCategoryQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAiListSkillsCategoryQuery) Reset() {
+	var v AiListSkillsCategoryQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAiListSkillsCategoryQuery) SetTo(v AiListSkillsCategoryQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAiListSkillsCategoryQuery) Get() (v AiListSkillsCategoryQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAiListSkillsCategoryQuery) Or(d AiListSkillsCategoryQuery) AiListSkillsCategoryQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAiListSkillsCreatorIdQuery returns new OptAiListSkillsCreatorIdQuery with value set to v.
+func NewOptAiListSkillsCreatorIdQuery(v AiListSkillsCreatorIdQuery) OptAiListSkillsCreatorIdQuery {
+	return OptAiListSkillsCreatorIdQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAiListSkillsCreatorIdQuery is optional AiListSkillsCreatorIdQuery.
+type OptAiListSkillsCreatorIdQuery struct {
+	Value AiListSkillsCreatorIdQuery
+	Set   bool
+}
+
+// IsSet returns true if OptAiListSkillsCreatorIdQuery was set.
+func (o OptAiListSkillsCreatorIdQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAiListSkillsCreatorIdQuery) Reset() {
+	var v AiListSkillsCreatorIdQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAiListSkillsCreatorIdQuery) SetTo(v AiListSkillsCreatorIdQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAiListSkillsCreatorIdQuery) Get() (v AiListSkillsCreatorIdQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAiListSkillsCreatorIdQuery) Or(d AiListSkillsCreatorIdQuery) AiListSkillsCreatorIdQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAiListSkillsLimitQuery returns new OptAiListSkillsLimitQuery with value set to v.
+func NewOptAiListSkillsLimitQuery(v AiListSkillsLimitQuery) OptAiListSkillsLimitQuery {
+	return OptAiListSkillsLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAiListSkillsLimitQuery is optional AiListSkillsLimitQuery.
+type OptAiListSkillsLimitQuery struct {
+	Value AiListSkillsLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptAiListSkillsLimitQuery was set.
+func (o OptAiListSkillsLimitQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAiListSkillsLimitQuery) Reset() {
+	var v AiListSkillsLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAiListSkillsLimitQuery) SetTo(v AiListSkillsLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAiListSkillsLimitQuery) Get() (v AiListSkillsLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAiListSkillsLimitQuery) Or(d AiListSkillsLimitQuery) AiListSkillsLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAiListSkillsQueryQuery returns new OptAiListSkillsQueryQuery with value set to v.
+func NewOptAiListSkillsQueryQuery(v AiListSkillsQueryQuery) OptAiListSkillsQueryQuery {
+	return OptAiListSkillsQueryQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAiListSkillsQueryQuery is optional AiListSkillsQueryQuery.
+type OptAiListSkillsQueryQuery struct {
+	Value AiListSkillsQueryQuery
+	Set   bool
+}
+
+// IsSet returns true if OptAiListSkillsQueryQuery was set.
+func (o OptAiListSkillsQueryQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAiListSkillsQueryQuery) Reset() {
+	var v AiListSkillsQueryQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAiListSkillsQueryQuery) SetTo(v AiListSkillsQueryQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAiListSkillsQueryQuery) Get() (v AiListSkillsQueryQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAiListSkillsQueryQuery) Or(d AiListSkillsQueryQuery) AiListSkillsQueryQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAiListSkillsStatusQuery returns new OptAiListSkillsStatusQuery with value set to v.
+func NewOptAiListSkillsStatusQuery(v AiListSkillsStatusQuery) OptAiListSkillsStatusQuery {
+	return OptAiListSkillsStatusQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAiListSkillsStatusQuery is optional AiListSkillsStatusQuery.
+type OptAiListSkillsStatusQuery struct {
+	Value AiListSkillsStatusQuery
+	Set   bool
+}
+
+// IsSet returns true if OptAiListSkillsStatusQuery was set.
+func (o OptAiListSkillsStatusQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAiListSkillsStatusQuery) Reset() {
+	var v AiListSkillsStatusQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAiListSkillsStatusQuery) SetTo(v AiListSkillsStatusQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAiListSkillsStatusQuery) Get() (v AiListSkillsStatusQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAiListSkillsStatusQuery) Or(d AiListSkillsStatusQuery) AiListSkillsStatusQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAiUpdateSkillRequestStatus returns new OptAiUpdateSkillRequestStatus with value set to v.
+func NewOptAiUpdateSkillRequestStatus(v AiUpdateSkillRequestStatus) OptAiUpdateSkillRequestStatus {
+	return OptAiUpdateSkillRequestStatus{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAiUpdateSkillRequestStatus is optional AiUpdateSkillRequestStatus.
+type OptAiUpdateSkillRequestStatus struct {
+	Value AiUpdateSkillRequestStatus
+	Set   bool
+}
+
+// IsSet returns true if OptAiUpdateSkillRequestStatus was set.
+func (o OptAiUpdateSkillRequestStatus) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAiUpdateSkillRequestStatus) Reset() {
+	var v AiUpdateSkillRequestStatus
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAiUpdateSkillRequestStatus) SetTo(v AiUpdateSkillRequestStatus) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAiUpdateSkillRequestStatus) Get() (v AiUpdateSkillRequestStatus, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAiUpdateSkillRequestStatus) Or(d AiUpdateSkillRequestStatus) AiUpdateSkillRequestStatus {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
 }
 
 // NewOptAttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsLimitQuery returns new OptAttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsLimitQuery with value set to v.
@@ -6179,144 +11095,6 @@ func (o OptAutoAuditlogAuditEventFilterRequest) Or(d AutoAuditlogAuditEventFilte
 	return d
 }
 
-// NewOptAutoAuditlogAuditEventFilterRequestEventStatus returns new OptAutoAuditlogAuditEventFilterRequestEventStatus with value set to v.
-func NewOptAutoAuditlogAuditEventFilterRequestEventStatus(v AutoAuditlogAuditEventFilterRequestEventStatus) OptAutoAuditlogAuditEventFilterRequestEventStatus {
-	return OptAutoAuditlogAuditEventFilterRequestEventStatus{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAutoAuditlogAuditEventFilterRequestEventStatus is optional AutoAuditlogAuditEventFilterRequestEventStatus.
-type OptAutoAuditlogAuditEventFilterRequestEventStatus struct {
-	Value AutoAuditlogAuditEventFilterRequestEventStatus
-	Set   bool
-}
-
-// IsSet returns true if OptAutoAuditlogAuditEventFilterRequestEventStatus was set.
-func (o OptAutoAuditlogAuditEventFilterRequestEventStatus) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAutoAuditlogAuditEventFilterRequestEventStatus) Reset() {
-	var v AutoAuditlogAuditEventFilterRequestEventStatus
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAutoAuditlogAuditEventFilterRequestEventStatus) SetTo(v AutoAuditlogAuditEventFilterRequestEventStatus) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAutoAuditlogAuditEventFilterRequestEventStatus) Get() (v AutoAuditlogAuditEventFilterRequestEventStatus, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAutoAuditlogAuditEventFilterRequestEventStatus) Or(d AutoAuditlogAuditEventFilterRequestEventStatus) AutoAuditlogAuditEventFilterRequestEventStatus {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAutoAuditlogAuditEventFilterRequestEventType returns new OptAutoAuditlogAuditEventFilterRequestEventType with value set to v.
-func NewOptAutoAuditlogAuditEventFilterRequestEventType(v AutoAuditlogAuditEventFilterRequestEventType) OptAutoAuditlogAuditEventFilterRequestEventType {
-	return OptAutoAuditlogAuditEventFilterRequestEventType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAutoAuditlogAuditEventFilterRequestEventType is optional AutoAuditlogAuditEventFilterRequestEventType.
-type OptAutoAuditlogAuditEventFilterRequestEventType struct {
-	Value AutoAuditlogAuditEventFilterRequestEventType
-	Set   bool
-}
-
-// IsSet returns true if OptAutoAuditlogAuditEventFilterRequestEventType was set.
-func (o OptAutoAuditlogAuditEventFilterRequestEventType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAutoAuditlogAuditEventFilterRequestEventType) Reset() {
-	var v AutoAuditlogAuditEventFilterRequestEventType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAutoAuditlogAuditEventFilterRequestEventType) SetTo(v AutoAuditlogAuditEventFilterRequestEventType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAutoAuditlogAuditEventFilterRequestEventType) Get() (v AutoAuditlogAuditEventFilterRequestEventType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAutoAuditlogAuditEventFilterRequestEventType) Or(d AutoAuditlogAuditEventFilterRequestEventType) AutoAuditlogAuditEventFilterRequestEventType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAutoAuditlogAuditLogPaginationRequest returns new OptAutoAuditlogAuditLogPaginationRequest with value set to v.
-func NewOptAutoAuditlogAuditLogPaginationRequest(v AutoAuditlogAuditLogPaginationRequest) OptAutoAuditlogAuditLogPaginationRequest {
-	return OptAutoAuditlogAuditLogPaginationRequest{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAutoAuditlogAuditLogPaginationRequest is optional AutoAuditlogAuditLogPaginationRequest.
-type OptAutoAuditlogAuditLogPaginationRequest struct {
-	Value AutoAuditlogAuditLogPaginationRequest
-	Set   bool
-}
-
-// IsSet returns true if OptAutoAuditlogAuditLogPaginationRequest was set.
-func (o OptAutoAuditlogAuditLogPaginationRequest) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAutoAuditlogAuditLogPaginationRequest) Reset() {
-	var v AutoAuditlogAuditLogPaginationRequest
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAutoAuditlogAuditLogPaginationRequest) SetTo(v AutoAuditlogAuditLogPaginationRequest) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAutoAuditlogAuditLogPaginationRequest) Get() (v AutoAuditlogAuditLogPaginationRequest, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAutoAuditlogAuditLogPaginationRequest) Or(d AutoAuditlogAuditLogPaginationRequest) AutoAuditlogAuditLogPaginationRequest {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptAutoAuditlogAuditLogQueryRequestApplicability returns new OptAutoAuditlogAuditLogQueryRequestApplicability with value set to v.
 func NewOptAutoAuditlogAuditLogQueryRequestApplicability(v AutoAuditlogAuditLogQueryRequestApplicability) OptAutoAuditlogAuditLogQueryRequestApplicability {
 	return OptAutoAuditlogAuditLogQueryRequestApplicability{
@@ -6357,6 +11135,192 @@ func (o OptAutoAuditlogAuditLogQueryRequestApplicability) Get() (v AutoAuditlogA
 
 // Or returns value if set, or given parameter if does not.
 func (o OptAutoAuditlogAuditLogQueryRequestApplicability) Or(d AutoAuditlogAuditLogQueryRequestApplicability) AutoAuditlogAuditLogQueryRequestApplicability {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery returns new OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery with value set to v.
+func NewOptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery(v AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery {
+	return OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery is optional AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery.
+type OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery struct {
+	Value AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery was set.
+func (o OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) Reset() {
+	var v AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) SetTo(v AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) Get() (v AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) Or(d AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptBillingUsageGetAiCreditUsagePublicMonthQuery returns new OptBillingUsageGetAiCreditUsagePublicMonthQuery with value set to v.
+func NewOptBillingUsageGetAiCreditUsagePublicMonthQuery(v BillingUsageGetAiCreditUsagePublicMonthQuery) OptBillingUsageGetAiCreditUsagePublicMonthQuery {
+	return OptBillingUsageGetAiCreditUsagePublicMonthQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBillingUsageGetAiCreditUsagePublicMonthQuery is optional BillingUsageGetAiCreditUsagePublicMonthQuery.
+type OptBillingUsageGetAiCreditUsagePublicMonthQuery struct {
+	Value BillingUsageGetAiCreditUsagePublicMonthQuery
+	Set   bool
+}
+
+// IsSet returns true if OptBillingUsageGetAiCreditUsagePublicMonthQuery was set.
+func (o OptBillingUsageGetAiCreditUsagePublicMonthQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBillingUsageGetAiCreditUsagePublicMonthQuery) Reset() {
+	var v BillingUsageGetAiCreditUsagePublicMonthQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBillingUsageGetAiCreditUsagePublicMonthQuery) SetTo(v BillingUsageGetAiCreditUsagePublicMonthQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBillingUsageGetAiCreditUsagePublicMonthQuery) Get() (v BillingUsageGetAiCreditUsagePublicMonthQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBillingUsageGetAiCreditUsagePublicMonthQuery) Or(d BillingUsageGetAiCreditUsagePublicMonthQuery) BillingUsageGetAiCreditUsagePublicMonthQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptBillingUsageGetAiCreditUsageRowsPublicLimitQuery returns new OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery with value set to v.
+func NewOptBillingUsageGetAiCreditUsageRowsPublicLimitQuery(v BillingUsageGetAiCreditUsageRowsPublicLimitQuery) OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery {
+	return OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery is optional BillingUsageGetAiCreditUsageRowsPublicLimitQuery.
+type OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery struct {
+	Value BillingUsageGetAiCreditUsageRowsPublicLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery was set.
+func (o OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery) Reset() {
+	var v BillingUsageGetAiCreditUsageRowsPublicLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery) SetTo(v BillingUsageGetAiCreditUsageRowsPublicLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery) Get() (v BillingUsageGetAiCreditUsageRowsPublicLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery) Or(d BillingUsageGetAiCreditUsageRowsPublicLimitQuery) BillingUsageGetAiCreditUsageRowsPublicLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptBillingUsageGetAiCreditUsageRowsPublicMonthQuery returns new OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery with value set to v.
+func NewOptBillingUsageGetAiCreditUsageRowsPublicMonthQuery(v BillingUsageGetAiCreditUsageRowsPublicMonthQuery) OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery {
+	return OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery is optional BillingUsageGetAiCreditUsageRowsPublicMonthQuery.
+type OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery struct {
+	Value BillingUsageGetAiCreditUsageRowsPublicMonthQuery
+	Set   bool
+}
+
+// IsSet returns true if OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery was set.
+func (o OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery) Reset() {
+	var v BillingUsageGetAiCreditUsageRowsPublicMonthQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery) SetTo(v BillingUsageGetAiCreditUsageRowsPublicMonthQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery) Get() (v BillingUsageGetAiCreditUsageRowsPublicMonthQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery) Or(d BillingUsageGetAiCreditUsageRowsPublicMonthQuery) BillingUsageGetAiCreditUsageRowsPublicMonthQuery {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -7523,6 +12487,52 @@ func (o OptCommentCreateChatMessageTriagedAction) Or(d CommentCreateChatMessageT
 	return d
 }
 
+// NewOptCommentCreateReplyMessageContentFormat returns new OptCommentCreateReplyMessageContentFormat with value set to v.
+func NewOptCommentCreateReplyMessageContentFormat(v CommentCreateReplyMessageContentFormat) OptCommentCreateReplyMessageContentFormat {
+	return OptCommentCreateReplyMessageContentFormat{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentCreateReplyMessageContentFormat is optional CommentCreateReplyMessageContentFormat.
+type OptCommentCreateReplyMessageContentFormat struct {
+	Value CommentCreateReplyMessageContentFormat
+	Set   bool
+}
+
+// IsSet returns true if OptCommentCreateReplyMessageContentFormat was set.
+func (o OptCommentCreateReplyMessageContentFormat) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCommentCreateReplyMessageContentFormat) Reset() {
+	var v CommentCreateReplyMessageContentFormat
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentCreateReplyMessageContentFormat) SetTo(v CommentCreateReplyMessageContentFormat) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentCreateReplyMessageContentFormat) Get() (v CommentCreateReplyMessageContentFormat, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentCreateReplyMessageContentFormat) Or(d CommentCreateReplyMessageContentFormat) CommentCreateReplyMessageContentFormat {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptCommentCreateReplyMessageResponseTriagedAction returns new OptCommentCreateReplyMessageResponseTriagedAction with value set to v.
 func NewOptCommentCreateReplyMessageResponseTriagedAction(v CommentCreateReplyMessageResponseTriagedAction) OptCommentCreateReplyMessageResponseTriagedAction {
 	return OptCommentCreateReplyMessageResponseTriagedAction{
@@ -7563,6 +12573,144 @@ func (o OptCommentCreateReplyMessageResponseTriagedAction) Get() (v CommentCreat
 
 // Or returns value if set, or given parameter if does not.
 func (o OptCommentCreateReplyMessageResponseTriagedAction) Or(d CommentCreateReplyMessageResponseTriagedAction) CommentCreateReplyMessageResponseTriagedAction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentCreateReplyMessageTriagedAction returns new OptCommentCreateReplyMessageTriagedAction with value set to v.
+func NewOptCommentCreateReplyMessageTriagedAction(v CommentCreateReplyMessageTriagedAction) OptCommentCreateReplyMessageTriagedAction {
+	return OptCommentCreateReplyMessageTriagedAction{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentCreateReplyMessageTriagedAction is optional CommentCreateReplyMessageTriagedAction.
+type OptCommentCreateReplyMessageTriagedAction struct {
+	Value CommentCreateReplyMessageTriagedAction
+	Set   bool
+}
+
+// IsSet returns true if OptCommentCreateReplyMessageTriagedAction was set.
+func (o OptCommentCreateReplyMessageTriagedAction) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCommentCreateReplyMessageTriagedAction) Reset() {
+	var v CommentCreateReplyMessageTriagedAction
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentCreateReplyMessageTriagedAction) SetTo(v CommentCreateReplyMessageTriagedAction) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentCreateReplyMessageTriagedAction) Get() (v CommentCreateReplyMessageTriagedAction, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentCreateReplyMessageTriagedAction) Or(d CommentCreateReplyMessageTriagedAction) CommentCreateReplyMessageTriagedAction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentCreateScheduledChatMessageContentFormat returns new OptCommentCreateScheduledChatMessageContentFormat with value set to v.
+func NewOptCommentCreateScheduledChatMessageContentFormat(v CommentCreateScheduledChatMessageContentFormat) OptCommentCreateScheduledChatMessageContentFormat {
+	return OptCommentCreateScheduledChatMessageContentFormat{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentCreateScheduledChatMessageContentFormat is optional CommentCreateScheduledChatMessageContentFormat.
+type OptCommentCreateScheduledChatMessageContentFormat struct {
+	Value CommentCreateScheduledChatMessageContentFormat
+	Set   bool
+}
+
+// IsSet returns true if OptCommentCreateScheduledChatMessageContentFormat was set.
+func (o OptCommentCreateScheduledChatMessageContentFormat) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCommentCreateScheduledChatMessageContentFormat) Reset() {
+	var v CommentCreateScheduledChatMessageContentFormat
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentCreateScheduledChatMessageContentFormat) SetTo(v CommentCreateScheduledChatMessageContentFormat) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentCreateScheduledChatMessageContentFormat) Get() (v CommentCreateScheduledChatMessageContentFormat, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentCreateScheduledChatMessageContentFormat) Or(d CommentCreateScheduledChatMessageContentFormat) CommentCreateScheduledChatMessageContentFormat {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentCreateScheduledChatMessageTriagedAction returns new OptCommentCreateScheduledChatMessageTriagedAction with value set to v.
+func NewOptCommentCreateScheduledChatMessageTriagedAction(v CommentCreateScheduledChatMessageTriagedAction) OptCommentCreateScheduledChatMessageTriagedAction {
+	return OptCommentCreateScheduledChatMessageTriagedAction{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentCreateScheduledChatMessageTriagedAction is optional CommentCreateScheduledChatMessageTriagedAction.
+type OptCommentCreateScheduledChatMessageTriagedAction struct {
+	Value CommentCreateScheduledChatMessageTriagedAction
+	Set   bool
+}
+
+// IsSet returns true if OptCommentCreateScheduledChatMessageTriagedAction was set.
+func (o OptCommentCreateScheduledChatMessageTriagedAction) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCommentCreateScheduledChatMessageTriagedAction) Reset() {
+	var v CommentCreateScheduledChatMessageTriagedAction
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentCreateScheduledChatMessageTriagedAction) SetTo(v CommentCreateScheduledChatMessageTriagedAction) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentCreateScheduledChatMessageTriagedAction) Get() (v CommentCreateScheduledChatMessageTriagedAction, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentCreateScheduledChatMessageTriagedAction) Or(d CommentCreateScheduledChatMessageTriagedAction) CommentCreateScheduledChatMessageTriagedAction {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -7655,6 +12803,52 @@ func (o OptCommentPatchChatMessageResponseTriagedAction) Get() (v CommentPatchCh
 
 // Or returns value if set, or given parameter if does not.
 func (o OptCommentPatchChatMessageResponseTriagedAction) Or(d CommentPatchChatMessageResponseTriagedAction) CommentPatchChatMessageResponseTriagedAction {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentPatchScheduledChatMessageContentFormat returns new OptCommentPatchScheduledChatMessageContentFormat with value set to v.
+func NewOptCommentPatchScheduledChatMessageContentFormat(v CommentPatchScheduledChatMessageContentFormat) OptCommentPatchScheduledChatMessageContentFormat {
+	return OptCommentPatchScheduledChatMessageContentFormat{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentPatchScheduledChatMessageContentFormat is optional CommentPatchScheduledChatMessageContentFormat.
+type OptCommentPatchScheduledChatMessageContentFormat struct {
+	Value CommentPatchScheduledChatMessageContentFormat
+	Set   bool
+}
+
+// IsSet returns true if OptCommentPatchScheduledChatMessageContentFormat was set.
+func (o OptCommentPatchScheduledChatMessageContentFormat) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCommentPatchScheduledChatMessageContentFormat) Reset() {
+	var v CommentPatchScheduledChatMessageContentFormat
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentPatchScheduledChatMessageContentFormat) SetTo(v CommentPatchScheduledChatMessageContentFormat) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentPatchScheduledChatMessageContentFormat) Get() (v CommentPatchScheduledChatMessageContentFormat, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentPatchScheduledChatMessageContentFormat) Or(d CommentPatchScheduledChatMessageContentFormat) CommentPatchScheduledChatMessageContentFormat {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -7949,6 +13143,292 @@ func (o OptCommentPublicApiChatMessagesControllerGetChatMessagesLimitQuery) Or(d
 	return d
 }
 
+// NewOptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery returns new OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery with value set to v.
+func NewOptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery(v CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery) OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery {
+	return OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery is optional CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery.
+type OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery struct {
+	Value CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery was set.
+func (o OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery) Reset() {
+	var v CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery) SetTo(v CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery) Get() (v CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery) Or(d CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery) CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery returns new OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery with value set to v.
+func NewOptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery(v CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery {
+	return OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery is optional CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery.
+type OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery struct {
+	Value CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery
+	Set   bool
+}
+
+// IsSet returns true if OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) Reset() {
+	var v CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) SetTo(v CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) Get() (v CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) Or(d CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery) CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery returns new OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery with value set to v.
+func NewOptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery(v CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery) OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery {
+	return OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery is optional CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery.
+type OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery struct {
+	Value CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery) Reset() {
+	var v CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery) SetTo(v CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery) Get() (v CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery) Or(d CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery) CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery returns new OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery with value set to v.
+func NewOptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery(v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery {
+	return OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery is optional CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery.
+type OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery struct {
+	Value CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery
+	Set   bool
+}
+
+// IsSet returns true if OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) Reset() {
+	var v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) SetTo(v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) Get() (v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) Or(d CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery) CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery returns new OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery with value set to v.
+func NewOptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery(v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery {
+	return OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery is optional CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery.
+type OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery struct {
+	Value CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery
+	Set   bool
+}
+
+// IsSet returns true if OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) Reset() {
+	var v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) SetTo(v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) Get() (v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) Or(d CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery) CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery returns new OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery with value set to v.
+func NewOptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery(v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery) OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery {
+	return OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery is optional CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery.
+type OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery struct {
+	Value CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery) Reset() {
+	var v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery) SetTo(v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery) Get() (v CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery) Or(d CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery) CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptFloat64 returns new OptFloat64 with value set to v.
 func NewOptFloat64(v float64) OptFloat64 {
 	return OptFloat64{
@@ -7989,6 +13469,370 @@ func (o OptFloat64) Get() (v float64, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptFloat64) Or(d float64) float64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptInt returns new OptInt with value set to v.
+func NewOptInt(v int) OptInt {
+	return OptInt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptInt is optional int.
+type OptInt struct {
+	Value int
+	Set   bool
+}
+
+// IsSet returns true if OptInt was set.
+func (o OptInt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptInt) Reset() {
+	var v int
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptInt) SetTo(v int) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptInt) Get() (v int, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptInt) Or(d int) int {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMultipartFile returns new OptMultipartFile with value set to v.
+func NewOptMultipartFile(v ht.MultipartFile) OptMultipartFile {
+	return OptMultipartFile{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMultipartFile is optional ht.MultipartFile.
+type OptMultipartFile struct {
+	Value ht.MultipartFile
+	Set   bool
+}
+
+// IsSet returns true if OptMultipartFile was set.
+func (o OptMultipartFile) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMultipartFile) Reset() {
+	var v ht.MultipartFile
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMultipartFile) SetTo(v ht.MultipartFile) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMultipartFile) Get() (v ht.MultipartFile, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMultipartFile) Or(d ht.MultipartFile) ht.MultipartFile {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilAutoAuditlogAuditLogEventResponseEventData returns new OptNilAutoAuditlogAuditLogEventResponseEventData with value set to v.
+func NewOptNilAutoAuditlogAuditLogEventResponseEventData(v AutoAuditlogAuditLogEventResponseEventData) OptNilAutoAuditlogAuditLogEventResponseEventData {
+	return OptNilAutoAuditlogAuditLogEventResponseEventData{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilAutoAuditlogAuditLogEventResponseEventData is optional nullable AutoAuditlogAuditLogEventResponseEventData.
+type OptNilAutoAuditlogAuditLogEventResponseEventData struct {
+	Value AutoAuditlogAuditLogEventResponseEventData
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilAutoAuditlogAuditLogEventResponseEventData was set.
+func (o OptNilAutoAuditlogAuditLogEventResponseEventData) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilAutoAuditlogAuditLogEventResponseEventData) Reset() {
+	var v AutoAuditlogAuditLogEventResponseEventData
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilAutoAuditlogAuditLogEventResponseEventData) SetTo(v AutoAuditlogAuditLogEventResponseEventData) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilAutoAuditlogAuditLogEventResponseEventData) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilAutoAuditlogAuditLogEventResponseEventData) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v AutoAuditlogAuditLogEventResponseEventData
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilAutoAuditlogAuditLogEventResponseEventData) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilAutoAuditlogAuditLogEventResponseEventData) Get() (v AutoAuditlogAuditLogEventResponseEventData, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilAutoAuditlogAuditLogEventResponseEventData) Or(d AutoAuditlogAuditLogEventResponseEventData) AutoAuditlogAuditLogEventResponseEventData {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilFloat64 returns new OptNilFloat64 with value set to v.
+func NewOptNilFloat64(v float64) OptNilFloat64 {
+	return OptNilFloat64{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilFloat64 is optional nullable float64.
+type OptNilFloat64 struct {
+	Value float64
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilFloat64 was set.
+func (o OptNilFloat64) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilFloat64) Reset() {
+	var v float64
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilFloat64) SetTo(v float64) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilFloat64) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilFloat64) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v float64
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilFloat64) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilFloat64) Get() (v float64, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilFloat64) Or(d float64) float64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilInt returns new OptNilInt with value set to v.
+func NewOptNilInt(v int) OptNilInt {
+	return OptNilInt{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilInt is optional nullable int.
+type OptNilInt struct {
+	Value int
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilInt was set.
+func (o OptNilInt) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilInt) Reset() {
+	var v int
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilInt) SetTo(v int) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilInt) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilInt) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v int
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilInt) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilInt) Get() (v int, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilInt) Or(d int) int {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilString returns new OptNilString with value set to v.
+func NewOptNilString(v string) OptNilString {
+	return OptNilString{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilString is optional nullable string.
+type OptNilString struct {
+	Value string
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilString was set.
+func (o OptNilString) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilString) Reset() {
+	var v string
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilString) SetTo(v string) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilString) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilString) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v string
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilString) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilString) Get() (v string, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilString) Or(d string) string {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -8087,98 +13931,6 @@ func (o OptPublicDocsAvatarDto) Or(d PublicDocsAvatarDto) PublicDocsAvatarDto {
 	return d
 }
 
-// NewOptPublicDocsCreateDocOptionsDtoParent returns new OptPublicDocsCreateDocOptionsDtoParent with value set to v.
-func NewOptPublicDocsCreateDocOptionsDtoParent(v PublicDocsCreateDocOptionsDtoParent) OptPublicDocsCreateDocOptionsDtoParent {
-	return OptPublicDocsCreateDocOptionsDtoParent{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptPublicDocsCreateDocOptionsDtoParent is optional PublicDocsCreateDocOptionsDtoParent.
-type OptPublicDocsCreateDocOptionsDtoParent struct {
-	Value PublicDocsCreateDocOptionsDtoParent
-	Set   bool
-}
-
-// IsSet returns true if OptPublicDocsCreateDocOptionsDtoParent was set.
-func (o OptPublicDocsCreateDocOptionsDtoParent) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptPublicDocsCreateDocOptionsDtoParent) Reset() {
-	var v PublicDocsCreateDocOptionsDtoParent
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptPublicDocsCreateDocOptionsDtoParent) SetTo(v PublicDocsCreateDocOptionsDtoParent) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptPublicDocsCreateDocOptionsDtoParent) Get() (v PublicDocsCreateDocOptionsDtoParent, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptPublicDocsCreateDocOptionsDtoParent) Or(d PublicDocsCreateDocOptionsDtoParent) PublicDocsCreateDocOptionsDtoParent {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptPublicDocsCreateDocOptionsDtoVisibility returns new OptPublicDocsCreateDocOptionsDtoVisibility with value set to v.
-func NewOptPublicDocsCreateDocOptionsDtoVisibility(v PublicDocsCreateDocOptionsDtoVisibility) OptPublicDocsCreateDocOptionsDtoVisibility {
-	return OptPublicDocsCreateDocOptionsDtoVisibility{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptPublicDocsCreateDocOptionsDtoVisibility is optional PublicDocsCreateDocOptionsDtoVisibility.
-type OptPublicDocsCreateDocOptionsDtoVisibility struct {
-	Value PublicDocsCreateDocOptionsDtoVisibility
-	Set   bool
-}
-
-// IsSet returns true if OptPublicDocsCreateDocOptionsDtoVisibility was set.
-func (o OptPublicDocsCreateDocOptionsDtoVisibility) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptPublicDocsCreateDocOptionsDtoVisibility) Reset() {
-	var v PublicDocsCreateDocOptionsDtoVisibility
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptPublicDocsCreateDocOptionsDtoVisibility) SetTo(v PublicDocsCreateDocOptionsDtoVisibility) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptPublicDocsCreateDocOptionsDtoVisibility) Get() (v PublicDocsCreateDocOptionsDtoVisibility, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptPublicDocsCreateDocOptionsDtoVisibility) Or(d PublicDocsCreateDocOptionsDtoVisibility) PublicDocsCreateDocOptionsDtoVisibility {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptPublicDocsGetDocPageListingPublicMaxPageDepthQuery returns new OptPublicDocsGetDocPageListingPublicMaxPageDepthQuery with value set to v.
 func NewOptPublicDocsGetDocPageListingPublicMaxPageDepthQuery(v PublicDocsGetDocPageListingPublicMaxPageDepthQuery) OptPublicDocsGetDocPageListingPublicMaxPageDepthQuery {
 	return OptPublicDocsGetDocPageListingPublicMaxPageDepthQuery{
@@ -8219,6 +13971,52 @@ func (o OptPublicDocsGetDocPageListingPublicMaxPageDepthQuery) Get() (v PublicDo
 
 // Or returns value if set, or given parameter if does not.
 func (o OptPublicDocsGetDocPageListingPublicMaxPageDepthQuery) Or(d PublicDocsGetDocPageListingPublicMaxPageDepthQuery) PublicDocsGetDocPageListingPublicMaxPageDepthQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPublicDocsGetDocPageListingPublicTargetPageIdQuery returns new OptPublicDocsGetDocPageListingPublicTargetPageIdQuery with value set to v.
+func NewOptPublicDocsGetDocPageListingPublicTargetPageIdQuery(v PublicDocsGetDocPageListingPublicTargetPageIdQuery) OptPublicDocsGetDocPageListingPublicTargetPageIdQuery {
+	return OptPublicDocsGetDocPageListingPublicTargetPageIdQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsGetDocPageListingPublicTargetPageIdQuery is optional PublicDocsGetDocPageListingPublicTargetPageIdQuery.
+type OptPublicDocsGetDocPageListingPublicTargetPageIdQuery struct {
+	Value PublicDocsGetDocPageListingPublicTargetPageIdQuery
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsGetDocPageListingPublicTargetPageIdQuery was set.
+func (o OptPublicDocsGetDocPageListingPublicTargetPageIdQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsGetDocPageListingPublicTargetPageIdQuery) Reset() {
+	var v PublicDocsGetDocPageListingPublicTargetPageIdQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsGetDocPageListingPublicTargetPageIdQuery) SetTo(v PublicDocsGetDocPageListingPublicTargetPageIdQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsGetDocPageListingPublicTargetPageIdQuery) Get() (v PublicDocsGetDocPageListingPublicTargetPageIdQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsGetDocPageListingPublicTargetPageIdQuery) Or(d PublicDocsGetDocPageListingPublicTargetPageIdQuery) PublicDocsGetDocPageListingPublicTargetPageIdQuery {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -8501,6 +14299,144 @@ func (o OptPublicDocsPresentationDetailsDto) Or(d PublicDocsPresentationDetailsD
 	return d
 }
 
+// NewOptPublicDocsPublicCreateDocOptionsDtoParent returns new OptPublicDocsPublicCreateDocOptionsDtoParent with value set to v.
+func NewOptPublicDocsPublicCreateDocOptionsDtoParent(v PublicDocsPublicCreateDocOptionsDtoParent) OptPublicDocsPublicCreateDocOptionsDtoParent {
+	return OptPublicDocsPublicCreateDocOptionsDtoParent{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsPublicCreateDocOptionsDtoParent is optional PublicDocsPublicCreateDocOptionsDtoParent.
+type OptPublicDocsPublicCreateDocOptionsDtoParent struct {
+	Value PublicDocsPublicCreateDocOptionsDtoParent
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsPublicCreateDocOptionsDtoParent was set.
+func (o OptPublicDocsPublicCreateDocOptionsDtoParent) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsPublicCreateDocOptionsDtoParent) Reset() {
+	var v PublicDocsPublicCreateDocOptionsDtoParent
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsPublicCreateDocOptionsDtoParent) SetTo(v PublicDocsPublicCreateDocOptionsDtoParent) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsPublicCreateDocOptionsDtoParent) Get() (v PublicDocsPublicCreateDocOptionsDtoParent, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsPublicCreateDocOptionsDtoParent) Or(d PublicDocsPublicCreateDocOptionsDtoParent) PublicDocsPublicCreateDocOptionsDtoParent {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPublicDocsPublicCreateDocOptionsDtoType returns new OptPublicDocsPublicCreateDocOptionsDtoType with value set to v.
+func NewOptPublicDocsPublicCreateDocOptionsDtoType(v PublicDocsPublicCreateDocOptionsDtoType) OptPublicDocsPublicCreateDocOptionsDtoType {
+	return OptPublicDocsPublicCreateDocOptionsDtoType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsPublicCreateDocOptionsDtoType is optional PublicDocsPublicCreateDocOptionsDtoType.
+type OptPublicDocsPublicCreateDocOptionsDtoType struct {
+	Value PublicDocsPublicCreateDocOptionsDtoType
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsPublicCreateDocOptionsDtoType was set.
+func (o OptPublicDocsPublicCreateDocOptionsDtoType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsPublicCreateDocOptionsDtoType) Reset() {
+	var v PublicDocsPublicCreateDocOptionsDtoType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsPublicCreateDocOptionsDtoType) SetTo(v PublicDocsPublicCreateDocOptionsDtoType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsPublicCreateDocOptionsDtoType) Get() (v PublicDocsPublicCreateDocOptionsDtoType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsPublicCreateDocOptionsDtoType) Or(d PublicDocsPublicCreateDocOptionsDtoType) PublicDocsPublicCreateDocOptionsDtoType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPublicDocsPublicCreateDocOptionsDtoVisibility returns new OptPublicDocsPublicCreateDocOptionsDtoVisibility with value set to v.
+func NewOptPublicDocsPublicCreateDocOptionsDtoVisibility(v PublicDocsPublicCreateDocOptionsDtoVisibility) OptPublicDocsPublicCreateDocOptionsDtoVisibility {
+	return OptPublicDocsPublicCreateDocOptionsDtoVisibility{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsPublicCreateDocOptionsDtoVisibility is optional PublicDocsPublicCreateDocOptionsDtoVisibility.
+type OptPublicDocsPublicCreateDocOptionsDtoVisibility struct {
+	Value PublicDocsPublicCreateDocOptionsDtoVisibility
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsPublicCreateDocOptionsDtoVisibility was set.
+func (o OptPublicDocsPublicCreateDocOptionsDtoVisibility) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsPublicCreateDocOptionsDtoVisibility) Reset() {
+	var v PublicDocsPublicCreateDocOptionsDtoVisibility
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsPublicCreateDocOptionsDtoVisibility) SetTo(v PublicDocsPublicCreateDocOptionsDtoVisibility) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsPublicCreateDocOptionsDtoVisibility) Get() (v PublicDocsPublicCreateDocOptionsDtoVisibility, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsPublicCreateDocOptionsDtoVisibility) Or(d PublicDocsPublicCreateDocOptionsDtoVisibility) PublicDocsPublicCreateDocOptionsDtoVisibility {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptPublicDocsPublicCreatePageOptionsDtoContentFormat returns new OptPublicDocsPublicCreatePageOptionsDtoContentFormat with value set to v.
 func NewOptPublicDocsPublicCreatePageOptionsDtoContentFormat(v PublicDocsPublicCreatePageOptionsDtoContentFormat) OptPublicDocsPublicCreatePageOptionsDtoContentFormat {
 	return OptPublicDocsPublicCreatePageOptionsDtoContentFormat{
@@ -8685,6 +14621,98 @@ func (o OptPublicDocsSearchDocsPublicArchivedQuery) Or(d PublicDocsSearchDocsPub
 	return d
 }
 
+// NewOptPublicDocsSearchDocsPublicCreatedAfterQuery returns new OptPublicDocsSearchDocsPublicCreatedAfterQuery with value set to v.
+func NewOptPublicDocsSearchDocsPublicCreatedAfterQuery(v PublicDocsSearchDocsPublicCreatedAfterQuery) OptPublicDocsSearchDocsPublicCreatedAfterQuery {
+	return OptPublicDocsSearchDocsPublicCreatedAfterQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsSearchDocsPublicCreatedAfterQuery is optional PublicDocsSearchDocsPublicCreatedAfterQuery.
+type OptPublicDocsSearchDocsPublicCreatedAfterQuery struct {
+	Value PublicDocsSearchDocsPublicCreatedAfterQuery
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsSearchDocsPublicCreatedAfterQuery was set.
+func (o OptPublicDocsSearchDocsPublicCreatedAfterQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsSearchDocsPublicCreatedAfterQuery) Reset() {
+	var v PublicDocsSearchDocsPublicCreatedAfterQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsSearchDocsPublicCreatedAfterQuery) SetTo(v PublicDocsSearchDocsPublicCreatedAfterQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsSearchDocsPublicCreatedAfterQuery) Get() (v PublicDocsSearchDocsPublicCreatedAfterQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsSearchDocsPublicCreatedAfterQuery) Or(d PublicDocsSearchDocsPublicCreatedAfterQuery) PublicDocsSearchDocsPublicCreatedAfterQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPublicDocsSearchDocsPublicCreatedBeforeQuery returns new OptPublicDocsSearchDocsPublicCreatedBeforeQuery with value set to v.
+func NewOptPublicDocsSearchDocsPublicCreatedBeforeQuery(v PublicDocsSearchDocsPublicCreatedBeforeQuery) OptPublicDocsSearchDocsPublicCreatedBeforeQuery {
+	return OptPublicDocsSearchDocsPublicCreatedBeforeQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsSearchDocsPublicCreatedBeforeQuery is optional PublicDocsSearchDocsPublicCreatedBeforeQuery.
+type OptPublicDocsSearchDocsPublicCreatedBeforeQuery struct {
+	Value PublicDocsSearchDocsPublicCreatedBeforeQuery
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsSearchDocsPublicCreatedBeforeQuery was set.
+func (o OptPublicDocsSearchDocsPublicCreatedBeforeQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsSearchDocsPublicCreatedBeforeQuery) Reset() {
+	var v PublicDocsSearchDocsPublicCreatedBeforeQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsSearchDocsPublicCreatedBeforeQuery) SetTo(v PublicDocsSearchDocsPublicCreatedBeforeQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsSearchDocsPublicCreatedBeforeQuery) Get() (v PublicDocsSearchDocsPublicCreatedBeforeQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsSearchDocsPublicCreatedBeforeQuery) Or(d PublicDocsSearchDocsPublicCreatedBeforeQuery) PublicDocsSearchDocsPublicCreatedBeforeQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptPublicDocsSearchDocsPublicCreatorQuery returns new OptPublicDocsSearchDocsPublicCreatorQuery with value set to v.
 func NewOptPublicDocsSearchDocsPublicCreatorQuery(v PublicDocsSearchDocsPublicCreatorQuery) OptPublicDocsSearchDocsPublicCreatorQuery {
 	return OptPublicDocsSearchDocsPublicCreatorQuery{
@@ -8725,6 +14753,52 @@ func (o OptPublicDocsSearchDocsPublicCreatorQuery) Get() (v PublicDocsSearchDocs
 
 // Or returns value if set, or given parameter if does not.
 func (o OptPublicDocsSearchDocsPublicCreatorQuery) Or(d PublicDocsSearchDocsPublicCreatorQuery) PublicDocsSearchDocsPublicCreatorQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPublicDocsSearchDocsPublicCursorQuery returns new OptPublicDocsSearchDocsPublicCursorQuery with value set to v.
+func NewOptPublicDocsSearchDocsPublicCursorQuery(v PublicDocsSearchDocsPublicCursorQuery) OptPublicDocsSearchDocsPublicCursorQuery {
+	return OptPublicDocsSearchDocsPublicCursorQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsSearchDocsPublicCursorQuery is optional PublicDocsSearchDocsPublicCursorQuery.
+type OptPublicDocsSearchDocsPublicCursorQuery struct {
+	Value PublicDocsSearchDocsPublicCursorQuery
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsSearchDocsPublicCursorQuery was set.
+func (o OptPublicDocsSearchDocsPublicCursorQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsSearchDocsPublicCursorQuery) Reset() {
+	var v PublicDocsSearchDocsPublicCursorQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsSearchDocsPublicCursorQuery) SetTo(v PublicDocsSearchDocsPublicCursorQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsSearchDocsPublicCursorQuery) Get() (v PublicDocsSearchDocsPublicCursorQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsSearchDocsPublicCursorQuery) Or(d PublicDocsSearchDocsPublicCursorQuery) PublicDocsSearchDocsPublicCursorQuery {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -8777,6 +14851,52 @@ func (o OptPublicDocsSearchDocsPublicDeletedQuery) Or(d PublicDocsSearchDocsPubl
 	return d
 }
 
+// NewOptPublicDocsSearchDocsPublicIdQuery returns new OptPublicDocsSearchDocsPublicIdQuery with value set to v.
+func NewOptPublicDocsSearchDocsPublicIdQuery(v PublicDocsSearchDocsPublicIdQuery) OptPublicDocsSearchDocsPublicIdQuery {
+	return OptPublicDocsSearchDocsPublicIdQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsSearchDocsPublicIdQuery is optional PublicDocsSearchDocsPublicIdQuery.
+type OptPublicDocsSearchDocsPublicIdQuery struct {
+	Value PublicDocsSearchDocsPublicIdQuery
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsSearchDocsPublicIdQuery was set.
+func (o OptPublicDocsSearchDocsPublicIdQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsSearchDocsPublicIdQuery) Reset() {
+	var v PublicDocsSearchDocsPublicIdQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsSearchDocsPublicIdQuery) SetTo(v PublicDocsSearchDocsPublicIdQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsSearchDocsPublicIdQuery) Get() (v PublicDocsSearchDocsPublicIdQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsSearchDocsPublicIdQuery) Or(d PublicDocsSearchDocsPublicIdQuery) PublicDocsSearchDocsPublicIdQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptPublicDocsSearchDocsPublicLimitQuery returns new OptPublicDocsSearchDocsPublicLimitQuery with value set to v.
 func NewOptPublicDocsSearchDocsPublicLimitQuery(v PublicDocsSearchDocsPublicLimitQuery) OptPublicDocsSearchDocsPublicLimitQuery {
 	return OptPublicDocsSearchDocsPublicLimitQuery{
@@ -8817,6 +14937,144 @@ func (o OptPublicDocsSearchDocsPublicLimitQuery) Get() (v PublicDocsSearchDocsPu
 
 // Or returns value if set, or given parameter if does not.
 func (o OptPublicDocsSearchDocsPublicLimitQuery) Or(d PublicDocsSearchDocsPublicLimitQuery) PublicDocsSearchDocsPublicLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPublicDocsSearchDocsPublicNextCursorQuery returns new OptPublicDocsSearchDocsPublicNextCursorQuery with value set to v.
+func NewOptPublicDocsSearchDocsPublicNextCursorQuery(v PublicDocsSearchDocsPublicNextCursorQuery) OptPublicDocsSearchDocsPublicNextCursorQuery {
+	return OptPublicDocsSearchDocsPublicNextCursorQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsSearchDocsPublicNextCursorQuery is optional PublicDocsSearchDocsPublicNextCursorQuery.
+type OptPublicDocsSearchDocsPublicNextCursorQuery struct {
+	Value PublicDocsSearchDocsPublicNextCursorQuery
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsSearchDocsPublicNextCursorQuery was set.
+func (o OptPublicDocsSearchDocsPublicNextCursorQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsSearchDocsPublicNextCursorQuery) Reset() {
+	var v PublicDocsSearchDocsPublicNextCursorQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsSearchDocsPublicNextCursorQuery) SetTo(v PublicDocsSearchDocsPublicNextCursorQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsSearchDocsPublicNextCursorQuery) Get() (v PublicDocsSearchDocsPublicNextCursorQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsSearchDocsPublicNextCursorQuery) Or(d PublicDocsSearchDocsPublicNextCursorQuery) PublicDocsSearchDocsPublicNextCursorQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPublicDocsSearchDocsPublicPageIdQuery returns new OptPublicDocsSearchDocsPublicPageIdQuery with value set to v.
+func NewOptPublicDocsSearchDocsPublicPageIdQuery(v PublicDocsSearchDocsPublicPageIdQuery) OptPublicDocsSearchDocsPublicPageIdQuery {
+	return OptPublicDocsSearchDocsPublicPageIdQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsSearchDocsPublicPageIdQuery is optional PublicDocsSearchDocsPublicPageIdQuery.
+type OptPublicDocsSearchDocsPublicPageIdQuery struct {
+	Value PublicDocsSearchDocsPublicPageIdQuery
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsSearchDocsPublicPageIdQuery was set.
+func (o OptPublicDocsSearchDocsPublicPageIdQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsSearchDocsPublicPageIdQuery) Reset() {
+	var v PublicDocsSearchDocsPublicPageIdQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsSearchDocsPublicPageIdQuery) SetTo(v PublicDocsSearchDocsPublicPageIdQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsSearchDocsPublicPageIdQuery) Get() (v PublicDocsSearchDocsPublicPageIdQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsSearchDocsPublicPageIdQuery) Or(d PublicDocsSearchDocsPublicPageIdQuery) PublicDocsSearchDocsPublicPageIdQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPublicDocsSearchDocsPublicParentIdQuery returns new OptPublicDocsSearchDocsPublicParentIdQuery with value set to v.
+func NewOptPublicDocsSearchDocsPublicParentIdQuery(v PublicDocsSearchDocsPublicParentIdQuery) OptPublicDocsSearchDocsPublicParentIdQuery {
+	return OptPublicDocsSearchDocsPublicParentIdQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPublicDocsSearchDocsPublicParentIdQuery is optional PublicDocsSearchDocsPublicParentIdQuery.
+type OptPublicDocsSearchDocsPublicParentIdQuery struct {
+	Value PublicDocsSearchDocsPublicParentIdQuery
+	Set   bool
+}
+
+// IsSet returns true if OptPublicDocsSearchDocsPublicParentIdQuery was set.
+func (o OptPublicDocsSearchDocsPublicParentIdQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPublicDocsSearchDocsPublicParentIdQuery) Reset() {
+	var v PublicDocsSearchDocsPublicParentIdQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPublicDocsSearchDocsPublicParentIdQuery) SetTo(v PublicDocsSearchDocsPublicParentIdQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPublicDocsSearchDocsPublicParentIdQuery) Get() (v PublicDocsSearchDocsPublicParentIdQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPublicDocsSearchDocsPublicParentIdQuery) Or(d PublicDocsSearchDocsPublicParentIdQuery) PublicDocsSearchDocsPublicParentIdQuery {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -8961,38 +15219,38 @@ func (o OptString) Or(d string) string {
 	return d
 }
 
-// NewOptUserAclEntryPermissionLevel returns new OptUserAclEntryPermissionLevel with value set to v.
-func NewOptUserAclEntryPermissionLevel(v UserAclEntryPermissionLevel) OptUserAclEntryPermissionLevel {
-	return OptUserAclEntryPermissionLevel{
+// NewOptTaskGetTaskTagsPublicLimitQuery returns new OptTaskGetTaskTagsPublicLimitQuery with value set to v.
+func NewOptTaskGetTaskTagsPublicLimitQuery(v TaskGetTaskTagsPublicLimitQuery) OptTaskGetTaskTagsPublicLimitQuery {
+	return OptTaskGetTaskTagsPublicLimitQuery{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptUserAclEntryPermissionLevel is optional UserAclEntryPermissionLevel.
-type OptUserAclEntryPermissionLevel struct {
-	Value UserAclEntryPermissionLevel
+// OptTaskGetTaskTagsPublicLimitQuery is optional TaskGetTaskTagsPublicLimitQuery.
+type OptTaskGetTaskTagsPublicLimitQuery struct {
+	Value TaskGetTaskTagsPublicLimitQuery
 	Set   bool
 }
 
-// IsSet returns true if OptUserAclEntryPermissionLevel was set.
-func (o OptUserAclEntryPermissionLevel) IsSet() bool { return o.Set }
+// IsSet returns true if OptTaskGetTaskTagsPublicLimitQuery was set.
+func (o OptTaskGetTaskTagsPublicLimitQuery) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptUserAclEntryPermissionLevel) Reset() {
-	var v UserAclEntryPermissionLevel
+func (o *OptTaskGetTaskTagsPublicLimitQuery) Reset() {
+	var v TaskGetTaskTagsPublicLimitQuery
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptUserAclEntryPermissionLevel) SetTo(v UserAclEntryPermissionLevel) {
+func (o *OptTaskGetTaskTagsPublicLimitQuery) SetTo(v TaskGetTaskTagsPublicLimitQuery) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptUserAclEntryPermissionLevel) Get() (v UserAclEntryPermissionLevel, ok bool) {
+func (o OptTaskGetTaskTagsPublicLimitQuery) Get() (v TaskGetTaskTagsPublicLimitQuery, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -9000,7 +15258,661 @@ func (o OptUserAclEntryPermissionLevel) Get() (v UserAclEntryPermissionLevel, ok
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptUserAclEntryPermissionLevel) Or(d UserAclEntryPermissionLevel) UserAclEntryPermissionLevel {
+func (o OptTaskGetTaskTagsPublicLimitQuery) Or(d TaskGetTaskTagsPublicLimitQuery) TaskGetTaskTagsPublicLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery returns new OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery with value set to v.
+func NewOptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery(v TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery) OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery {
+	return OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery is optional TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery.
+type OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery struct {
+	Value TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery was set.
+func (o OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery) Reset() {
+	var v TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery) SetTo(v TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery) Get() (v TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery) Or(d TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery) TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery returns new OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery with value set to v.
+func NewOptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery(v TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery) OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery {
+	return OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery is optional TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery.
+type OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery struct {
+	Value TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery was set.
+func (o OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery) Reset() {
+	var v TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery) SetTo(v TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery) Get() (v TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery) Or(d TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery) TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTaskPublicApiTaskControllerGetTaskListsLimitQuery returns new OptTaskPublicApiTaskControllerGetTaskListsLimitQuery with value set to v.
+func NewOptTaskPublicApiTaskControllerGetTaskListsLimitQuery(v TaskPublicApiTaskControllerGetTaskListsLimitQuery) OptTaskPublicApiTaskControllerGetTaskListsLimitQuery {
+	return OptTaskPublicApiTaskControllerGetTaskListsLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTaskPublicApiTaskControllerGetTaskListsLimitQuery is optional TaskPublicApiTaskControllerGetTaskListsLimitQuery.
+type OptTaskPublicApiTaskControllerGetTaskListsLimitQuery struct {
+	Value TaskPublicApiTaskControllerGetTaskListsLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptTaskPublicApiTaskControllerGetTaskListsLimitQuery was set.
+func (o OptTaskPublicApiTaskControllerGetTaskListsLimitQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTaskPublicApiTaskControllerGetTaskListsLimitQuery) Reset() {
+	var v TaskPublicApiTaskControllerGetTaskListsLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTaskPublicApiTaskControllerGetTaskListsLimitQuery) SetTo(v TaskPublicApiTaskControllerGetTaskListsLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTaskPublicApiTaskControllerGetTaskListsLimitQuery) Get() (v TaskPublicApiTaskControllerGetTaskListsLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTaskPublicApiTaskControllerGetTaskListsLimitQuery) Or(d TaskPublicApiTaskControllerGetTaskListsLimitQuery) TaskPublicApiTaskControllerGetTaskListsLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserAclPublicControllerPublicGetAclEntriesLimitQuery returns new OptUserAclPublicControllerPublicGetAclEntriesLimitQuery with value set to v.
+func NewOptUserAclPublicControllerPublicGetAclEntriesLimitQuery(v UserAclPublicControllerPublicGetAclEntriesLimitQuery) OptUserAclPublicControllerPublicGetAclEntriesLimitQuery {
+	return OptUserAclPublicControllerPublicGetAclEntriesLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserAclPublicControllerPublicGetAclEntriesLimitQuery is optional UserAclPublicControllerPublicGetAclEntriesLimitQuery.
+type OptUserAclPublicControllerPublicGetAclEntriesLimitQuery struct {
+	Value UserAclPublicControllerPublicGetAclEntriesLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptUserAclPublicControllerPublicGetAclEntriesLimitQuery was set.
+func (o OptUserAclPublicControllerPublicGetAclEntriesLimitQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUserAclPublicControllerPublicGetAclEntriesLimitQuery) Reset() {
+	var v UserAclPublicControllerPublicGetAclEntriesLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserAclPublicControllerPublicGetAclEntriesLimitQuery) SetTo(v UserAclPublicControllerPublicGetAclEntriesLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserAclPublicControllerPublicGetAclEntriesLimitQuery) Get() (v UserAclPublicControllerPublicGetAclEntriesLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserAclPublicControllerPublicGetAclEntriesLimitQuery) Or(d UserAclPublicControllerPublicGetAclEntriesLimitQuery) UserAclPublicControllerPublicGetAclEntriesLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery returns new OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery with value set to v.
+func NewOptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery(v UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery {
+	return OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery is optional UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery.
+type OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery struct {
+	Value UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery was set.
+func (o OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) Reset() {
+	var v UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) SetTo(v UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) Get() (v UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) Or(d UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery returns new OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery with value set to v.
+func NewOptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery(v UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery) OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery {
+	return OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery is optional UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery.
+type OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery struct {
+	Value UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery
+	Set   bool
+}
+
+// IsSet returns true if OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery was set.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery) Reset() {
+	var v UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery) SetTo(v UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery) Get() (v UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery) Or(d UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery) UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery returns new OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery with value set to v.
+func NewOptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery(v UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery) OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery {
+	return OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery is optional UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery.
+type OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery struct {
+	Value UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery was set.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery) Reset() {
+	var v UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery) SetTo(v UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery) Get() (v UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery) Or(d UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery) UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery returns new OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery with value set to v.
+func NewOptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery(v UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery) OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery {
+	return OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery is optional UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery.
+type OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery struct {
+	Value UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery was set.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery) Reset() {
+	var v UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery) SetTo(v UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery) Get() (v UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery) Or(d UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery) UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery returns new OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery with value set to v.
+func NewOptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery(v UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery) OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery {
+	return OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery is optional UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery.
+type OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery struct {
+	Value UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery
+	Set   bool
+}
+
+// IsSet returns true if OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery was set.
+func (o OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery) IsSet() bool {
+	return o.Set
+}
+
+// Reset unsets value.
+func (o *OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery) Reset() {
+	var v UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery) SetTo(v UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery) Get() (v UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery) Or(d UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery) UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPublicAclDefaultPermissionLevel returns new OptUserPublicAclDefaultPermissionLevel with value set to v.
+func NewOptUserPublicAclDefaultPermissionLevel(v UserPublicAclDefaultPermissionLevel) OptUserPublicAclDefaultPermissionLevel {
+	return OptUserPublicAclDefaultPermissionLevel{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPublicAclDefaultPermissionLevel is optional UserPublicAclDefaultPermissionLevel.
+type OptUserPublicAclDefaultPermissionLevel struct {
+	Value UserPublicAclDefaultPermissionLevel
+	Set   bool
+}
+
+// IsSet returns true if OptUserPublicAclDefaultPermissionLevel was set.
+func (o OptUserPublicAclDefaultPermissionLevel) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUserPublicAclDefaultPermissionLevel) Reset() {
+	var v UserPublicAclDefaultPermissionLevel
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPublicAclDefaultPermissionLevel) SetTo(v UserPublicAclDefaultPermissionLevel) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPublicAclDefaultPermissionLevel) Get() (v UserPublicAclDefaultPermissionLevel, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPublicAclDefaultPermissionLevel) Or(d UserPublicAclDefaultPermissionLevel) UserPublicAclDefaultPermissionLevel {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPublicAclSettings returns new OptUserPublicAclSettings with value set to v.
+func NewOptUserPublicAclSettings(v UserPublicAclSettings) OptUserPublicAclSettings {
+	return OptUserPublicAclSettings{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPublicAclSettings is optional UserPublicAclSettings.
+type OptUserPublicAclSettings struct {
+	Value UserPublicAclSettings
+	Set   bool
+}
+
+// IsSet returns true if OptUserPublicAclSettings was set.
+func (o OptUserPublicAclSettings) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUserPublicAclSettings) Reset() {
+	var v UserPublicAclSettings
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPublicAclSettings) SetTo(v UserPublicAclSettings) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPublicAclSettings) Get() (v UserPublicAclSettings, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPublicAclSettings) Or(d UserPublicAclSettings) UserPublicAclSettings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPublicEffectiveAclEffectiveDefaultPermissionLevel returns new OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel with value set to v.
+func NewOptUserPublicEffectiveAclEffectiveDefaultPermissionLevel(v UserPublicEffectiveAclEffectiveDefaultPermissionLevel) OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel {
+	return OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel is optional UserPublicEffectiveAclEffectiveDefaultPermissionLevel.
+type OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel struct {
+	Value UserPublicEffectiveAclEffectiveDefaultPermissionLevel
+	Set   bool
+}
+
+// IsSet returns true if OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel was set.
+func (o OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel) Reset() {
+	var v UserPublicEffectiveAclEffectiveDefaultPermissionLevel
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel) SetTo(v UserPublicEffectiveAclEffectiveDefaultPermissionLevel) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel) Get() (v UserPublicEffectiveAclEffectiveDefaultPermissionLevel, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel) Or(d UserPublicEffectiveAclEffectiveDefaultPermissionLevel) UserPublicEffectiveAclEffectiveDefaultPermissionLevel {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPublicPeopleFieldProvenance returns new OptUserPublicPeopleFieldProvenance with value set to v.
+func NewOptUserPublicPeopleFieldProvenance(v UserPublicPeopleFieldProvenance) OptUserPublicPeopleFieldProvenance {
+	return OptUserPublicPeopleFieldProvenance{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPublicPeopleFieldProvenance is optional UserPublicPeopleFieldProvenance.
+type OptUserPublicPeopleFieldProvenance struct {
+	Value UserPublicPeopleFieldProvenance
+	Set   bool
+}
+
+// IsSet returns true if OptUserPublicPeopleFieldProvenance was set.
+func (o OptUserPublicPeopleFieldProvenance) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUserPublicPeopleFieldProvenance) Reset() {
+	var v UserPublicPeopleFieldProvenance
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPublicPeopleFieldProvenance) SetTo(v UserPublicPeopleFieldProvenance) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPublicPeopleFieldProvenance) Get() (v UserPublicPeopleFieldProvenance, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPublicPeopleFieldProvenance) Or(d UserPublicPeopleFieldProvenance) UserPublicPeopleFieldProvenance {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptUserPublicPeopleFieldValueValue returns new OptUserPublicPeopleFieldValueValue with value set to v.
+func NewOptUserPublicPeopleFieldValueValue(v UserPublicPeopleFieldValueValue) OptUserPublicPeopleFieldValueValue {
+	return OptUserPublicPeopleFieldValueValue{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptUserPublicPeopleFieldValueValue is optional UserPublicPeopleFieldValueValue.
+type OptUserPublicPeopleFieldValueValue struct {
+	Value UserPublicPeopleFieldValueValue
+	Set   bool
+}
+
+// IsSet returns true if OptUserPublicPeopleFieldValueValue was set.
+func (o OptUserPublicPeopleFieldValueValue) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptUserPublicPeopleFieldValueValue) Reset() {
+	var v UserPublicPeopleFieldValueValue
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptUserPublicPeopleFieldValueValue) SetTo(v UserPublicPeopleFieldValueValue) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptUserPublicPeopleFieldValueValue) Get() (v UserPublicPeopleFieldValueValue, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptUserPublicPeopleFieldValueValue) Or(d UserPublicPeopleFieldValueValue) UserPublicPeopleFieldValueValue {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -9015,6 +15927,14 @@ type PatchChatMessageNotFound CommentPublicApiErrorResponse
 
 func (*PatchChatMessageNotFound) patchChatMessageRes() {}
 
+type PatchScheduledChatMessageBadRequest CommentPublicApiErrorResponse
+
+func (*PatchScheduledChatMessageBadRequest) patchScheduledChatMessageRes() {}
+
+type PatchScheduledChatMessageNotFound CommentPublicApiErrorResponse
+
+func (*PatchScheduledChatMessageNotFound) patchScheduledChatMessageRes() {}
+
 type PostEntityAttachmentBadRequest AttachmentsPublicApiErrorResponse
 
 func (*PostEntityAttachmentBadRequest) postEntityAttachmentRes() {}
@@ -9023,11 +15943,27 @@ type PostEntityAttachmentNotFound AttachmentsPublicApiErrorResponse
 
 func (*PostEntityAttachmentNotFound) postEntityAttachmentRes() {}
 
+type PostEntityAttachmentRequestEntityTooLarge AttachmentsPublicApiErrorResponse
+
+func (*PostEntityAttachmentRequestEntityTooLarge) postEntityAttachmentRes() {}
+
+type PostOidcUserinfoForbidden AuthenticationOidcBearerErrorDto
+
+func (*PostOidcUserinfoForbidden) postOidcUserinfoRes() {}
+
+type PostOidcUserinfoUnauthorized AuthenticationOidcBearerErrorDto
+
+func (*PostOidcUserinfoUnauthorized) postOidcUserinfoRes() {}
+
 // Ref: #/components/schemas/PublicDocsAvatarDto
 type PublicDocsAvatarDto struct {
-	Color  OptString `json:"color"`
-	Value  OptString `json:"value"`
+	// Background color of the icon, as a CSS color string.
+	Color OptString `json:"color"`
+	// Icon set `value` is drawn from: `emoji`, `dynamic`, `fas`, `fontawesome`, `cu3` or `uploaded`.
 	Source OptString `json:"source"`
+	// The icon itself. Either a bare emoji character (with `source` set to `emoji`) or a prefixed form:
+	// `emoji::<char>`, `icon:<source>:<name>`, or `customEmoji|<url>|<source>|<name>`.
+	Value OptString `json:"value"`
 }
 
 // GetColor returns the value of Color.
@@ -9035,14 +15971,14 @@ func (s *PublicDocsAvatarDto) GetColor() OptString {
 	return s.Color
 }
 
-// GetValue returns the value of Value.
-func (s *PublicDocsAvatarDto) GetValue() OptString {
-	return s.Value
-}
-
 // GetSource returns the value of Source.
 func (s *PublicDocsAvatarDto) GetSource() OptString {
 	return s.Source
+}
+
+// GetValue returns the value of Value.
+func (s *PublicDocsAvatarDto) GetValue() OptString {
+	return s.Value
 }
 
 // SetColor sets the value of Color.
@@ -9050,323 +15986,62 @@ func (s *PublicDocsAvatarDto) SetColor(val OptString) {
 	s.Color = val
 }
 
-// SetValue sets the value of Value.
-func (s *PublicDocsAvatarDto) SetValue(val OptString) {
-	s.Value = val
-}
-
 // SetSource sets the value of Source.
 func (s *PublicDocsAvatarDto) SetSource(val OptString) {
 	s.Source = val
 }
 
-// Ref: #/components/schemas/PublicDocsCreateDocOptionsDto
-type PublicDocsCreateDocOptionsDto struct {
-	// The name of the new Doc.
-	Name OptString `json:"name"`
-	// The parent of the new Doc.
-	Parent OptPublicDocsCreateDocOptionsDtoParent `json:"parent"`
-	// The visibility of the new Doc. For example, `PUBLIC` or `PRIVATE`.
-	Visibility OptPublicDocsCreateDocOptionsDtoVisibility `json:"visibility"`
-	// Create a new page when creating the Doc.
-	CreatePage OptBool `json:"create_page"`
-}
-
-// GetName returns the value of Name.
-func (s *PublicDocsCreateDocOptionsDto) GetName() OptString {
-	return s.Name
-}
-
-// GetParent returns the value of Parent.
-func (s *PublicDocsCreateDocOptionsDto) GetParent() OptPublicDocsCreateDocOptionsDtoParent {
-	return s.Parent
-}
-
-// GetVisibility returns the value of Visibility.
-func (s *PublicDocsCreateDocOptionsDto) GetVisibility() OptPublicDocsCreateDocOptionsDtoVisibility {
-	return s.Visibility
-}
-
-// GetCreatePage returns the value of CreatePage.
-func (s *PublicDocsCreateDocOptionsDto) GetCreatePage() OptBool {
-	return s.CreatePage
-}
-
-// SetName sets the value of Name.
-func (s *PublicDocsCreateDocOptionsDto) SetName(val OptString) {
-	s.Name = val
-}
-
-// SetParent sets the value of Parent.
-func (s *PublicDocsCreateDocOptionsDto) SetParent(val OptPublicDocsCreateDocOptionsDtoParent) {
-	s.Parent = val
-}
-
-// SetVisibility sets the value of Visibility.
-func (s *PublicDocsCreateDocOptionsDto) SetVisibility(val OptPublicDocsCreateDocOptionsDtoVisibility) {
-	s.Visibility = val
-}
-
-// SetCreatePage sets the value of CreatePage.
-func (s *PublicDocsCreateDocOptionsDto) SetCreatePage(val OptBool) {
-	s.CreatePage = val
-}
-
-// Merged schema.
-type PublicDocsCreateDocOptionsDtoParent struct {
-	ID string `json:"id"`
-	// The parent Doc type. Use `4` for Space, `5` for Folder, `6` for List, `7` for Everything, and `12`
-	// for Workspace.
-	Type float64 `json:"type"`
-}
-
-// GetID returns the value of ID.
-func (s *PublicDocsCreateDocOptionsDtoParent) GetID() string {
-	return s.ID
-}
-
-// GetType returns the value of Type.
-func (s *PublicDocsCreateDocOptionsDtoParent) GetType() float64 {
-	return s.Type
-}
-
-// SetID sets the value of ID.
-func (s *PublicDocsCreateDocOptionsDtoParent) SetID(val string) {
-	s.ID = val
-}
-
-// SetType sets the value of Type.
-func (s *PublicDocsCreateDocOptionsDtoParent) SetType(val float64) {
-	s.Type = val
-}
-
-// The visibility of the new Doc. For example, `PUBLIC` or `PRIVATE`.
-// PublicDocsCreateDocOptionsDtoVisibility represents sum type.
-type PublicDocsCreateDocOptionsDtoVisibility struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                                     PublicDocsCreateDocOptionsDtoVisibilityType
-	PublicDocsCreateDocOptionsDtoVisibility0 PublicDocsCreateDocOptionsDtoVisibility0
-	PublicDocsCreateDocOptionsDtoVisibility1 PublicDocsCreateDocOptionsDtoVisibility1
-}
-
-// PublicDocsCreateDocOptionsDtoVisibilityType is oneOf type of PublicDocsCreateDocOptionsDtoVisibility.
-type PublicDocsCreateDocOptionsDtoVisibilityType string
-
-// Possible values for PublicDocsCreateDocOptionsDtoVisibilityType.
-const (
-	PublicDocsCreateDocOptionsDtoVisibility0PublicDocsCreateDocOptionsDtoVisibility PublicDocsCreateDocOptionsDtoVisibilityType = "PublicDocsCreateDocOptionsDtoVisibility0"
-	PublicDocsCreateDocOptionsDtoVisibility1PublicDocsCreateDocOptionsDtoVisibility PublicDocsCreateDocOptionsDtoVisibilityType = "PublicDocsCreateDocOptionsDtoVisibility1"
-)
-
-// IsPublicDocsCreateDocOptionsDtoVisibility0 reports whether PublicDocsCreateDocOptionsDtoVisibility is PublicDocsCreateDocOptionsDtoVisibility0.
-func (s PublicDocsCreateDocOptionsDtoVisibility) IsPublicDocsCreateDocOptionsDtoVisibility0() bool {
-	return s.Type == PublicDocsCreateDocOptionsDtoVisibility0PublicDocsCreateDocOptionsDtoVisibility
-}
-
-// IsPublicDocsCreateDocOptionsDtoVisibility1 reports whether PublicDocsCreateDocOptionsDtoVisibility is PublicDocsCreateDocOptionsDtoVisibility1.
-func (s PublicDocsCreateDocOptionsDtoVisibility) IsPublicDocsCreateDocOptionsDtoVisibility1() bool {
-	return s.Type == PublicDocsCreateDocOptionsDtoVisibility1PublicDocsCreateDocOptionsDtoVisibility
-}
-
-// SetPublicDocsCreateDocOptionsDtoVisibility0 sets PublicDocsCreateDocOptionsDtoVisibility to PublicDocsCreateDocOptionsDtoVisibility0.
-func (s *PublicDocsCreateDocOptionsDtoVisibility) SetPublicDocsCreateDocOptionsDtoVisibility0(v PublicDocsCreateDocOptionsDtoVisibility0) {
-	s.Type = PublicDocsCreateDocOptionsDtoVisibility0PublicDocsCreateDocOptionsDtoVisibility
-	s.PublicDocsCreateDocOptionsDtoVisibility0 = v
-}
-
-// GetPublicDocsCreateDocOptionsDtoVisibility0 returns PublicDocsCreateDocOptionsDtoVisibility0 and true boolean if PublicDocsCreateDocOptionsDtoVisibility is PublicDocsCreateDocOptionsDtoVisibility0.
-func (s PublicDocsCreateDocOptionsDtoVisibility) GetPublicDocsCreateDocOptionsDtoVisibility0() (v PublicDocsCreateDocOptionsDtoVisibility0, ok bool) {
-	if !s.IsPublicDocsCreateDocOptionsDtoVisibility0() {
-		return v, false
-	}
-	return s.PublicDocsCreateDocOptionsDtoVisibility0, true
-}
-
-// NewPublicDocsCreateDocOptionsDtoVisibility0PublicDocsCreateDocOptionsDtoVisibility returns new PublicDocsCreateDocOptionsDtoVisibility from PublicDocsCreateDocOptionsDtoVisibility0.
-func NewPublicDocsCreateDocOptionsDtoVisibility0PublicDocsCreateDocOptionsDtoVisibility(v PublicDocsCreateDocOptionsDtoVisibility0) PublicDocsCreateDocOptionsDtoVisibility {
-	var s PublicDocsCreateDocOptionsDtoVisibility
-	s.SetPublicDocsCreateDocOptionsDtoVisibility0(v)
-	return s
-}
-
-// SetPublicDocsCreateDocOptionsDtoVisibility1 sets PublicDocsCreateDocOptionsDtoVisibility to PublicDocsCreateDocOptionsDtoVisibility1.
-func (s *PublicDocsCreateDocOptionsDtoVisibility) SetPublicDocsCreateDocOptionsDtoVisibility1(v PublicDocsCreateDocOptionsDtoVisibility1) {
-	s.Type = PublicDocsCreateDocOptionsDtoVisibility1PublicDocsCreateDocOptionsDtoVisibility
-	s.PublicDocsCreateDocOptionsDtoVisibility1 = v
-}
-
-// GetPublicDocsCreateDocOptionsDtoVisibility1 returns PublicDocsCreateDocOptionsDtoVisibility1 and true boolean if PublicDocsCreateDocOptionsDtoVisibility is PublicDocsCreateDocOptionsDtoVisibility1.
-func (s PublicDocsCreateDocOptionsDtoVisibility) GetPublicDocsCreateDocOptionsDtoVisibility1() (v PublicDocsCreateDocOptionsDtoVisibility1, ok bool) {
-	if !s.IsPublicDocsCreateDocOptionsDtoVisibility1() {
-		return v, false
-	}
-	return s.PublicDocsCreateDocOptionsDtoVisibility1, true
-}
-
-// NewPublicDocsCreateDocOptionsDtoVisibility1PublicDocsCreateDocOptionsDtoVisibility returns new PublicDocsCreateDocOptionsDtoVisibility from PublicDocsCreateDocOptionsDtoVisibility1.
-func NewPublicDocsCreateDocOptionsDtoVisibility1PublicDocsCreateDocOptionsDtoVisibility(v PublicDocsCreateDocOptionsDtoVisibility1) PublicDocsCreateDocOptionsDtoVisibility {
-	var s PublicDocsCreateDocOptionsDtoVisibility
-	s.SetPublicDocsCreateDocOptionsDtoVisibility1(v)
-	return s
-}
-
-// The visibility of the new Doc.
-type PublicDocsCreateDocOptionsDtoVisibility0 string
-
-const (
-	PublicDocsCreateDocOptionsDtoVisibility0PUBLIC   PublicDocsCreateDocOptionsDtoVisibility0 = "PUBLIC"
-	PublicDocsCreateDocOptionsDtoVisibility0PRIVATE  PublicDocsCreateDocOptionsDtoVisibility0 = "PRIVATE"
-	PublicDocsCreateDocOptionsDtoVisibility0PERSONAL PublicDocsCreateDocOptionsDtoVisibility0 = "PERSONAL"
-	PublicDocsCreateDocOptionsDtoVisibility0HIDDEN   PublicDocsCreateDocOptionsDtoVisibility0 = "HIDDEN"
-)
-
-// AllValues returns all PublicDocsCreateDocOptionsDtoVisibility0 values.
-func (PublicDocsCreateDocOptionsDtoVisibility0) AllValues() []PublicDocsCreateDocOptionsDtoVisibility0 {
-	return []PublicDocsCreateDocOptionsDtoVisibility0{
-		PublicDocsCreateDocOptionsDtoVisibility0PUBLIC,
-		PublicDocsCreateDocOptionsDtoVisibility0PRIVATE,
-		PublicDocsCreateDocOptionsDtoVisibility0PERSONAL,
-		PublicDocsCreateDocOptionsDtoVisibility0HIDDEN,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s PublicDocsCreateDocOptionsDtoVisibility0) MarshalText() ([]byte, error) {
-	switch s {
-	case PublicDocsCreateDocOptionsDtoVisibility0PUBLIC:
-		return []byte(s), nil
-	case PublicDocsCreateDocOptionsDtoVisibility0PRIVATE:
-		return []byte(s), nil
-	case PublicDocsCreateDocOptionsDtoVisibility0PERSONAL:
-		return []byte(s), nil
-	case PublicDocsCreateDocOptionsDtoVisibility0HIDDEN:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *PublicDocsCreateDocOptionsDtoVisibility0) UnmarshalText(data []byte) error {
-	switch PublicDocsCreateDocOptionsDtoVisibility0(data) {
-	case PublicDocsCreateDocOptionsDtoVisibility0PUBLIC:
-		*s = PublicDocsCreateDocOptionsDtoVisibility0PUBLIC
-		return nil
-	case PublicDocsCreateDocOptionsDtoVisibility0PRIVATE:
-		*s = PublicDocsCreateDocOptionsDtoVisibility0PRIVATE
-		return nil
-	case PublicDocsCreateDocOptionsDtoVisibility0PERSONAL:
-		*s = PublicDocsCreateDocOptionsDtoVisibility0PERSONAL
-		return nil
-	case PublicDocsCreateDocOptionsDtoVisibility0HIDDEN:
-		*s = PublicDocsCreateDocOptionsDtoVisibility0HIDDEN
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The visibility of the new Doc.
-type PublicDocsCreateDocOptionsDtoVisibility1 float64
-
-const (
-	PublicDocsCreateDocOptionsDtoVisibility11 PublicDocsCreateDocOptionsDtoVisibility1 = 1
-	PublicDocsCreateDocOptionsDtoVisibility12 PublicDocsCreateDocOptionsDtoVisibility1 = 2
-	PublicDocsCreateDocOptionsDtoVisibility13 PublicDocsCreateDocOptionsDtoVisibility1 = 3
-	PublicDocsCreateDocOptionsDtoVisibility14 PublicDocsCreateDocOptionsDtoVisibility1 = 4
-)
-
-// AllValues returns all PublicDocsCreateDocOptionsDtoVisibility1 values.
-func (PublicDocsCreateDocOptionsDtoVisibility1) AllValues() []PublicDocsCreateDocOptionsDtoVisibility1 {
-	return []PublicDocsCreateDocOptionsDtoVisibility1{
-		PublicDocsCreateDocOptionsDtoVisibility11,
-		PublicDocsCreateDocOptionsDtoVisibility12,
-		PublicDocsCreateDocOptionsDtoVisibility13,
-		PublicDocsCreateDocOptionsDtoVisibility14,
-	}
+// SetValue sets the value of Value.
+func (s *PublicDocsAvatarDto) SetValue(val OptString) {
+	s.Value = val
 }
 
 type PublicDocsCreateDocPublicWorkspaceIdPath float64
 
+type PublicDocsCreatePagePublicDocIdPath string
+
 type PublicDocsCreatePagePublicWorkspaceIdPath float64
+
+type PublicDocsDeletePagePublicDocIdPath string
+
+type PublicDocsDeletePagePublicPageIdPath string
+
+type PublicDocsDeletePagePublicWorkspaceIdPath float64
 
 // Ref: #/components/schemas/PublicDocsDocCoreDto
 type PublicDocsDocCoreDto struct {
-	ID           string                   `json:"id"`
-	DateCreated  float64                  `json:"date_created"`
-	DateUpdated  OptFloat64               `json:"date_updated"`
-	Name         string                   `json:"name"`
-	Type         PublicDocsDocCoreDtoType `json:"type"`
-	Parent       PublicDocsParentDto      `json:"parent"`
-	Public       bool                     `json:"public"`
-	WorkspaceID  float64                  `json:"workspace_id"`
-	Creator      float64                  `json:"creator"`
-	Deleted      bool                     `json:"deleted"`
-	DateDeleted  OptFloat64               `json:"date_deleted"`
-	DeletedBy    OptFloat64               `json:"deleted_by"`
-	Archived     bool                     `json:"archived"`
-	ArchivedBy   OptFloat64               `json:"archived_by"`
-	DateArchived OptFloat64               `json:"date_archived"`
-}
-
-// GetID returns the value of ID.
-func (s *PublicDocsDocCoreDto) GetID() string {
-	return s.ID
-}
-
-// GetDateCreated returns the value of DateCreated.
-func (s *PublicDocsDocCoreDto) GetDateCreated() float64 {
-	return s.DateCreated
-}
-
-// GetDateUpdated returns the value of DateUpdated.
-func (s *PublicDocsDocCoreDto) GetDateUpdated() OptFloat64 {
-	return s.DateUpdated
-}
-
-// GetName returns the value of Name.
-func (s *PublicDocsDocCoreDto) GetName() string {
-	return s.Name
-}
-
-// GetType returns the value of Type.
-func (s *PublicDocsDocCoreDto) GetType() PublicDocsDocCoreDtoType {
-	return s.Type
-}
-
-// GetParent returns the value of Parent.
-func (s *PublicDocsDocCoreDto) GetParent() PublicDocsParentDto {
-	return s.Parent
-}
-
-// GetPublic returns the value of Public.
-func (s *PublicDocsDocCoreDto) GetPublic() bool {
-	return s.Public
-}
-
-// GetWorkspaceID returns the value of WorkspaceID.
-func (s *PublicDocsDocCoreDto) GetWorkspaceID() float64 {
-	return s.WorkspaceID
-}
-
-// GetCreator returns the value of Creator.
-func (s *PublicDocsDocCoreDto) GetCreator() float64 {
-	return s.Creator
-}
-
-// GetDeleted returns the value of Deleted.
-func (s *PublicDocsDocCoreDto) GetDeleted() bool {
-	return s.Deleted
-}
-
-// GetDateDeleted returns the value of DateDeleted.
-func (s *PublicDocsDocCoreDto) GetDateDeleted() OptFloat64 {
-	return s.DateDeleted
-}
-
-// GetDeletedBy returns the value of DeletedBy.
-func (s *PublicDocsDocCoreDto) GetDeletedBy() OptFloat64 {
-	return s.DeletedBy
+	// Whether the Doc is archived.
+	Archived bool `json:"archived"`
+	// The ID of the user who archived the Doc.
+	ArchivedBy OptFloat64 `json:"archived_by"`
+	// The icon shown for the Doc in the sidebar and Docs Hub.
+	Avatar OptPublicDocsAvatarDto `json:"avatar"`
+	// The ID of the user who created the Doc.
+	Creator float64 `json:"creator"`
+	// When the Doc was archived, as a Unix timestamp in milliseconds.
+	DateArchived OptFloat64 `json:"date_archived"`
+	// When the Doc was created, as a Unix timestamp in milliseconds.
+	DateCreated float64 `json:"date_created"`
+	// When the Doc was moved to trash, as a Unix timestamp in milliseconds.
+	DateDeleted OptFloat64 `json:"date_deleted"`
+	// When the Doc was last updated, as a Unix timestamp in milliseconds.
+	DateUpdated OptFloat64 `json:"date_updated"`
+	// Whether the Doc is in the trash.
+	Deleted bool `json:"deleted"`
+	// The ID of the user who moved the Doc to trash.
+	DeletedBy OptFloat64 `json:"deleted_by"`
+	// The ID of the Doc.
+	ID string `json:"id"`
+	// The name of the Doc.
+	Name string `json:"name"`
+	// The hierarchy object the Doc hangs off of (Task, List, Folder, Space or Workspace).
+	Parent PublicDocsParentDto `json:"parent"`
+	// Whether the Doc is shared publicly on the web.
+	Public bool `json:"public"`
+	// The kind of Doc, as a numeric code: 1 STANDARD, 2 WIKI, 3 MEETING_NOTES.
+	Type PublicDocsDocCoreDtoType `json:"type"`
+	// The ID of the Workspace that owns the Doc.
+	WorkspaceID float64 `json:"workspace_id"`
 }
 
 // GetArchived returns the value of Archived.
@@ -9379,69 +16054,74 @@ func (s *PublicDocsDocCoreDto) GetArchivedBy() OptFloat64 {
 	return s.ArchivedBy
 }
 
+// GetAvatar returns the value of Avatar.
+func (s *PublicDocsDocCoreDto) GetAvatar() OptPublicDocsAvatarDto {
+	return s.Avatar
+}
+
+// GetCreator returns the value of Creator.
+func (s *PublicDocsDocCoreDto) GetCreator() float64 {
+	return s.Creator
+}
+
 // GetDateArchived returns the value of DateArchived.
 func (s *PublicDocsDocCoreDto) GetDateArchived() OptFloat64 {
 	return s.DateArchived
 }
 
-// SetID sets the value of ID.
-func (s *PublicDocsDocCoreDto) SetID(val string) {
-	s.ID = val
+// GetDateCreated returns the value of DateCreated.
+func (s *PublicDocsDocCoreDto) GetDateCreated() float64 {
+	return s.DateCreated
 }
 
-// SetDateCreated sets the value of DateCreated.
-func (s *PublicDocsDocCoreDto) SetDateCreated(val float64) {
-	s.DateCreated = val
+// GetDateDeleted returns the value of DateDeleted.
+func (s *PublicDocsDocCoreDto) GetDateDeleted() OptFloat64 {
+	return s.DateDeleted
 }
 
-// SetDateUpdated sets the value of DateUpdated.
-func (s *PublicDocsDocCoreDto) SetDateUpdated(val OptFloat64) {
-	s.DateUpdated = val
+// GetDateUpdated returns the value of DateUpdated.
+func (s *PublicDocsDocCoreDto) GetDateUpdated() OptFloat64 {
+	return s.DateUpdated
 }
 
-// SetName sets the value of Name.
-func (s *PublicDocsDocCoreDto) SetName(val string) {
-	s.Name = val
+// GetDeleted returns the value of Deleted.
+func (s *PublicDocsDocCoreDto) GetDeleted() bool {
+	return s.Deleted
 }
 
-// SetType sets the value of Type.
-func (s *PublicDocsDocCoreDto) SetType(val PublicDocsDocCoreDtoType) {
-	s.Type = val
+// GetDeletedBy returns the value of DeletedBy.
+func (s *PublicDocsDocCoreDto) GetDeletedBy() OptFloat64 {
+	return s.DeletedBy
 }
 
-// SetParent sets the value of Parent.
-func (s *PublicDocsDocCoreDto) SetParent(val PublicDocsParentDto) {
-	s.Parent = val
+// GetID returns the value of ID.
+func (s *PublicDocsDocCoreDto) GetID() string {
+	return s.ID
 }
 
-// SetPublic sets the value of Public.
-func (s *PublicDocsDocCoreDto) SetPublic(val bool) {
-	s.Public = val
+// GetName returns the value of Name.
+func (s *PublicDocsDocCoreDto) GetName() string {
+	return s.Name
 }
 
-// SetWorkspaceID sets the value of WorkspaceID.
-func (s *PublicDocsDocCoreDto) SetWorkspaceID(val float64) {
-	s.WorkspaceID = val
+// GetParent returns the value of Parent.
+func (s *PublicDocsDocCoreDto) GetParent() PublicDocsParentDto {
+	return s.Parent
 }
 
-// SetCreator sets the value of Creator.
-func (s *PublicDocsDocCoreDto) SetCreator(val float64) {
-	s.Creator = val
+// GetPublic returns the value of Public.
+func (s *PublicDocsDocCoreDto) GetPublic() bool {
+	return s.Public
 }
 
-// SetDeleted sets the value of Deleted.
-func (s *PublicDocsDocCoreDto) SetDeleted(val bool) {
-	s.Deleted = val
+// GetType returns the value of Type.
+func (s *PublicDocsDocCoreDto) GetType() PublicDocsDocCoreDtoType {
+	return s.Type
 }
 
-// SetDateDeleted sets the value of DateDeleted.
-func (s *PublicDocsDocCoreDto) SetDateDeleted(val OptFloat64) {
-	s.DateDeleted = val
-}
-
-// SetDeletedBy sets the value of DeletedBy.
-func (s *PublicDocsDocCoreDto) SetDeletedBy(val OptFloat64) {
-	s.DeletedBy = val
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *PublicDocsDocCoreDto) GetWorkspaceID() float64 {
+	return s.WorkspaceID
 }
 
 // SetArchived sets the value of Archived.
@@ -9454,16 +16134,83 @@ func (s *PublicDocsDocCoreDto) SetArchivedBy(val OptFloat64) {
 	s.ArchivedBy = val
 }
 
+// SetAvatar sets the value of Avatar.
+func (s *PublicDocsDocCoreDto) SetAvatar(val OptPublicDocsAvatarDto) {
+	s.Avatar = val
+}
+
+// SetCreator sets the value of Creator.
+func (s *PublicDocsDocCoreDto) SetCreator(val float64) {
+	s.Creator = val
+}
+
 // SetDateArchived sets the value of DateArchived.
 func (s *PublicDocsDocCoreDto) SetDateArchived(val OptFloat64) {
 	s.DateArchived = val
 }
 
+// SetDateCreated sets the value of DateCreated.
+func (s *PublicDocsDocCoreDto) SetDateCreated(val float64) {
+	s.DateCreated = val
+}
+
+// SetDateDeleted sets the value of DateDeleted.
+func (s *PublicDocsDocCoreDto) SetDateDeleted(val OptFloat64) {
+	s.DateDeleted = val
+}
+
+// SetDateUpdated sets the value of DateUpdated.
+func (s *PublicDocsDocCoreDto) SetDateUpdated(val OptFloat64) {
+	s.DateUpdated = val
+}
+
+// SetDeleted sets the value of Deleted.
+func (s *PublicDocsDocCoreDto) SetDeleted(val bool) {
+	s.Deleted = val
+}
+
+// SetDeletedBy sets the value of DeletedBy.
+func (s *PublicDocsDocCoreDto) SetDeletedBy(val OptFloat64) {
+	s.DeletedBy = val
+}
+
+// SetID sets the value of ID.
+func (s *PublicDocsDocCoreDto) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *PublicDocsDocCoreDto) SetName(val string) {
+	s.Name = val
+}
+
+// SetParent sets the value of Parent.
+func (s *PublicDocsDocCoreDto) SetParent(val PublicDocsParentDto) {
+	s.Parent = val
+}
+
+// SetPublic sets the value of Public.
+func (s *PublicDocsDocCoreDto) SetPublic(val bool) {
+	s.Public = val
+}
+
+// SetType sets the value of Type.
+func (s *PublicDocsDocCoreDto) SetType(val PublicDocsDocCoreDtoType) {
+	s.Type = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *PublicDocsDocCoreDto) SetWorkspaceID(val float64) {
+	s.WorkspaceID = val
+}
+
+// The kind of Doc, as a numeric code: 1 STANDARD, 2 WIKI, 3 MEETING_NOTES.
 type PublicDocsDocCoreDtoType float64
 
 const (
 	PublicDocsDocCoreDtoType1 PublicDocsDocCoreDtoType = 1
 	PublicDocsDocCoreDtoType2 PublicDocsDocCoreDtoType = 2
+	PublicDocsDocCoreDtoType3 PublicDocsDocCoreDtoType = 3
 )
 
 // AllValues returns all PublicDocsDocCoreDtoType values.
@@ -9471,67 +16218,46 @@ func (PublicDocsDocCoreDtoType) AllValues() []PublicDocsDocCoreDtoType {
 	return []PublicDocsDocCoreDtoType{
 		PublicDocsDocCoreDtoType1,
 		PublicDocsDocCoreDtoType2,
+		PublicDocsDocCoreDtoType3,
 	}
 }
 
 // Ref: #/components/schemas/PublicDocsDocDto
 type PublicDocsDocDto struct {
-	ID           string                              `json:"id"`
-	DateCreated  float64                             `json:"date_created"`
-	DateUpdated  OptFloat64                          `json:"date_updated"`
-	Name         string                              `json:"name"`
-	Type         PublicDocsDocDtoType                `json:"type"`
-	Parent       PublicDocsParentDto                 `json:"parent"`
-	Public       bool                                `json:"public"`
-	WorkspaceID  float64                             `json:"workspace_id"`
-	Archived     OptBool                             `json:"archived"`
-	ArchivedBy   OptFloat64                          `json:"archived_by"`
-	Creator      float64                             `json:"creator"`
-	DateArchived OptFloat64                          `json:"date_archived"`
-	DateDeleted  OptFloat64                          `json:"date_deleted"`
-	Deleted      OptBool                             `json:"deleted"`
-	DeletedBy    OptFloat64                          `json:"deleted_by"`
+	// Whether the Doc is archived.
+	Archived OptBool `json:"archived"`
+	// The ID of the user who archived the Doc. Absent while the Doc has never been archived.
+	ArchivedBy OptFloat64 `json:"archived_by"`
+	// The icon shown for the Doc in the sidebar and Docs Hub.
+	Avatar OptPublicDocsAvatarDto `json:"avatar"`
+	// The ID of the user who created the Doc.
+	Creator float64 `json:"creator"`
+	// When the Doc was archived, as a Unix timestamp in milliseconds.
+	DateArchived OptFloat64 `json:"date_archived"`
+	// When the Doc was created, as a Unix timestamp in milliseconds.
+	DateCreated float64 `json:"date_created"`
+	// When the Doc was moved to trash, as a Unix timestamp in milliseconds.
+	DateDeleted OptFloat64 `json:"date_deleted"`
+	// When the Doc was last updated, as a Unix timestamp in milliseconds.
+	DateUpdated OptFloat64 `json:"date_updated"`
+	// Whether the Doc is in the trash.
+	Deleted OptBool `json:"deleted"`
+	// The ID of the user who moved the Doc to trash.
+	DeletedBy OptFloat64 `json:"deleted_by"`
+	// The ID of the Doc.
+	ID string `json:"id"`
+	// The name of the Doc.
+	Name string `json:"name"`
+	// Layout and header settings applied to every Page in the Doc unless a Page overrides them.
 	PageDefaults OptPublicDocsPresentationDetailsDto `json:"page_defaults"`
-}
-
-// GetID returns the value of ID.
-func (s *PublicDocsDocDto) GetID() string {
-	return s.ID
-}
-
-// GetDateCreated returns the value of DateCreated.
-func (s *PublicDocsDocDto) GetDateCreated() float64 {
-	return s.DateCreated
-}
-
-// GetDateUpdated returns the value of DateUpdated.
-func (s *PublicDocsDocDto) GetDateUpdated() OptFloat64 {
-	return s.DateUpdated
-}
-
-// GetName returns the value of Name.
-func (s *PublicDocsDocDto) GetName() string {
-	return s.Name
-}
-
-// GetType returns the value of Type.
-func (s *PublicDocsDocDto) GetType() PublicDocsDocDtoType {
-	return s.Type
-}
-
-// GetParent returns the value of Parent.
-func (s *PublicDocsDocDto) GetParent() PublicDocsParentDto {
-	return s.Parent
-}
-
-// GetPublic returns the value of Public.
-func (s *PublicDocsDocDto) GetPublic() bool {
-	return s.Public
-}
-
-// GetWorkspaceID returns the value of WorkspaceID.
-func (s *PublicDocsDocDto) GetWorkspaceID() float64 {
-	return s.WorkspaceID
+	// The hierarchy object the Doc hangs off of (Task, List, Folder, Space or Workspace).
+	Parent PublicDocsParentDto `json:"parent"`
+	// Whether the Doc is shared publicly on the web.
+	Public bool `json:"public"`
+	// The kind of Doc, as a numeric code: 1 STANDARD, 2 WIKI, 3 MEETING_NOTES.
+	Type PublicDocsDocDtoType `json:"type"`
+	// The ID of the Workspace that owns the Doc.
+	WorkspaceID float64 `json:"workspace_id"`
 }
 
 // GetArchived returns the value of Archived.
@@ -9544,6 +16270,11 @@ func (s *PublicDocsDocDto) GetArchivedBy() OptFloat64 {
 	return s.ArchivedBy
 }
 
+// GetAvatar returns the value of Avatar.
+func (s *PublicDocsDocDto) GetAvatar() OptPublicDocsAvatarDto {
+	return s.Avatar
+}
+
 // GetCreator returns the value of Creator.
 func (s *PublicDocsDocDto) GetCreator() float64 {
 	return s.Creator
@@ -9554,9 +16285,19 @@ func (s *PublicDocsDocDto) GetDateArchived() OptFloat64 {
 	return s.DateArchived
 }
 
+// GetDateCreated returns the value of DateCreated.
+func (s *PublicDocsDocDto) GetDateCreated() float64 {
+	return s.DateCreated
+}
+
 // GetDateDeleted returns the value of DateDeleted.
 func (s *PublicDocsDocDto) GetDateDeleted() OptFloat64 {
 	return s.DateDeleted
+}
+
+// GetDateUpdated returns the value of DateUpdated.
+func (s *PublicDocsDocDto) GetDateUpdated() OptFloat64 {
+	return s.DateUpdated
 }
 
 // GetDeleted returns the value of Deleted.
@@ -9569,49 +16310,39 @@ func (s *PublicDocsDocDto) GetDeletedBy() OptFloat64 {
 	return s.DeletedBy
 }
 
+// GetID returns the value of ID.
+func (s *PublicDocsDocDto) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *PublicDocsDocDto) GetName() string {
+	return s.Name
+}
+
 // GetPageDefaults returns the value of PageDefaults.
 func (s *PublicDocsDocDto) GetPageDefaults() OptPublicDocsPresentationDetailsDto {
 	return s.PageDefaults
 }
 
-// SetID sets the value of ID.
-func (s *PublicDocsDocDto) SetID(val string) {
-	s.ID = val
+// GetParent returns the value of Parent.
+func (s *PublicDocsDocDto) GetParent() PublicDocsParentDto {
+	return s.Parent
 }
 
-// SetDateCreated sets the value of DateCreated.
-func (s *PublicDocsDocDto) SetDateCreated(val float64) {
-	s.DateCreated = val
+// GetPublic returns the value of Public.
+func (s *PublicDocsDocDto) GetPublic() bool {
+	return s.Public
 }
 
-// SetDateUpdated sets the value of DateUpdated.
-func (s *PublicDocsDocDto) SetDateUpdated(val OptFloat64) {
-	s.DateUpdated = val
+// GetType returns the value of Type.
+func (s *PublicDocsDocDto) GetType() PublicDocsDocDtoType {
+	return s.Type
 }
 
-// SetName sets the value of Name.
-func (s *PublicDocsDocDto) SetName(val string) {
-	s.Name = val
-}
-
-// SetType sets the value of Type.
-func (s *PublicDocsDocDto) SetType(val PublicDocsDocDtoType) {
-	s.Type = val
-}
-
-// SetParent sets the value of Parent.
-func (s *PublicDocsDocDto) SetParent(val PublicDocsParentDto) {
-	s.Parent = val
-}
-
-// SetPublic sets the value of Public.
-func (s *PublicDocsDocDto) SetPublic(val bool) {
-	s.Public = val
-}
-
-// SetWorkspaceID sets the value of WorkspaceID.
-func (s *PublicDocsDocDto) SetWorkspaceID(val float64) {
-	s.WorkspaceID = val
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *PublicDocsDocDto) GetWorkspaceID() float64 {
+	return s.WorkspaceID
 }
 
 // SetArchived sets the value of Archived.
@@ -9624,6 +16355,11 @@ func (s *PublicDocsDocDto) SetArchivedBy(val OptFloat64) {
 	s.ArchivedBy = val
 }
 
+// SetAvatar sets the value of Avatar.
+func (s *PublicDocsDocDto) SetAvatar(val OptPublicDocsAvatarDto) {
+	s.Avatar = val
+}
+
 // SetCreator sets the value of Creator.
 func (s *PublicDocsDocDto) SetCreator(val float64) {
 	s.Creator = val
@@ -9634,9 +16370,19 @@ func (s *PublicDocsDocDto) SetDateArchived(val OptFloat64) {
 	s.DateArchived = val
 }
 
+// SetDateCreated sets the value of DateCreated.
+func (s *PublicDocsDocDto) SetDateCreated(val float64) {
+	s.DateCreated = val
+}
+
 // SetDateDeleted sets the value of DateDeleted.
 func (s *PublicDocsDocDto) SetDateDeleted(val OptFloat64) {
 	s.DateDeleted = val
+}
+
+// SetDateUpdated sets the value of DateUpdated.
+func (s *PublicDocsDocDto) SetDateUpdated(val OptFloat64) {
+	s.DateUpdated = val
 }
 
 // SetDeleted sets the value of Deleted.
@@ -9649,18 +16395,50 @@ func (s *PublicDocsDocDto) SetDeletedBy(val OptFloat64) {
 	s.DeletedBy = val
 }
 
+// SetID sets the value of ID.
+func (s *PublicDocsDocDto) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *PublicDocsDocDto) SetName(val string) {
+	s.Name = val
+}
+
 // SetPageDefaults sets the value of PageDefaults.
 func (s *PublicDocsDocDto) SetPageDefaults(val OptPublicDocsPresentationDetailsDto) {
 	s.PageDefaults = val
 }
 
+// SetParent sets the value of Parent.
+func (s *PublicDocsDocDto) SetParent(val PublicDocsParentDto) {
+	s.Parent = val
+}
+
+// SetPublic sets the value of Public.
+func (s *PublicDocsDocDto) SetPublic(val bool) {
+	s.Public = val
+}
+
+// SetType sets the value of Type.
+func (s *PublicDocsDocDto) SetType(val PublicDocsDocDtoType) {
+	s.Type = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *PublicDocsDocDto) SetWorkspaceID(val float64) {
+	s.WorkspaceID = val
+}
+
 func (*PublicDocsDocDto) getDocPublicRes() {}
 
+// The kind of Doc, as a numeric code: 1 STANDARD, 2 WIKI, 3 MEETING_NOTES.
 type PublicDocsDocDtoType float64
 
 const (
 	PublicDocsDocDtoType1 PublicDocsDocDtoType = 1
 	PublicDocsDocDtoType2 PublicDocsDocDtoType = 2
+	PublicDocsDocDtoType3 PublicDocsDocDtoType = 3
 )
 
 // AllValues returns all PublicDocsDocDtoType values.
@@ -9668,13 +16446,16 @@ func (PublicDocsDocDtoType) AllValues() []PublicDocsDocDtoType {
 	return []PublicDocsDocDtoType{
 		PublicDocsDocDtoType1,
 		PublicDocsDocDtoType2,
+		PublicDocsDocDtoType3,
 	}
 }
 
 // Ref: #/components/schemas/PublicDocsDocsSearchResultDto
 type PublicDocsDocsSearchResultDto struct {
-	Docs       []PublicDocsDocCoreDto `json:"docs"`
-	NextCursor OptString              `json:"next_cursor"`
+	// The matching Docs, in the requested sort order.
+	Docs []PublicDocsDocCoreDto `json:"docs"`
+	// Cursor to pass as `cursor` on the next request. Empty when this is the last page of results.
+	NextCursor OptString `json:"next_cursor"`
 }
 
 // GetDocs returns the value of Docs.
@@ -9697,17 +16478,27 @@ func (s *PublicDocsDocsSearchResultDto) SetNextCursor(val OptString) {
 	s.NextCursor = val
 }
 
+type PublicDocsEditPagePublicDocIdPath string
+
+type PublicDocsEditPagePublicPageIdPath string
+
 type PublicDocsEditPagePublicWorkspaceIdPath float64
 
 type PublicDocsGetDocPageListingPublic200Response []PublicDocsPageV3ReferenceDto
 
 func (*PublicDocsGetDocPageListingPublic200Response) getDocPageListingPublicRes() {}
 
-type PublicDocsGetDocPageListingPublicMaxPageDepthQuery float64
+type PublicDocsGetDocPageListingPublicDocIdPath string
+
+type PublicDocsGetDocPageListingPublicMaxPageDepthQuery int
+
+type PublicDocsGetDocPageListingPublicTargetPageIdQuery string
 
 type PublicDocsGetDocPageListingPublicWorkspaceIdPath float64
 
-type PublicDocsGetDocPagesPublic200Response []PublicDocsPageV3Dto
+type PublicDocsGetDocPagesPublic200Response []PublicDocsPublicPageDto
+
+func (*PublicDocsGetDocPagesPublic200Response) getDocPagesPublicRes() {}
 
 // Ref: #/components/schemas/PublicDocsGetDocPagesPublicContentFormatQuery
 type PublicDocsGetDocPagesPublicContentFormatQuery string
@@ -9751,9 +16542,13 @@ func (s *PublicDocsGetDocPagesPublicContentFormatQuery) UnmarshalText(data []byt
 	}
 }
 
-type PublicDocsGetDocPagesPublicMaxPageDepthQuery float64
+type PublicDocsGetDocPagesPublicDocIdPath string
+
+type PublicDocsGetDocPagesPublicMaxPageDepthQuery int
 
 type PublicDocsGetDocPagesPublicWorkspaceIdPath float64
+
+type PublicDocsGetDocPublicDocIdPath string
 
 type PublicDocsGetDocPublicWorkspaceIdPath float64
 
@@ -9799,12 +16594,19 @@ func (s *PublicDocsGetPagePublicContentFormatQuery) UnmarshalText(data []byte) e
 	}
 }
 
+type PublicDocsGetPagePublicDocIdPath string
+
+type PublicDocsGetPagePublicPageIdPath string
+
 type PublicDocsGetPagePublicWorkspaceIdPath float64
 
 // Ref: #/components/schemas/PublicDocsPageCoverDto
 type PublicDocsPageCoverDto struct {
-	Color    OptString                `json:"color"`
-	ImageURL OptString                `json:"image_url"`
+	// Flat cover color, as a CSS color string. Used when no `image_url` is set.
+	Color OptString `json:"color"`
+	// URL of the cover image.
+	ImageURL OptString `json:"image_url"`
+	// Which part of `image_url` to keep in frame when the cover is cropped.
 	Position OptPublicDocsPositionDto `json:"position"`
 }
 
@@ -9838,322 +16640,20 @@ func (s *PublicDocsPageCoverDto) SetPosition(val OptPublicDocsPositionDto) {
 	s.Position = val
 }
 
-// Ref: #/components/schemas/PublicDocsPageV3Dto
-type PublicDocsPageV3Dto struct {
-	ID                  string                              `json:"id"`
-	DocID               string                              `json:"doc_id"`
-	ParentPageID        OptString                           `json:"parent_page_id"`
-	WorkspaceID         float64                             `json:"workspace_id"`
-	Name                string                              `json:"name"`
-	Pages               []PublicDocsPageV3Dto               `json:"pages"`
-	SubTitle            OptString                           `json:"sub_title"`
-	DateCreated         float64                             `json:"date_created"`
-	DateUpdated         OptFloat64                          `json:"date_updated"`
-	Content             string                              `json:"content"`
-	Avatar              OptPublicDocsAvatarDto              `json:"avatar"`
-	CreatorID           float64                             `json:"creator_id"`
-	Deleted             OptBool                             `json:"deleted"`
-	DeletedBy           OptFloat64                          `json:"deleted_by"`
-	DateDeleted         OptFloat64                          `json:"date_deleted"`
-	DateEdited          OptFloat64                          `json:"date_edited"`
-	EditedBy            OptFloat64                          `json:"edited_by"`
-	Archived            OptBool                             `json:"archived"`
-	ArchivedBy          OptFloat64                          `json:"archived_by"`
-	DateArchived        OptFloat64                          `json:"date_archived"`
-	Authors             []float64                           `json:"authors"`
-	Contributors        []float64                           `json:"contributors"`
-	Cover               OptPublicDocsPageCoverDto           `json:"cover"`
-	Protected           OptBool                             `json:"protected"`
-	ProtectedBy         OptFloat64                          `json:"protected_by"`
-	ProtectedNote       OptString                           `json:"protected_note"`
-	PresentationDetails OptPublicDocsPresentationDetailsDto `json:"presentation_details"`
-}
-
-// GetID returns the value of ID.
-func (s *PublicDocsPageV3Dto) GetID() string {
-	return s.ID
-}
-
-// GetDocID returns the value of DocID.
-func (s *PublicDocsPageV3Dto) GetDocID() string {
-	return s.DocID
-}
-
-// GetParentPageID returns the value of ParentPageID.
-func (s *PublicDocsPageV3Dto) GetParentPageID() OptString {
-	return s.ParentPageID
-}
-
-// GetWorkspaceID returns the value of WorkspaceID.
-func (s *PublicDocsPageV3Dto) GetWorkspaceID() float64 {
-	return s.WorkspaceID
-}
-
-// GetName returns the value of Name.
-func (s *PublicDocsPageV3Dto) GetName() string {
-	return s.Name
-}
-
-// GetPages returns the value of Pages.
-func (s *PublicDocsPageV3Dto) GetPages() []PublicDocsPageV3Dto {
-	return s.Pages
-}
-
-// GetSubTitle returns the value of SubTitle.
-func (s *PublicDocsPageV3Dto) GetSubTitle() OptString {
-	return s.SubTitle
-}
-
-// GetDateCreated returns the value of DateCreated.
-func (s *PublicDocsPageV3Dto) GetDateCreated() float64 {
-	return s.DateCreated
-}
-
-// GetDateUpdated returns the value of DateUpdated.
-func (s *PublicDocsPageV3Dto) GetDateUpdated() OptFloat64 {
-	return s.DateUpdated
-}
-
-// GetContent returns the value of Content.
-func (s *PublicDocsPageV3Dto) GetContent() string {
-	return s.Content
-}
-
-// GetAvatar returns the value of Avatar.
-func (s *PublicDocsPageV3Dto) GetAvatar() OptPublicDocsAvatarDto {
-	return s.Avatar
-}
-
-// GetCreatorID returns the value of CreatorID.
-func (s *PublicDocsPageV3Dto) GetCreatorID() float64 {
-	return s.CreatorID
-}
-
-// GetDeleted returns the value of Deleted.
-func (s *PublicDocsPageV3Dto) GetDeleted() OptBool {
-	return s.Deleted
-}
-
-// GetDeletedBy returns the value of DeletedBy.
-func (s *PublicDocsPageV3Dto) GetDeletedBy() OptFloat64 {
-	return s.DeletedBy
-}
-
-// GetDateDeleted returns the value of DateDeleted.
-func (s *PublicDocsPageV3Dto) GetDateDeleted() OptFloat64 {
-	return s.DateDeleted
-}
-
-// GetDateEdited returns the value of DateEdited.
-func (s *PublicDocsPageV3Dto) GetDateEdited() OptFloat64 {
-	return s.DateEdited
-}
-
-// GetEditedBy returns the value of EditedBy.
-func (s *PublicDocsPageV3Dto) GetEditedBy() OptFloat64 {
-	return s.EditedBy
-}
-
-// GetArchived returns the value of Archived.
-func (s *PublicDocsPageV3Dto) GetArchived() OptBool {
-	return s.Archived
-}
-
-// GetArchivedBy returns the value of ArchivedBy.
-func (s *PublicDocsPageV3Dto) GetArchivedBy() OptFloat64 {
-	return s.ArchivedBy
-}
-
-// GetDateArchived returns the value of DateArchived.
-func (s *PublicDocsPageV3Dto) GetDateArchived() OptFloat64 {
-	return s.DateArchived
-}
-
-// GetAuthors returns the value of Authors.
-func (s *PublicDocsPageV3Dto) GetAuthors() []float64 {
-	return s.Authors
-}
-
-// GetContributors returns the value of Contributors.
-func (s *PublicDocsPageV3Dto) GetContributors() []float64 {
-	return s.Contributors
-}
-
-// GetCover returns the value of Cover.
-func (s *PublicDocsPageV3Dto) GetCover() OptPublicDocsPageCoverDto {
-	return s.Cover
-}
-
-// GetProtected returns the value of Protected.
-func (s *PublicDocsPageV3Dto) GetProtected() OptBool {
-	return s.Protected
-}
-
-// GetProtectedBy returns the value of ProtectedBy.
-func (s *PublicDocsPageV3Dto) GetProtectedBy() OptFloat64 {
-	return s.ProtectedBy
-}
-
-// GetProtectedNote returns the value of ProtectedNote.
-func (s *PublicDocsPageV3Dto) GetProtectedNote() OptString {
-	return s.ProtectedNote
-}
-
-// GetPresentationDetails returns the value of PresentationDetails.
-func (s *PublicDocsPageV3Dto) GetPresentationDetails() OptPublicDocsPresentationDetailsDto {
-	return s.PresentationDetails
-}
-
-// SetID sets the value of ID.
-func (s *PublicDocsPageV3Dto) SetID(val string) {
-	s.ID = val
-}
-
-// SetDocID sets the value of DocID.
-func (s *PublicDocsPageV3Dto) SetDocID(val string) {
-	s.DocID = val
-}
-
-// SetParentPageID sets the value of ParentPageID.
-func (s *PublicDocsPageV3Dto) SetParentPageID(val OptString) {
-	s.ParentPageID = val
-}
-
-// SetWorkspaceID sets the value of WorkspaceID.
-func (s *PublicDocsPageV3Dto) SetWorkspaceID(val float64) {
-	s.WorkspaceID = val
-}
-
-// SetName sets the value of Name.
-func (s *PublicDocsPageV3Dto) SetName(val string) {
-	s.Name = val
-}
-
-// SetPages sets the value of Pages.
-func (s *PublicDocsPageV3Dto) SetPages(val []PublicDocsPageV3Dto) {
-	s.Pages = val
-}
-
-// SetSubTitle sets the value of SubTitle.
-func (s *PublicDocsPageV3Dto) SetSubTitle(val OptString) {
-	s.SubTitle = val
-}
-
-// SetDateCreated sets the value of DateCreated.
-func (s *PublicDocsPageV3Dto) SetDateCreated(val float64) {
-	s.DateCreated = val
-}
-
-// SetDateUpdated sets the value of DateUpdated.
-func (s *PublicDocsPageV3Dto) SetDateUpdated(val OptFloat64) {
-	s.DateUpdated = val
-}
-
-// SetContent sets the value of Content.
-func (s *PublicDocsPageV3Dto) SetContent(val string) {
-	s.Content = val
-}
-
-// SetAvatar sets the value of Avatar.
-func (s *PublicDocsPageV3Dto) SetAvatar(val OptPublicDocsAvatarDto) {
-	s.Avatar = val
-}
-
-// SetCreatorID sets the value of CreatorID.
-func (s *PublicDocsPageV3Dto) SetCreatorID(val float64) {
-	s.CreatorID = val
-}
-
-// SetDeleted sets the value of Deleted.
-func (s *PublicDocsPageV3Dto) SetDeleted(val OptBool) {
-	s.Deleted = val
-}
-
-// SetDeletedBy sets the value of DeletedBy.
-func (s *PublicDocsPageV3Dto) SetDeletedBy(val OptFloat64) {
-	s.DeletedBy = val
-}
-
-// SetDateDeleted sets the value of DateDeleted.
-func (s *PublicDocsPageV3Dto) SetDateDeleted(val OptFloat64) {
-	s.DateDeleted = val
-}
-
-// SetDateEdited sets the value of DateEdited.
-func (s *PublicDocsPageV3Dto) SetDateEdited(val OptFloat64) {
-	s.DateEdited = val
-}
-
-// SetEditedBy sets the value of EditedBy.
-func (s *PublicDocsPageV3Dto) SetEditedBy(val OptFloat64) {
-	s.EditedBy = val
-}
-
-// SetArchived sets the value of Archived.
-func (s *PublicDocsPageV3Dto) SetArchived(val OptBool) {
-	s.Archived = val
-}
-
-// SetArchivedBy sets the value of ArchivedBy.
-func (s *PublicDocsPageV3Dto) SetArchivedBy(val OptFloat64) {
-	s.ArchivedBy = val
-}
-
-// SetDateArchived sets the value of DateArchived.
-func (s *PublicDocsPageV3Dto) SetDateArchived(val OptFloat64) {
-	s.DateArchived = val
-}
-
-// SetAuthors sets the value of Authors.
-func (s *PublicDocsPageV3Dto) SetAuthors(val []float64) {
-	s.Authors = val
-}
-
-// SetContributors sets the value of Contributors.
-func (s *PublicDocsPageV3Dto) SetContributors(val []float64) {
-	s.Contributors = val
-}
-
-// SetCover sets the value of Cover.
-func (s *PublicDocsPageV3Dto) SetCover(val OptPublicDocsPageCoverDto) {
-	s.Cover = val
-}
-
-// SetProtected sets the value of Protected.
-func (s *PublicDocsPageV3Dto) SetProtected(val OptBool) {
-	s.Protected = val
-}
-
-// SetProtectedBy sets the value of ProtectedBy.
-func (s *PublicDocsPageV3Dto) SetProtectedBy(val OptFloat64) {
-	s.ProtectedBy = val
-}
-
-// SetProtectedNote sets the value of ProtectedNote.
-func (s *PublicDocsPageV3Dto) SetProtectedNote(val OptString) {
-	s.ProtectedNote = val
-}
-
-// SetPresentationDetails sets the value of PresentationDetails.
-func (s *PublicDocsPageV3Dto) SetPresentationDetails(val OptPublicDocsPresentationDetailsDto) {
-	s.PresentationDetails = val
-}
-
-func (*PublicDocsPageV3Dto) getPagePublicRes() {}
-
 // Ref: #/components/schemas/PublicDocsPageV3ReferenceDto
 type PublicDocsPageV3ReferenceDto struct {
-	ID           string                         `json:"id"`
-	DocID        string                         `json:"doc_id"`
-	ParentPageID OptString                      `json:"parent_page_id"`
-	WorkspaceID  float64                        `json:"workspace_id"`
-	Name         string                         `json:"name"`
-	Pages        []PublicDocsPageV3ReferenceDto `json:"pages"`
-}
-
-// GetID returns the value of ID.
-func (s *PublicDocsPageV3ReferenceDto) GetID() string {
-	return s.ID
+	// The ID of the Doc the Page belongs to.
+	DocID string `json:"doc_id"`
+	// The ID of the Page.
+	ID string `json:"id"`
+	// The title of the Page.
+	Name string `json:"name"`
+	// Subpages nested directly under this Page, recursively, up to the requested depth.
+	Pages []PublicDocsPageV3ReferenceDto `json:"pages"`
+	// The ID of the Page this Page nests under. Null for a top-level Page in the Doc.
+	ParentPageID OptNilString `json:"parent_page_id"`
+	// The ID of the Workspace that owns the Doc.
+	WorkspaceID float64 `json:"workspace_id"`
 }
 
 // GetDocID returns the value of DocID.
@@ -10161,14 +16661,9 @@ func (s *PublicDocsPageV3ReferenceDto) GetDocID() string {
 	return s.DocID
 }
 
-// GetParentPageID returns the value of ParentPageID.
-func (s *PublicDocsPageV3ReferenceDto) GetParentPageID() OptString {
-	return s.ParentPageID
-}
-
-// GetWorkspaceID returns the value of WorkspaceID.
-func (s *PublicDocsPageV3ReferenceDto) GetWorkspaceID() float64 {
-	return s.WorkspaceID
+// GetID returns the value of ID.
+func (s *PublicDocsPageV3ReferenceDto) GetID() string {
+	return s.ID
 }
 
 // GetName returns the value of Name.
@@ -10181,9 +16676,14 @@ func (s *PublicDocsPageV3ReferenceDto) GetPages() []PublicDocsPageV3ReferenceDto
 	return s.Pages
 }
 
-// SetID sets the value of ID.
-func (s *PublicDocsPageV3ReferenceDto) SetID(val string) {
-	s.ID = val
+// GetParentPageID returns the value of ParentPageID.
+func (s *PublicDocsPageV3ReferenceDto) GetParentPageID() OptNilString {
+	return s.ParentPageID
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *PublicDocsPageV3ReferenceDto) GetWorkspaceID() float64 {
+	return s.WorkspaceID
 }
 
 // SetDocID sets the value of DocID.
@@ -10191,14 +16691,9 @@ func (s *PublicDocsPageV3ReferenceDto) SetDocID(val string) {
 	s.DocID = val
 }
 
-// SetParentPageID sets the value of ParentPageID.
-func (s *PublicDocsPageV3ReferenceDto) SetParentPageID(val OptString) {
-	s.ParentPageID = val
-}
-
-// SetWorkspaceID sets the value of WorkspaceID.
-func (s *PublicDocsPageV3ReferenceDto) SetWorkspaceID(val float64) {
-	s.WorkspaceID = val
+// SetID sets the value of ID.
+func (s *PublicDocsPageV3ReferenceDto) SetID(val string) {
+	s.ID = val
 }
 
 // SetName sets the value of Name.
@@ -10211,12 +16706,23 @@ func (s *PublicDocsPageV3ReferenceDto) SetPages(val []PublicDocsPageV3ReferenceD
 	s.Pages = val
 }
 
+// SetParentPageID sets the value of ParentPageID.
+func (s *PublicDocsPageV3ReferenceDto) SetParentPageID(val OptNilString) {
+	s.ParentPageID = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *PublicDocsPageV3ReferenceDto) SetWorkspaceID(val float64) {
+	s.WorkspaceID = val
+}
+
 // Ref: #/components/schemas/PublicDocsParentDto
 type PublicDocsParentDto struct {
+	// The ID of the parent object. Its format follows the parent `type`.
 	ID string `json:"id"`
-	// The parent Doc type. Use `4` for Space, `5` for Folder, `6` for List, `7` for Everything, and `12`
-	// for Workspace.
-	Type float64 `json:"type"`
+	// The numeric code of the parent type: `1` TASK, `4` SPACE, `5` FOLDER, `6` LIST, `7` EVERYTHING for
+	// the Workspace Everything view, and `12` WORKSPACE for a Doc with no parent.
+	Type PublicDocsParentDtoType `json:"type"`
 }
 
 // GetID returns the value of ID.
@@ -10225,7 +16731,7 @@ func (s *PublicDocsParentDto) GetID() string {
 }
 
 // GetType returns the value of Type.
-func (s *PublicDocsParentDto) GetType() float64 {
+func (s *PublicDocsParentDto) GetType() PublicDocsParentDtoType {
 	return s.Type
 }
 
@@ -10235,13 +16741,42 @@ func (s *PublicDocsParentDto) SetID(val string) {
 }
 
 // SetType sets the value of Type.
-func (s *PublicDocsParentDto) SetType(val float64) {
+func (s *PublicDocsParentDto) SetType(val PublicDocsParentDtoType) {
 	s.Type = val
+}
+
+// The numeric code of the parent type: `1` TASK, `4` SPACE, `5` FOLDER, `6` LIST, `7` EVERYTHING for
+// the Workspace Everything view, and `12` WORKSPACE for a Doc with no parent.
+type PublicDocsParentDtoType int
+
+const (
+	PublicDocsParentDtoType1  PublicDocsParentDtoType = 1
+	PublicDocsParentDtoType4  PublicDocsParentDtoType = 4
+	PublicDocsParentDtoType5  PublicDocsParentDtoType = 5
+	PublicDocsParentDtoType6  PublicDocsParentDtoType = 6
+	PublicDocsParentDtoType7  PublicDocsParentDtoType = 7
+	PublicDocsParentDtoType12 PublicDocsParentDtoType = 12
+)
+
+// AllValues returns all PublicDocsParentDtoType values.
+func (PublicDocsParentDtoType) AllValues() []PublicDocsParentDtoType {
+	return []PublicDocsParentDtoType{
+		PublicDocsParentDtoType1,
+		PublicDocsParentDtoType4,
+		PublicDocsParentDtoType5,
+		PublicDocsParentDtoType6,
+		PublicDocsParentDtoType7,
+		PublicDocsParentDtoType12,
+	}
 }
 
 // Ref: #/components/schemas/PublicDocsPositionDto
 type PublicDocsPositionDto struct {
+	// Horizontal focal point, as a percentage of the image width scaled by 1,000,000: 0 (left edge) to
+	// 100000000 (right edge).
 	X float64 `json:"x"`
+	// Vertical focal point, as a percentage of the image height scaled by 1,000,000: 0 (top edge) to
+	// 100000000 (bottom edge).
 	Y float64 `json:"y"`
 }
 
@@ -10267,26 +16802,47 @@ func (s *PublicDocsPositionDto) SetY(val float64) {
 
 // Ref: #/components/schemas/PublicDocsPresentationDetailsDto
 type PublicDocsPresentationDetailsDto struct {
-	Font                     OptString  `json:"font"`
-	FontSize                 OptFloat64 `json:"font_size"`
-	LineHeight               OptFloat64 `json:"line_height"`
-	PageWidth                OptFloat64 `json:"page_width"`
-	ParagraphSpacing         OptFloat64 `json:"paragraph_spacing"`
-	ShowAuthorHeader         OptBool    `json:"show_author_header"`
-	ShowContributorHeader    OptBool    `json:"show_contributor_header"`
-	ShowCoverHeader          OptBool    `json:"show_cover_header"`
-	ShowDateHeader           OptBool    `json:"show_date_header"`
-	ShowPageOutline          OptBool    `json:"show_page_outline"`
-	ShowSubPages             OptBool    `json:"show_sub_pages"`
-	SubPageSize              OptString  `json:"sub_page_size"`
-	ShowSubTitleHeader       OptBool    `json:"show_sub_title_header"`
-	ShowTitleIconHeader      OptBool    `json:"show_title_icon_header"`
-	ShowRelationships        OptBool    `json:"show_relationships"`
-	ShowRelationshipsCompact OptBool    `json:"show_relationships_compact"`
-	ShowSubPagesAuthor       OptBool    `json:"show_sub_pages_author"`
-	ShowSubPagesThumbnail    OptBool    `json:"show_sub_pages_thumbnail"`
-	ShowSubPagesCompact      OptBool    `json:"show_sub_pages_compact"`
-	SubPagesStyle            OptString  `json:"sub_pages_style"`
+	// Font family token for body text; the app writes `sans`, `serif` or `mono`.
+	Font OptString `json:"font"`
+	// Body text size, as a scale factor relative to the default; the app writes 0.875, 1 (default) or
+	// 1.125.
+	FontSize OptFloat64 `json:"font_size"`
+	// Line height, as a multiple of the font size.
+	LineHeight OptFloat64 `json:"line_height"`
+	// Width of the text column, as a scale token; the app writes 24, 45 (default), 58 or 72.
+	PageWidth OptFloat64 `json:"page_width"`
+	// Extra spacing between paragraphs, as a scale factor; the app default is 0.
+	ParagraphSpacing OptFloat64 `json:"paragraph_spacing"`
+	// Whether to show the author in the Page header.
+	ShowAuthorHeader OptBool `json:"show_author_header"`
+	// Whether to show the list of contributors in the Page header.
+	ShowContributorHeader OptBool `json:"show_contributor_header"`
+	// Whether to show the cover image above the Page header.
+	ShowCoverHeader OptBool `json:"show_cover_header"`
+	// Whether to show the last-updated date in the Page header.
+	ShowDateHeader OptBool `json:"show_date_header"`
+	// Whether to show the table of contents built from the Page headings.
+	ShowPageOutline OptBool `json:"show_page_outline"`
+	// Whether to show the tasks and Docs related to this Page.
+	ShowRelationships OptBool `json:"show_relationships"`
+	// Whether to render the relationships section in its compact form.
+	ShowRelationshipsCompact OptBool `json:"show_relationships_compact"`
+	// Whether to list the Page subpages at the bottom of the Page.
+	ShowSubPages OptBool `json:"show_sub_pages"`
+	// Whether to show each subpage author on its card.
+	ShowSubPagesAuthor OptBool `json:"show_sub_pages_author"`
+	// Whether to render the subpage list in its compact form.
+	ShowSubPagesCompact OptBool `json:"show_sub_pages_compact"`
+	// Whether to show a content thumbnail on each subpage card.
+	ShowSubPagesThumbnail OptBool `json:"show_sub_pages_thumbnail"`
+	// Whether to show the Page subtitle under its title.
+	ShowSubTitleHeader OptBool `json:"show_sub_title_header"`
+	// Whether to show the Page icon next to its title.
+	ShowTitleIconHeader OptBool `json:"show_title_icon_header"`
+	// Size of the subpage cards. An opaque token defined by the client and stored verbatim.
+	SubPageSize OptString `json:"sub_page_size"`
+	// Layout of the subpage list. An opaque token defined by the client and stored verbatim.
+	SubPagesStyle OptString `json:"sub_pages_style"`
 }
 
 // GetFont returns the value of Font.
@@ -10339,14 +16895,34 @@ func (s *PublicDocsPresentationDetailsDto) GetShowPageOutline() OptBool {
 	return s.ShowPageOutline
 }
 
+// GetShowRelationships returns the value of ShowRelationships.
+func (s *PublicDocsPresentationDetailsDto) GetShowRelationships() OptBool {
+	return s.ShowRelationships
+}
+
+// GetShowRelationshipsCompact returns the value of ShowRelationshipsCompact.
+func (s *PublicDocsPresentationDetailsDto) GetShowRelationshipsCompact() OptBool {
+	return s.ShowRelationshipsCompact
+}
+
 // GetShowSubPages returns the value of ShowSubPages.
 func (s *PublicDocsPresentationDetailsDto) GetShowSubPages() OptBool {
 	return s.ShowSubPages
 }
 
-// GetSubPageSize returns the value of SubPageSize.
-func (s *PublicDocsPresentationDetailsDto) GetSubPageSize() OptString {
-	return s.SubPageSize
+// GetShowSubPagesAuthor returns the value of ShowSubPagesAuthor.
+func (s *PublicDocsPresentationDetailsDto) GetShowSubPagesAuthor() OptBool {
+	return s.ShowSubPagesAuthor
+}
+
+// GetShowSubPagesCompact returns the value of ShowSubPagesCompact.
+func (s *PublicDocsPresentationDetailsDto) GetShowSubPagesCompact() OptBool {
+	return s.ShowSubPagesCompact
+}
+
+// GetShowSubPagesThumbnail returns the value of ShowSubPagesThumbnail.
+func (s *PublicDocsPresentationDetailsDto) GetShowSubPagesThumbnail() OptBool {
+	return s.ShowSubPagesThumbnail
 }
 
 // GetShowSubTitleHeader returns the value of ShowSubTitleHeader.
@@ -10359,29 +16935,9 @@ func (s *PublicDocsPresentationDetailsDto) GetShowTitleIconHeader() OptBool {
 	return s.ShowTitleIconHeader
 }
 
-// GetShowRelationships returns the value of ShowRelationships.
-func (s *PublicDocsPresentationDetailsDto) GetShowRelationships() OptBool {
-	return s.ShowRelationships
-}
-
-// GetShowRelationshipsCompact returns the value of ShowRelationshipsCompact.
-func (s *PublicDocsPresentationDetailsDto) GetShowRelationshipsCompact() OptBool {
-	return s.ShowRelationshipsCompact
-}
-
-// GetShowSubPagesAuthor returns the value of ShowSubPagesAuthor.
-func (s *PublicDocsPresentationDetailsDto) GetShowSubPagesAuthor() OptBool {
-	return s.ShowSubPagesAuthor
-}
-
-// GetShowSubPagesThumbnail returns the value of ShowSubPagesThumbnail.
-func (s *PublicDocsPresentationDetailsDto) GetShowSubPagesThumbnail() OptBool {
-	return s.ShowSubPagesThumbnail
-}
-
-// GetShowSubPagesCompact returns the value of ShowSubPagesCompact.
-func (s *PublicDocsPresentationDetailsDto) GetShowSubPagesCompact() OptBool {
-	return s.ShowSubPagesCompact
+// GetSubPageSize returns the value of SubPageSize.
+func (s *PublicDocsPresentationDetailsDto) GetSubPageSize() OptString {
+	return s.SubPageSize
 }
 
 // GetSubPagesStyle returns the value of SubPagesStyle.
@@ -10439,14 +16995,34 @@ func (s *PublicDocsPresentationDetailsDto) SetShowPageOutline(val OptBool) {
 	s.ShowPageOutline = val
 }
 
+// SetShowRelationships sets the value of ShowRelationships.
+func (s *PublicDocsPresentationDetailsDto) SetShowRelationships(val OptBool) {
+	s.ShowRelationships = val
+}
+
+// SetShowRelationshipsCompact sets the value of ShowRelationshipsCompact.
+func (s *PublicDocsPresentationDetailsDto) SetShowRelationshipsCompact(val OptBool) {
+	s.ShowRelationshipsCompact = val
+}
+
 // SetShowSubPages sets the value of ShowSubPages.
 func (s *PublicDocsPresentationDetailsDto) SetShowSubPages(val OptBool) {
 	s.ShowSubPages = val
 }
 
-// SetSubPageSize sets the value of SubPageSize.
-func (s *PublicDocsPresentationDetailsDto) SetSubPageSize(val OptString) {
-	s.SubPageSize = val
+// SetShowSubPagesAuthor sets the value of ShowSubPagesAuthor.
+func (s *PublicDocsPresentationDetailsDto) SetShowSubPagesAuthor(val OptBool) {
+	s.ShowSubPagesAuthor = val
+}
+
+// SetShowSubPagesCompact sets the value of ShowSubPagesCompact.
+func (s *PublicDocsPresentationDetailsDto) SetShowSubPagesCompact(val OptBool) {
+	s.ShowSubPagesCompact = val
+}
+
+// SetShowSubPagesThumbnail sets the value of ShowSubPagesThumbnail.
+func (s *PublicDocsPresentationDetailsDto) SetShowSubPagesThumbnail(val OptBool) {
+	s.ShowSubPagesThumbnail = val
 }
 
 // SetShowSubTitleHeader sets the value of ShowSubTitleHeader.
@@ -10459,29 +17035,9 @@ func (s *PublicDocsPresentationDetailsDto) SetShowTitleIconHeader(val OptBool) {
 	s.ShowTitleIconHeader = val
 }
 
-// SetShowRelationships sets the value of ShowRelationships.
-func (s *PublicDocsPresentationDetailsDto) SetShowRelationships(val OptBool) {
-	s.ShowRelationships = val
-}
-
-// SetShowRelationshipsCompact sets the value of ShowRelationshipsCompact.
-func (s *PublicDocsPresentationDetailsDto) SetShowRelationshipsCompact(val OptBool) {
-	s.ShowRelationshipsCompact = val
-}
-
-// SetShowSubPagesAuthor sets the value of ShowSubPagesAuthor.
-func (s *PublicDocsPresentationDetailsDto) SetShowSubPagesAuthor(val OptBool) {
-	s.ShowSubPagesAuthor = val
-}
-
-// SetShowSubPagesThumbnail sets the value of ShowSubPagesThumbnail.
-func (s *PublicDocsPresentationDetailsDto) SetShowSubPagesThumbnail(val OptBool) {
-	s.ShowSubPagesThumbnail = val
-}
-
-// SetShowSubPagesCompact sets the value of ShowSubPagesCompact.
-func (s *PublicDocsPresentationDetailsDto) SetShowSubPagesCompact(val OptBool) {
-	s.ShowSubPagesCompact = val
+// SetSubPageSize sets the value of SubPageSize.
+func (s *PublicDocsPresentationDetailsDto) SetSubPageSize(val OptString) {
+	s.SubPageSize = val
 }
 
 // SetSubPagesStyle sets the value of SubPagesStyle.
@@ -10489,34 +17045,369 @@ func (s *PublicDocsPresentationDetailsDto) SetSubPagesStyle(val OptString) {
 	s.SubPagesStyle = val
 }
 
-// Ref: #/components/schemas/PublicDocsPublicCreatePageOptionsDto
-type PublicDocsPublicCreatePageOptionsDto struct {
-	// The ID of the parent page. If this is a root page in the Doc, `parent_page_id` will not be returned.
-	ParentPageID OptString `json:"parent_page_id"`
-	// The name of the new page.
-	Name OptString `json:"name"`
-	// The subtitle of the new page.
-	SubTitle OptString `json:"sub_title"`
-	// The content of the new page.
-	Content OptString `json:"content"`
-	// The format the page content is in. For example, `text/md` for markdown or `text/plain` for plain
-	// text.
-	ContentFormat OptPublicDocsPublicCreatePageOptionsDtoContentFormat `json:"content_format"`
+// Ref: #/components/schemas/PublicDocsPublicApiErrorResponse
+type PublicDocsPublicApiErrorResponse struct {
+	// The message describing the error.
+	Message string `json:"message"`
+	// The HTTP Status code for the error.
+	Status int `json:"status"`
+	// The time of the error (Unix epoch milliseconds timestamp).
+	Timestamp int `json:"timestamp"`
+	// Unique trace ID for tracking the request. Used for troubleshooting errors.
+	TraceID NilString `json:"trace_id"`
 }
 
-// GetParentPageID returns the value of ParentPageID.
-func (s *PublicDocsPublicCreatePageOptionsDto) GetParentPageID() OptString {
-	return s.ParentPageID
+// GetMessage returns the value of Message.
+func (s *PublicDocsPublicApiErrorResponse) GetMessage() string {
+	return s.Message
+}
+
+// GetStatus returns the value of Status.
+func (s *PublicDocsPublicApiErrorResponse) GetStatus() int {
+	return s.Status
+}
+
+// GetTimestamp returns the value of Timestamp.
+func (s *PublicDocsPublicApiErrorResponse) GetTimestamp() int {
+	return s.Timestamp
+}
+
+// GetTraceID returns the value of TraceID.
+func (s *PublicDocsPublicApiErrorResponse) GetTraceID() NilString {
+	return s.TraceID
+}
+
+// SetMessage sets the value of Message.
+func (s *PublicDocsPublicApiErrorResponse) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetStatus sets the value of Status.
+func (s *PublicDocsPublicApiErrorResponse) SetStatus(val int) {
+	s.Status = val
+}
+
+// SetTimestamp sets the value of Timestamp.
+func (s *PublicDocsPublicApiErrorResponse) SetTimestamp(val int) {
+	s.Timestamp = val
+}
+
+// SetTraceID sets the value of TraceID.
+func (s *PublicDocsPublicApiErrorResponse) SetTraceID(val NilString) {
+	s.TraceID = val
+}
+
+func (*PublicDocsPublicApiErrorResponse) getDocPagesPublicRes() {}
+func (*PublicDocsPublicApiErrorResponse) getPagePublicRes()     {}
+
+// Ref: #/components/schemas/PublicDocsPublicCreateDocOptionsDto
+type PublicDocsPublicCreateDocOptionsDto struct {
+	// Whether to create an empty first page along with the Doc. When false the Doc starts with no pages.
+	CreatePage OptBool `json:"create_page"`
+	// The name of the new Doc.
+	Name OptString `json:"name"`
+	// The parent of the new Doc in the hierarchy. Defaults to the Workspace Everything view.
+	Parent OptPublicDocsPublicCreateDocOptionsDtoParent `json:"parent"`
+	// Whether to grant every member of the Workspace access to the new Doc.
+	ShareWithTeam OptBool `json:"share_with_team"`
+	// Whether the Doc is pinned into the sidebar under its parent. Only valid for parents that render a
+	// sidebar entry.
+	SidebarView OptBool `json:"sidebar_view"`
+	// The kind of Doc to create: `STANDARD`, `WIKI` or `MEETING_NOTES`. The numeric code is also accepted.
+	Type OptPublicDocsPublicCreateDocOptionsDtoType `json:"type"`
+	// The visibility of the new Doc: `PUBLIC`, `PRIVATE`, `PERSONAL` or `HIDDEN`. Defaults to `PUBLIC`.
+	Visibility OptPublicDocsPublicCreateDocOptionsDtoVisibility `json:"visibility"`
+}
+
+// GetCreatePage returns the value of CreatePage.
+func (s *PublicDocsPublicCreateDocOptionsDto) GetCreatePage() OptBool {
+	return s.CreatePage
 }
 
 // GetName returns the value of Name.
-func (s *PublicDocsPublicCreatePageOptionsDto) GetName() OptString {
+func (s *PublicDocsPublicCreateDocOptionsDto) GetName() OptString {
 	return s.Name
 }
 
-// GetSubTitle returns the value of SubTitle.
-func (s *PublicDocsPublicCreatePageOptionsDto) GetSubTitle() OptString {
-	return s.SubTitle
+// GetParent returns the value of Parent.
+func (s *PublicDocsPublicCreateDocOptionsDto) GetParent() OptPublicDocsPublicCreateDocOptionsDtoParent {
+	return s.Parent
+}
+
+// GetShareWithTeam returns the value of ShareWithTeam.
+func (s *PublicDocsPublicCreateDocOptionsDto) GetShareWithTeam() OptBool {
+	return s.ShareWithTeam
+}
+
+// GetSidebarView returns the value of SidebarView.
+func (s *PublicDocsPublicCreateDocOptionsDto) GetSidebarView() OptBool {
+	return s.SidebarView
+}
+
+// GetType returns the value of Type.
+func (s *PublicDocsPublicCreateDocOptionsDto) GetType() OptPublicDocsPublicCreateDocOptionsDtoType {
+	return s.Type
+}
+
+// GetVisibility returns the value of Visibility.
+func (s *PublicDocsPublicCreateDocOptionsDto) GetVisibility() OptPublicDocsPublicCreateDocOptionsDtoVisibility {
+	return s.Visibility
+}
+
+// SetCreatePage sets the value of CreatePage.
+func (s *PublicDocsPublicCreateDocOptionsDto) SetCreatePage(val OptBool) {
+	s.CreatePage = val
+}
+
+// SetName sets the value of Name.
+func (s *PublicDocsPublicCreateDocOptionsDto) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetParent sets the value of Parent.
+func (s *PublicDocsPublicCreateDocOptionsDto) SetParent(val OptPublicDocsPublicCreateDocOptionsDtoParent) {
+	s.Parent = val
+}
+
+// SetShareWithTeam sets the value of ShareWithTeam.
+func (s *PublicDocsPublicCreateDocOptionsDto) SetShareWithTeam(val OptBool) {
+	s.ShareWithTeam = val
+}
+
+// SetSidebarView sets the value of SidebarView.
+func (s *PublicDocsPublicCreateDocOptionsDto) SetSidebarView(val OptBool) {
+	s.SidebarView = val
+}
+
+// SetType sets the value of Type.
+func (s *PublicDocsPublicCreateDocOptionsDto) SetType(val OptPublicDocsPublicCreateDocOptionsDtoType) {
+	s.Type = val
+}
+
+// SetVisibility sets the value of Visibility.
+func (s *PublicDocsPublicCreateDocOptionsDto) SetVisibility(val OptPublicDocsPublicCreateDocOptionsDtoVisibility) {
+	s.Visibility = val
+}
+
+// Merged schema.
+type PublicDocsPublicCreateDocOptionsDtoParent struct {
+	// The ID of the parent object. Its format follows the parent `type`.
+	ID string `json:"id"`
+	// The type of the parent object the `id` refers to: `TASK`, `SPACE`, `FOLDER`, `LIST`, `EVERYTHING`
+	// for the Workspace Everything view, or `WORKSPACE` for a Doc with no parent. The numeric code a
+	// response returns is also accepted.
+	Type PublicDocsPublicCreateDocOptionsDtoParentType `json:"type"`
+}
+
+// GetID returns the value of ID.
+func (s *PublicDocsPublicCreateDocOptionsDtoParent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *PublicDocsPublicCreateDocOptionsDtoParent) GetType() PublicDocsPublicCreateDocOptionsDtoParentType {
+	return s.Type
+}
+
+// SetID sets the value of ID.
+func (s *PublicDocsPublicCreateDocOptionsDtoParent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *PublicDocsPublicCreateDocOptionsDtoParent) SetType(val PublicDocsPublicCreateDocOptionsDtoParentType) {
+	s.Type = val
+}
+
+// The type of the parent object the `id` refers to: `TASK`, `SPACE`, `FOLDER`, `LIST`, `EVERYTHING`
+// for the Workspace Everything view, or `WORKSPACE` for a Doc with no parent. The numeric code a
+// response returns is also accepted.
+type PublicDocsPublicCreateDocOptionsDtoParentType string
+
+const (
+	PublicDocsPublicCreateDocOptionsDtoParentTypeTASK       PublicDocsPublicCreateDocOptionsDtoParentType = "TASK"
+	PublicDocsPublicCreateDocOptionsDtoParentTypeSPACE      PublicDocsPublicCreateDocOptionsDtoParentType = "SPACE"
+	PublicDocsPublicCreateDocOptionsDtoParentTypeFOLDER     PublicDocsPublicCreateDocOptionsDtoParentType = "FOLDER"
+	PublicDocsPublicCreateDocOptionsDtoParentTypeLIST       PublicDocsPublicCreateDocOptionsDtoParentType = "LIST"
+	PublicDocsPublicCreateDocOptionsDtoParentTypeEVERYTHING PublicDocsPublicCreateDocOptionsDtoParentType = "EVERYTHING"
+	PublicDocsPublicCreateDocOptionsDtoParentTypeWORKSPACE  PublicDocsPublicCreateDocOptionsDtoParentType = "WORKSPACE"
+)
+
+// AllValues returns all PublicDocsPublicCreateDocOptionsDtoParentType values.
+func (PublicDocsPublicCreateDocOptionsDtoParentType) AllValues() []PublicDocsPublicCreateDocOptionsDtoParentType {
+	return []PublicDocsPublicCreateDocOptionsDtoParentType{
+		PublicDocsPublicCreateDocOptionsDtoParentTypeTASK,
+		PublicDocsPublicCreateDocOptionsDtoParentTypeSPACE,
+		PublicDocsPublicCreateDocOptionsDtoParentTypeFOLDER,
+		PublicDocsPublicCreateDocOptionsDtoParentTypeLIST,
+		PublicDocsPublicCreateDocOptionsDtoParentTypeEVERYTHING,
+		PublicDocsPublicCreateDocOptionsDtoParentTypeWORKSPACE,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PublicDocsPublicCreateDocOptionsDtoParentType) MarshalText() ([]byte, error) {
+	switch s {
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeTASK:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeSPACE:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeFOLDER:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeLIST:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeEVERYTHING:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeWORKSPACE:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PublicDocsPublicCreateDocOptionsDtoParentType) UnmarshalText(data []byte) error {
+	switch PublicDocsPublicCreateDocOptionsDtoParentType(data) {
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeTASK:
+		*s = PublicDocsPublicCreateDocOptionsDtoParentTypeTASK
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeSPACE:
+		*s = PublicDocsPublicCreateDocOptionsDtoParentTypeSPACE
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeFOLDER:
+		*s = PublicDocsPublicCreateDocOptionsDtoParentTypeFOLDER
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeLIST:
+		*s = PublicDocsPublicCreateDocOptionsDtoParentTypeLIST
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeEVERYTHING:
+		*s = PublicDocsPublicCreateDocOptionsDtoParentTypeEVERYTHING
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoParentTypeWORKSPACE:
+		*s = PublicDocsPublicCreateDocOptionsDtoParentTypeWORKSPACE
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The kind of Doc to create: `STANDARD`, `WIKI` or `MEETING_NOTES`. The numeric code is also accepted.
+type PublicDocsPublicCreateDocOptionsDtoType string
+
+const (
+	PublicDocsPublicCreateDocOptionsDtoTypeSTANDARD     PublicDocsPublicCreateDocOptionsDtoType = "STANDARD"
+	PublicDocsPublicCreateDocOptionsDtoTypeWIKI         PublicDocsPublicCreateDocOptionsDtoType = "WIKI"
+	PublicDocsPublicCreateDocOptionsDtoTypeMEETINGNOTES PublicDocsPublicCreateDocOptionsDtoType = "MEETING_NOTES"
+)
+
+// AllValues returns all PublicDocsPublicCreateDocOptionsDtoType values.
+func (PublicDocsPublicCreateDocOptionsDtoType) AllValues() []PublicDocsPublicCreateDocOptionsDtoType {
+	return []PublicDocsPublicCreateDocOptionsDtoType{
+		PublicDocsPublicCreateDocOptionsDtoTypeSTANDARD,
+		PublicDocsPublicCreateDocOptionsDtoTypeWIKI,
+		PublicDocsPublicCreateDocOptionsDtoTypeMEETINGNOTES,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PublicDocsPublicCreateDocOptionsDtoType) MarshalText() ([]byte, error) {
+	switch s {
+	case PublicDocsPublicCreateDocOptionsDtoTypeSTANDARD:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoTypeWIKI:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoTypeMEETINGNOTES:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PublicDocsPublicCreateDocOptionsDtoType) UnmarshalText(data []byte) error {
+	switch PublicDocsPublicCreateDocOptionsDtoType(data) {
+	case PublicDocsPublicCreateDocOptionsDtoTypeSTANDARD:
+		*s = PublicDocsPublicCreateDocOptionsDtoTypeSTANDARD
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoTypeWIKI:
+		*s = PublicDocsPublicCreateDocOptionsDtoTypeWIKI
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoTypeMEETINGNOTES:
+		*s = PublicDocsPublicCreateDocOptionsDtoTypeMEETINGNOTES
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The visibility of the new Doc: `PUBLIC`, `PRIVATE`, `PERSONAL` or `HIDDEN`. Defaults to `PUBLIC`.
+type PublicDocsPublicCreateDocOptionsDtoVisibility string
+
+const (
+	PublicDocsPublicCreateDocOptionsDtoVisibilityPUBLIC   PublicDocsPublicCreateDocOptionsDtoVisibility = "PUBLIC"
+	PublicDocsPublicCreateDocOptionsDtoVisibilityPRIVATE  PublicDocsPublicCreateDocOptionsDtoVisibility = "PRIVATE"
+	PublicDocsPublicCreateDocOptionsDtoVisibilityPERSONAL PublicDocsPublicCreateDocOptionsDtoVisibility = "PERSONAL"
+	PublicDocsPublicCreateDocOptionsDtoVisibilityHIDDEN   PublicDocsPublicCreateDocOptionsDtoVisibility = "HIDDEN"
+)
+
+// AllValues returns all PublicDocsPublicCreateDocOptionsDtoVisibility values.
+func (PublicDocsPublicCreateDocOptionsDtoVisibility) AllValues() []PublicDocsPublicCreateDocOptionsDtoVisibility {
+	return []PublicDocsPublicCreateDocOptionsDtoVisibility{
+		PublicDocsPublicCreateDocOptionsDtoVisibilityPUBLIC,
+		PublicDocsPublicCreateDocOptionsDtoVisibilityPRIVATE,
+		PublicDocsPublicCreateDocOptionsDtoVisibilityPERSONAL,
+		PublicDocsPublicCreateDocOptionsDtoVisibilityHIDDEN,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PublicDocsPublicCreateDocOptionsDtoVisibility) MarshalText() ([]byte, error) {
+	switch s {
+	case PublicDocsPublicCreateDocOptionsDtoVisibilityPUBLIC:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoVisibilityPRIVATE:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoVisibilityPERSONAL:
+		return []byte(s), nil
+	case PublicDocsPublicCreateDocOptionsDtoVisibilityHIDDEN:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PublicDocsPublicCreateDocOptionsDtoVisibility) UnmarshalText(data []byte) error {
+	switch PublicDocsPublicCreateDocOptionsDtoVisibility(data) {
+	case PublicDocsPublicCreateDocOptionsDtoVisibilityPUBLIC:
+		*s = PublicDocsPublicCreateDocOptionsDtoVisibilityPUBLIC
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoVisibilityPRIVATE:
+		*s = PublicDocsPublicCreateDocOptionsDtoVisibilityPRIVATE
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoVisibilityPERSONAL:
+		*s = PublicDocsPublicCreateDocOptionsDtoVisibilityPERSONAL
+		return nil
+	case PublicDocsPublicCreateDocOptionsDtoVisibilityHIDDEN:
+		*s = PublicDocsPublicCreateDocOptionsDtoVisibilityHIDDEN
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/PublicDocsPublicCreatePageOptionsDto
+type PublicDocsPublicCreatePageOptionsDto struct {
+	// The content of the new page.
+	Content OptString `json:"content"`
+	// The format the page content is in: `text/md` for Markdown or `text/plain` for plain text.
+	ContentFormat OptPublicDocsPublicCreatePageOptionsDtoContentFormat `json:"content_format"`
+	// The name of the new page.
+	Name OptString `json:"name"`
+	// The ID of the parent page (none if this will be a root page in the Doc).
+	ParentPageID OptString `json:"parent_page_id"`
+	// The subtitle shown under the new page name.
+	SubTitle OptString `json:"sub_title"`
 }
 
 // GetContent returns the value of Content.
@@ -10529,19 +17420,19 @@ func (s *PublicDocsPublicCreatePageOptionsDto) GetContentFormat() OptPublicDocsP
 	return s.ContentFormat
 }
 
-// SetParentPageID sets the value of ParentPageID.
-func (s *PublicDocsPublicCreatePageOptionsDto) SetParentPageID(val OptString) {
-	s.ParentPageID = val
+// GetName returns the value of Name.
+func (s *PublicDocsPublicCreatePageOptionsDto) GetName() OptString {
+	return s.Name
 }
 
-// SetName sets the value of Name.
-func (s *PublicDocsPublicCreatePageOptionsDto) SetName(val OptString) {
-	s.Name = val
+// GetParentPageID returns the value of ParentPageID.
+func (s *PublicDocsPublicCreatePageOptionsDto) GetParentPageID() OptString {
+	return s.ParentPageID
 }
 
-// SetSubTitle sets the value of SubTitle.
-func (s *PublicDocsPublicCreatePageOptionsDto) SetSubTitle(val OptString) {
-	s.SubTitle = val
+// GetSubTitle returns the value of SubTitle.
+func (s *PublicDocsPublicCreatePageOptionsDto) GetSubTitle() OptString {
+	return s.SubTitle
 }
 
 // SetContent sets the value of Content.
@@ -10554,8 +17445,22 @@ func (s *PublicDocsPublicCreatePageOptionsDto) SetContentFormat(val OptPublicDoc
 	s.ContentFormat = val
 }
 
-// The format the page content is in. For example, `text/md` for markdown or `text/plain` for plain
-// text.
+// SetName sets the value of Name.
+func (s *PublicDocsPublicCreatePageOptionsDto) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetParentPageID sets the value of ParentPageID.
+func (s *PublicDocsPublicCreatePageOptionsDto) SetParentPageID(val OptString) {
+	s.ParentPageID = val
+}
+
+// SetSubTitle sets the value of SubTitle.
+func (s *PublicDocsPublicCreatePageOptionsDto) SetSubTitle(val OptString) {
+	s.SubTitle = val
+}
+
+// The format the page content is in: `text/md` for Markdown or `text/plain` for plain text.
 type PublicDocsPublicCreatePageOptionsDtoContentFormat string
 
 const (
@@ -10599,27 +17504,30 @@ func (s *PublicDocsPublicCreatePageOptionsDtoContentFormat) UnmarshalText(data [
 
 // Ref: #/components/schemas/PublicDocsPublicEditPageOptionsDto
 type PublicDocsPublicEditPageOptionsDto struct {
-	// The updated name of the page.
-	Name OptString `json:"name"`
-	// The updateds ubtitle of the page.
-	SubTitle OptString `json:"sub_title"`
+	// Whether the Page is archived. Sending false un-archives it.
+	Archived OptBool `json:"archived"`
 	// The updated content of the page.
 	Content OptString `json:"content"`
-	// The strategy for updating content on the page. For example, `replace`, `append`, or `prepend`.
+	// The strategy for updating content on the page: `replace` overwrites it, `append` adds to the end and
+	// `prepend` adds to the start.
 	ContentEditMode OptPublicDocsPublicEditPageOptionsDtoContentEditMode `json:"content_edit_mode"`
-	// The format the page content is in. For example, `text/md` for markdown or `text/plain` for plain
-	// text.
+	// The format the page content is in: `text/md` for Markdown or `text/plain` for plain text.
 	ContentFormat OptPublicDocsPublicEditPageOptionsDtoContentFormat `json:"content_format"`
+	// The updated name of the page. A new name longer than 1024 characters is rejected; resending the
+	// current name is always accepted.
+	Name OptString `json:"name"`
+	// Move the page under this parent page within the same doc. Use null to move to the doc root.
+	ParentPageID OptNilString `json:"parent_page_id"`
+	// Move the Page to this position among its siblings (0-based index).
+	Position OptFloat64 `json:"position"`
+	// The updated subtitle shown under the page name. A new subtitle longer than 1024 characters is
+	// rejected; resending the current subtitle is always accepted.
+	SubTitle OptString `json:"sub_title"`
 }
 
-// GetName returns the value of Name.
-func (s *PublicDocsPublicEditPageOptionsDto) GetName() OptString {
-	return s.Name
-}
-
-// GetSubTitle returns the value of SubTitle.
-func (s *PublicDocsPublicEditPageOptionsDto) GetSubTitle() OptString {
-	return s.SubTitle
+// GetArchived returns the value of Archived.
+func (s *PublicDocsPublicEditPageOptionsDto) GetArchived() OptBool {
+	return s.Archived
 }
 
 // GetContent returns the value of Content.
@@ -10637,14 +17545,29 @@ func (s *PublicDocsPublicEditPageOptionsDto) GetContentFormat() OptPublicDocsPub
 	return s.ContentFormat
 }
 
-// SetName sets the value of Name.
-func (s *PublicDocsPublicEditPageOptionsDto) SetName(val OptString) {
-	s.Name = val
+// GetName returns the value of Name.
+func (s *PublicDocsPublicEditPageOptionsDto) GetName() OptString {
+	return s.Name
 }
 
-// SetSubTitle sets the value of SubTitle.
-func (s *PublicDocsPublicEditPageOptionsDto) SetSubTitle(val OptString) {
-	s.SubTitle = val
+// GetParentPageID returns the value of ParentPageID.
+func (s *PublicDocsPublicEditPageOptionsDto) GetParentPageID() OptNilString {
+	return s.ParentPageID
+}
+
+// GetPosition returns the value of Position.
+func (s *PublicDocsPublicEditPageOptionsDto) GetPosition() OptFloat64 {
+	return s.Position
+}
+
+// GetSubTitle returns the value of SubTitle.
+func (s *PublicDocsPublicEditPageOptionsDto) GetSubTitle() OptString {
+	return s.SubTitle
+}
+
+// SetArchived sets the value of Archived.
+func (s *PublicDocsPublicEditPageOptionsDto) SetArchived(val OptBool) {
+	s.Archived = val
 }
 
 // SetContent sets the value of Content.
@@ -10662,7 +17585,28 @@ func (s *PublicDocsPublicEditPageOptionsDto) SetContentFormat(val OptPublicDocsP
 	s.ContentFormat = val
 }
 
-// The strategy for updating content on the page. For example, `replace`, `append`, or `prepend`.
+// SetName sets the value of Name.
+func (s *PublicDocsPublicEditPageOptionsDto) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetParentPageID sets the value of ParentPageID.
+func (s *PublicDocsPublicEditPageOptionsDto) SetParentPageID(val OptNilString) {
+	s.ParentPageID = val
+}
+
+// SetPosition sets the value of Position.
+func (s *PublicDocsPublicEditPageOptionsDto) SetPosition(val OptFloat64) {
+	s.Position = val
+}
+
+// SetSubTitle sets the value of SubTitle.
+func (s *PublicDocsPublicEditPageOptionsDto) SetSubTitle(val OptString) {
+	s.SubTitle = val
+}
+
+// The strategy for updating content on the page: `replace` overwrites it, `append` adds to the end and
+// `prepend` adds to the start.
 type PublicDocsPublicEditPageOptionsDtoContentEditMode string
 
 const (
@@ -10711,8 +17655,7 @@ func (s *PublicDocsPublicEditPageOptionsDtoContentEditMode) UnmarshalText(data [
 	}
 }
 
-// The format the page content is in. For example, `text/md` for markdown or `text/plain` for plain
-// text.
+// The format the page content is in: `text/md` for Markdown or `text/plain` for plain text.
 type PublicDocsPublicEditPageOptionsDtoContentFormat string
 
 const (
@@ -10754,23 +17697,407 @@ func (s *PublicDocsPublicEditPageOptionsDtoContentFormat) UnmarshalText(data []b
 	}
 }
 
+// Ref: #/components/schemas/PublicDocsPublicPageDto
+type PublicDocsPublicPageDto struct {
+	// Whether the Page is archived.
+	Archived OptBool `json:"archived"`
+	// The ID of the user who archived the Page.
+	ArchivedBy OptFloat64 `json:"archived_by"`
+	// IDs of the users credited as authors of the Page.
+	Authors []float64 `json:"authors"`
+	// The icon shown for the Page in the page tree.
+	Avatar OptPublicDocsAvatarDto `json:"avatar"`
+	// The Page body as a Quill delta serialized to JSON.
+	Content string `json:"content"`
+	// IDs of the users who have edited the Page without being credited as authors.
+	Contributors []float64 `json:"contributors"`
+	// The banner shown above the Page title.
+	Cover OptPublicDocsPageCoverDto `json:"cover"`
+	// The ID of the user who created the Page.
+	CreatorID float64 `json:"creator_id"`
+	// When the Page was archived, as a Unix timestamp in milliseconds.
+	DateArchived OptFloat64 `json:"date_archived"`
+	// When the Page was created, as a Unix timestamp in milliseconds.
+	DateCreated float64 `json:"date_created"`
+	// When the Page was moved to trash, as a Unix timestamp in milliseconds.
+	DateDeleted OptFloat64 `json:"date_deleted"`
+	// When the Page content was last edited, as a Unix timestamp in milliseconds.
+	DateEdited OptFloat64 `json:"date_edited"`
+	// When the Page or any of its metadata last changed, as a Unix timestamp in milliseconds. See
+	// `date_edited` for content-only edits.
+	DateUpdated OptFloat64 `json:"date_updated"`
+	// Whether the Page is in the trash.
+	Deleted OptBool `json:"deleted"`
+	// The ID of the user who moved the Page to trash.
+	DeletedBy OptFloat64 `json:"deleted_by"`
+	// The ID of the Doc the Page belongs to.
+	DocID string `json:"doc_id"`
+	// The ID of the user who last edited the Page content.
+	EditedBy OptFloat64 `json:"edited_by"`
+	// IDs of the users following the Page for notifications.
+	Followers []float64 `json:"followers"`
+	// IDs of the User Groups following the Page for notifications.
+	GroupFollowers []string `json:"group_followers"`
+	// The ID of the Page.
+	ID string `json:"id"`
+	// The title of the Page.
+	Name string `json:"name"`
+	// Position of the Page amongst its siblings, as a 0-based index.
+	OrderIndex float64 `json:"order_index"`
+	// Subpages nested directly under this Page, recursively, up to the requested depth.
+	Pages []PublicDocsPublicPageDto `json:"pages"`
+	// The ID of the Page this Page nests under. Null for a top-level Page in the Doc.
+	ParentPageID OptNilString `json:"parent_page_id"`
+	// Layout and header settings for this Page, overriding the Doc `page_defaults`.
+	PresentationDetails OptPublicDocsPresentationDetailsDto `json:"presentation_details"`
+	// Whether the Page is locked against edits by anyone other than the person who locked it.
+	Protected OptBool `json:"protected"`
+	// The ID of the user who locked the Page.
+	ProtectedBy OptFloat64 `json:"protected_by"`
+	// The note the locking user left explaining why the Page is locked.
+	ProtectedNote OptString `json:"protected_note"`
+	// Secondary line shown under the Page title.
+	SubTitle OptString `json:"sub_title"`
+	// The ID of the Workspace that owns the Doc.
+	WorkspaceID float64 `json:"workspace_id"`
+}
+
+// GetArchived returns the value of Archived.
+func (s *PublicDocsPublicPageDto) GetArchived() OptBool {
+	return s.Archived
+}
+
+// GetArchivedBy returns the value of ArchivedBy.
+func (s *PublicDocsPublicPageDto) GetArchivedBy() OptFloat64 {
+	return s.ArchivedBy
+}
+
+// GetAuthors returns the value of Authors.
+func (s *PublicDocsPublicPageDto) GetAuthors() []float64 {
+	return s.Authors
+}
+
+// GetAvatar returns the value of Avatar.
+func (s *PublicDocsPublicPageDto) GetAvatar() OptPublicDocsAvatarDto {
+	return s.Avatar
+}
+
+// GetContent returns the value of Content.
+func (s *PublicDocsPublicPageDto) GetContent() string {
+	return s.Content
+}
+
+// GetContributors returns the value of Contributors.
+func (s *PublicDocsPublicPageDto) GetContributors() []float64 {
+	return s.Contributors
+}
+
+// GetCover returns the value of Cover.
+func (s *PublicDocsPublicPageDto) GetCover() OptPublicDocsPageCoverDto {
+	return s.Cover
+}
+
+// GetCreatorID returns the value of CreatorID.
+func (s *PublicDocsPublicPageDto) GetCreatorID() float64 {
+	return s.CreatorID
+}
+
+// GetDateArchived returns the value of DateArchived.
+func (s *PublicDocsPublicPageDto) GetDateArchived() OptFloat64 {
+	return s.DateArchived
+}
+
+// GetDateCreated returns the value of DateCreated.
+func (s *PublicDocsPublicPageDto) GetDateCreated() float64 {
+	return s.DateCreated
+}
+
+// GetDateDeleted returns the value of DateDeleted.
+func (s *PublicDocsPublicPageDto) GetDateDeleted() OptFloat64 {
+	return s.DateDeleted
+}
+
+// GetDateEdited returns the value of DateEdited.
+func (s *PublicDocsPublicPageDto) GetDateEdited() OptFloat64 {
+	return s.DateEdited
+}
+
+// GetDateUpdated returns the value of DateUpdated.
+func (s *PublicDocsPublicPageDto) GetDateUpdated() OptFloat64 {
+	return s.DateUpdated
+}
+
+// GetDeleted returns the value of Deleted.
+func (s *PublicDocsPublicPageDto) GetDeleted() OptBool {
+	return s.Deleted
+}
+
+// GetDeletedBy returns the value of DeletedBy.
+func (s *PublicDocsPublicPageDto) GetDeletedBy() OptFloat64 {
+	return s.DeletedBy
+}
+
+// GetDocID returns the value of DocID.
+func (s *PublicDocsPublicPageDto) GetDocID() string {
+	return s.DocID
+}
+
+// GetEditedBy returns the value of EditedBy.
+func (s *PublicDocsPublicPageDto) GetEditedBy() OptFloat64 {
+	return s.EditedBy
+}
+
+// GetFollowers returns the value of Followers.
+func (s *PublicDocsPublicPageDto) GetFollowers() []float64 {
+	return s.Followers
+}
+
+// GetGroupFollowers returns the value of GroupFollowers.
+func (s *PublicDocsPublicPageDto) GetGroupFollowers() []string {
+	return s.GroupFollowers
+}
+
+// GetID returns the value of ID.
+func (s *PublicDocsPublicPageDto) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *PublicDocsPublicPageDto) GetName() string {
+	return s.Name
+}
+
+// GetOrderIndex returns the value of OrderIndex.
+func (s *PublicDocsPublicPageDto) GetOrderIndex() float64 {
+	return s.OrderIndex
+}
+
+// GetPages returns the value of Pages.
+func (s *PublicDocsPublicPageDto) GetPages() []PublicDocsPublicPageDto {
+	return s.Pages
+}
+
+// GetParentPageID returns the value of ParentPageID.
+func (s *PublicDocsPublicPageDto) GetParentPageID() OptNilString {
+	return s.ParentPageID
+}
+
+// GetPresentationDetails returns the value of PresentationDetails.
+func (s *PublicDocsPublicPageDto) GetPresentationDetails() OptPublicDocsPresentationDetailsDto {
+	return s.PresentationDetails
+}
+
+// GetProtected returns the value of Protected.
+func (s *PublicDocsPublicPageDto) GetProtected() OptBool {
+	return s.Protected
+}
+
+// GetProtectedBy returns the value of ProtectedBy.
+func (s *PublicDocsPublicPageDto) GetProtectedBy() OptFloat64 {
+	return s.ProtectedBy
+}
+
+// GetProtectedNote returns the value of ProtectedNote.
+func (s *PublicDocsPublicPageDto) GetProtectedNote() OptString {
+	return s.ProtectedNote
+}
+
+// GetSubTitle returns the value of SubTitle.
+func (s *PublicDocsPublicPageDto) GetSubTitle() OptString {
+	return s.SubTitle
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *PublicDocsPublicPageDto) GetWorkspaceID() float64 {
+	return s.WorkspaceID
+}
+
+// SetArchived sets the value of Archived.
+func (s *PublicDocsPublicPageDto) SetArchived(val OptBool) {
+	s.Archived = val
+}
+
+// SetArchivedBy sets the value of ArchivedBy.
+func (s *PublicDocsPublicPageDto) SetArchivedBy(val OptFloat64) {
+	s.ArchivedBy = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *PublicDocsPublicPageDto) SetAuthors(val []float64) {
+	s.Authors = val
+}
+
+// SetAvatar sets the value of Avatar.
+func (s *PublicDocsPublicPageDto) SetAvatar(val OptPublicDocsAvatarDto) {
+	s.Avatar = val
+}
+
+// SetContent sets the value of Content.
+func (s *PublicDocsPublicPageDto) SetContent(val string) {
+	s.Content = val
+}
+
+// SetContributors sets the value of Contributors.
+func (s *PublicDocsPublicPageDto) SetContributors(val []float64) {
+	s.Contributors = val
+}
+
+// SetCover sets the value of Cover.
+func (s *PublicDocsPublicPageDto) SetCover(val OptPublicDocsPageCoverDto) {
+	s.Cover = val
+}
+
+// SetCreatorID sets the value of CreatorID.
+func (s *PublicDocsPublicPageDto) SetCreatorID(val float64) {
+	s.CreatorID = val
+}
+
+// SetDateArchived sets the value of DateArchived.
+func (s *PublicDocsPublicPageDto) SetDateArchived(val OptFloat64) {
+	s.DateArchived = val
+}
+
+// SetDateCreated sets the value of DateCreated.
+func (s *PublicDocsPublicPageDto) SetDateCreated(val float64) {
+	s.DateCreated = val
+}
+
+// SetDateDeleted sets the value of DateDeleted.
+func (s *PublicDocsPublicPageDto) SetDateDeleted(val OptFloat64) {
+	s.DateDeleted = val
+}
+
+// SetDateEdited sets the value of DateEdited.
+func (s *PublicDocsPublicPageDto) SetDateEdited(val OptFloat64) {
+	s.DateEdited = val
+}
+
+// SetDateUpdated sets the value of DateUpdated.
+func (s *PublicDocsPublicPageDto) SetDateUpdated(val OptFloat64) {
+	s.DateUpdated = val
+}
+
+// SetDeleted sets the value of Deleted.
+func (s *PublicDocsPublicPageDto) SetDeleted(val OptBool) {
+	s.Deleted = val
+}
+
+// SetDeletedBy sets the value of DeletedBy.
+func (s *PublicDocsPublicPageDto) SetDeletedBy(val OptFloat64) {
+	s.DeletedBy = val
+}
+
+// SetDocID sets the value of DocID.
+func (s *PublicDocsPublicPageDto) SetDocID(val string) {
+	s.DocID = val
+}
+
+// SetEditedBy sets the value of EditedBy.
+func (s *PublicDocsPublicPageDto) SetEditedBy(val OptFloat64) {
+	s.EditedBy = val
+}
+
+// SetFollowers sets the value of Followers.
+func (s *PublicDocsPublicPageDto) SetFollowers(val []float64) {
+	s.Followers = val
+}
+
+// SetGroupFollowers sets the value of GroupFollowers.
+func (s *PublicDocsPublicPageDto) SetGroupFollowers(val []string) {
+	s.GroupFollowers = val
+}
+
+// SetID sets the value of ID.
+func (s *PublicDocsPublicPageDto) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *PublicDocsPublicPageDto) SetName(val string) {
+	s.Name = val
+}
+
+// SetOrderIndex sets the value of OrderIndex.
+func (s *PublicDocsPublicPageDto) SetOrderIndex(val float64) {
+	s.OrderIndex = val
+}
+
+// SetPages sets the value of Pages.
+func (s *PublicDocsPublicPageDto) SetPages(val []PublicDocsPublicPageDto) {
+	s.Pages = val
+}
+
+// SetParentPageID sets the value of ParentPageID.
+func (s *PublicDocsPublicPageDto) SetParentPageID(val OptNilString) {
+	s.ParentPageID = val
+}
+
+// SetPresentationDetails sets the value of PresentationDetails.
+func (s *PublicDocsPublicPageDto) SetPresentationDetails(val OptPublicDocsPresentationDetailsDto) {
+	s.PresentationDetails = val
+}
+
+// SetProtected sets the value of Protected.
+func (s *PublicDocsPublicPageDto) SetProtected(val OptBool) {
+	s.Protected = val
+}
+
+// SetProtectedBy sets the value of ProtectedBy.
+func (s *PublicDocsPublicPageDto) SetProtectedBy(val OptFloat64) {
+	s.ProtectedBy = val
+}
+
+// SetProtectedNote sets the value of ProtectedNote.
+func (s *PublicDocsPublicPageDto) SetProtectedNote(val OptString) {
+	s.ProtectedNote = val
+}
+
+// SetSubTitle sets the value of SubTitle.
+func (s *PublicDocsPublicPageDto) SetSubTitle(val OptString) {
+	s.SubTitle = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *PublicDocsPublicPageDto) SetWorkspaceID(val float64) {
+	s.WorkspaceID = val
+}
+
+func (*PublicDocsPublicPageDto) createPagePublicRes() {}
+func (*PublicDocsPublicPageDto) getPagePublicRes()    {}
+
 type PublicDocsSearchDocsPublicArchivedQuery bool
+
+type PublicDocsSearchDocsPublicCreatedAfterQuery float64
+
+type PublicDocsSearchDocsPublicCreatedBeforeQuery float64
 
 type PublicDocsSearchDocsPublicCreatorQuery float64
 
+type PublicDocsSearchDocsPublicCursorQuery string
+
 type PublicDocsSearchDocsPublicDeletedQuery bool
 
+type PublicDocsSearchDocsPublicIdQuery string
+
 type PublicDocsSearchDocsPublicLimitQuery float64
+
+type PublicDocsSearchDocsPublicNextCursorQuery string
+
+type PublicDocsSearchDocsPublicPageIdQuery string
+
+type PublicDocsSearchDocsPublicParentIdQuery string
 
 // Ref: #/components/schemas/PublicDocsSearchDocsPublicParentTypeQuery
 type PublicDocsSearchDocsPublicParentTypeQuery string
 
 const (
+	PublicDocsSearchDocsPublicParentTypeQuery1          PublicDocsSearchDocsPublicParentTypeQuery = "1"
 	PublicDocsSearchDocsPublicParentTypeQuery4          PublicDocsSearchDocsPublicParentTypeQuery = "4"
 	PublicDocsSearchDocsPublicParentTypeQuery5          PublicDocsSearchDocsPublicParentTypeQuery = "5"
 	PublicDocsSearchDocsPublicParentTypeQuery6          PublicDocsSearchDocsPublicParentTypeQuery = "6"
 	PublicDocsSearchDocsPublicParentTypeQuery7          PublicDocsSearchDocsPublicParentTypeQuery = "7"
 	PublicDocsSearchDocsPublicParentTypeQuery12         PublicDocsSearchDocsPublicParentTypeQuery = "12"
+	PublicDocsSearchDocsPublicParentTypeQueryTASK       PublicDocsSearchDocsPublicParentTypeQuery = "TASK"
 	PublicDocsSearchDocsPublicParentTypeQuerySPACE      PublicDocsSearchDocsPublicParentTypeQuery = "SPACE"
 	PublicDocsSearchDocsPublicParentTypeQueryFOLDER     PublicDocsSearchDocsPublicParentTypeQuery = "FOLDER"
 	PublicDocsSearchDocsPublicParentTypeQueryLIST       PublicDocsSearchDocsPublicParentTypeQuery = "LIST"
@@ -10781,11 +18108,13 @@ const (
 // AllValues returns all PublicDocsSearchDocsPublicParentTypeQuery values.
 func (PublicDocsSearchDocsPublicParentTypeQuery) AllValues() []PublicDocsSearchDocsPublicParentTypeQuery {
 	return []PublicDocsSearchDocsPublicParentTypeQuery{
+		PublicDocsSearchDocsPublicParentTypeQuery1,
 		PublicDocsSearchDocsPublicParentTypeQuery4,
 		PublicDocsSearchDocsPublicParentTypeQuery5,
 		PublicDocsSearchDocsPublicParentTypeQuery6,
 		PublicDocsSearchDocsPublicParentTypeQuery7,
 		PublicDocsSearchDocsPublicParentTypeQuery12,
+		PublicDocsSearchDocsPublicParentTypeQueryTASK,
 		PublicDocsSearchDocsPublicParentTypeQuerySPACE,
 		PublicDocsSearchDocsPublicParentTypeQueryFOLDER,
 		PublicDocsSearchDocsPublicParentTypeQueryLIST,
@@ -10797,6 +18126,8 @@ func (PublicDocsSearchDocsPublicParentTypeQuery) AllValues() []PublicDocsSearchD
 // MarshalText implements encoding.TextMarshaler.
 func (s PublicDocsSearchDocsPublicParentTypeQuery) MarshalText() ([]byte, error) {
 	switch s {
+	case PublicDocsSearchDocsPublicParentTypeQuery1:
+		return []byte(s), nil
 	case PublicDocsSearchDocsPublicParentTypeQuery4:
 		return []byte(s), nil
 	case PublicDocsSearchDocsPublicParentTypeQuery5:
@@ -10806,6 +18137,8 @@ func (s PublicDocsSearchDocsPublicParentTypeQuery) MarshalText() ([]byte, error)
 	case PublicDocsSearchDocsPublicParentTypeQuery7:
 		return []byte(s), nil
 	case PublicDocsSearchDocsPublicParentTypeQuery12:
+		return []byte(s), nil
+	case PublicDocsSearchDocsPublicParentTypeQueryTASK:
 		return []byte(s), nil
 	case PublicDocsSearchDocsPublicParentTypeQuerySPACE:
 		return []byte(s), nil
@@ -10825,6 +18158,9 @@ func (s PublicDocsSearchDocsPublicParentTypeQuery) MarshalText() ([]byte, error)
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *PublicDocsSearchDocsPublicParentTypeQuery) UnmarshalText(data []byte) error {
 	switch PublicDocsSearchDocsPublicParentTypeQuery(data) {
+	case PublicDocsSearchDocsPublicParentTypeQuery1:
+		*s = PublicDocsSearchDocsPublicParentTypeQuery1
+		return nil
 	case PublicDocsSearchDocsPublicParentTypeQuery4:
 		*s = PublicDocsSearchDocsPublicParentTypeQuery4
 		return nil
@@ -10839,6 +18175,9 @@ func (s *PublicDocsSearchDocsPublicParentTypeQuery) UnmarshalText(data []byte) e
 		return nil
 	case PublicDocsSearchDocsPublicParentTypeQuery12:
 		*s = PublicDocsSearchDocsPublicParentTypeQuery12
+		return nil
+	case PublicDocsSearchDocsPublicParentTypeQueryTASK:
+		*s = PublicDocsSearchDocsPublicParentTypeQueryTASK
 		return nil
 	case PublicDocsSearchDocsPublicParentTypeQuerySPACE:
 		*s = PublicDocsSearchDocsPublicParentTypeQuerySPACE
@@ -10862,6 +18201,138 @@ func (s *PublicDocsSearchDocsPublicParentTypeQuery) UnmarshalText(data []byte) e
 
 type PublicDocsSearchDocsPublicWorkspaceIdPath float64
 
+type PublicGetAclBadRequest UserPublicApiErrorResponse
+
+func (*PublicGetAclBadRequest) publicGetAclRes() {}
+
+type PublicGetAclEntriesBadRequest UserPublicApiErrorResponse
+
+func (*PublicGetAclEntriesBadRequest) publicGetAclEntriesRes() {}
+
+type PublicGetAclEntriesNotFound UserPublicApiErrorResponse
+
+func (*PublicGetAclEntriesNotFound) publicGetAclEntriesRes() {}
+
+type PublicGetAclEntriesUnauthorized UserPublicApiErrorResponse
+
+func (*PublicGetAclEntriesUnauthorized) publicGetAclEntriesRes() {}
+
+type PublicGetAclNotFound UserPublicApiErrorResponse
+
+func (*PublicGetAclNotFound) publicGetAclRes() {}
+
+type PublicGetAclUnauthorized UserPublicApiErrorResponse
+
+func (*PublicGetAclUnauthorized) publicGetAclRes() {}
+
+type PublicGetEffectiveAclBadRequest UserPublicApiErrorResponse
+
+func (*PublicGetEffectiveAclBadRequest) publicGetEffectiveAclRes() {}
+
+type PublicGetEffectiveAclEntriesBadRequest UserPublicApiErrorResponse
+
+func (*PublicGetEffectiveAclEntriesBadRequest) publicGetEffectiveAclEntriesRes() {}
+
+type PublicGetEffectiveAclEntriesNotFound UserPublicApiErrorResponse
+
+func (*PublicGetEffectiveAclEntriesNotFound) publicGetEffectiveAclEntriesRes() {}
+
+type PublicGetEffectiveAclEntriesUnauthorized UserPublicApiErrorResponse
+
+func (*PublicGetEffectiveAclEntriesUnauthorized) publicGetEffectiveAclEntriesRes() {}
+
+type PublicGetEffectiveAclNotFound UserPublicApiErrorResponse
+
+func (*PublicGetEffectiveAclNotFound) publicGetEffectiveAclRes() {}
+
+type PublicGetEffectiveAclUnauthorized UserPublicApiErrorResponse
+
+func (*PublicGetEffectiveAclUnauthorized) publicGetEffectiveAclRes() {}
+
+type PublicListPeopleFieldValuesBadRequest UserPublicApiErrorResponse
+
+func (*PublicListPeopleFieldValuesBadRequest) publicListPeopleFieldValuesRes() {}
+
+type PublicListPeopleFieldValuesNotFound UserPublicApiErrorResponse
+
+func (*PublicListPeopleFieldValuesNotFound) publicListPeopleFieldValuesRes() {}
+
+type PublicListPeopleFieldValuesUnauthorized UserPublicApiErrorResponse
+
+func (*PublicListPeopleFieldValuesUnauthorized) publicListPeopleFieldValuesRes() {}
+
+type PublicListPeopleFieldsBadRequest UserPublicApiErrorResponse
+
+func (*PublicListPeopleFieldsBadRequest) publicListPeopleFieldsRes() {}
+
+type PublicListPeopleFieldsNotFound UserPublicApiErrorResponse
+
+func (*PublicListPeopleFieldsNotFound) publicListPeopleFieldsRes() {}
+
+type PublicListPeopleFieldsUnauthorized UserPublicApiErrorResponse
+
+func (*PublicListPeopleFieldsUnauthorized) publicListPeopleFieldsRes() {}
+
+type PublicPatchAclBadRequest UserPublicApiErrorResponse
+
+func (*PublicPatchAclBadRequest) publicPatchAclRes() {}
+
+type PublicPatchAclNotFound UserPublicApiErrorResponse
+
+func (*PublicPatchAclNotFound) publicPatchAclRes() {}
+
+type PublicPatchAclOKApplicationJSON jx.Raw
+
+func (*PublicPatchAclOKApplicationJSON) publicPatchAclRes() {}
+
+type PublicSearchPeopleFieldValuesBadRequest UserPublicApiErrorResponse
+
+func (*PublicSearchPeopleFieldValuesBadRequest) publicSearchPeopleFieldValuesRes() {}
+
+type PublicSearchPeopleFieldValuesNotFound UserPublicApiErrorResponse
+
+func (*PublicSearchPeopleFieldValuesNotFound) publicSearchPeopleFieldValuesRes() {}
+
+type PublicSearchPeopleFieldValuesUnauthorized UserPublicApiErrorResponse
+
+func (*PublicSearchPeopleFieldValuesUnauthorized) publicSearchPeopleFieldValuesRes() {}
+
+type PublicSetPeopleFieldValuesBadRequest UserPublicApiErrorResponse
+
+func (*PublicSetPeopleFieldValuesBadRequest) publicSetPeopleFieldValuesRes() {}
+
+type PublicSetPeopleFieldValuesNotFound UserPublicApiErrorResponse
+
+func (*PublicSetPeopleFieldValuesNotFound) publicSetPeopleFieldValuesRes() {}
+
+type PublicSetPeopleFieldValuesUnauthorized UserPublicApiErrorResponse
+
+func (*PublicSetPeopleFieldValuesUnauthorized) publicSetPeopleFieldValuesRes() {}
+
+type PutPersonalPriorityBadRequest TaskPublicApiErrorResponse
+
+func (*PutPersonalPriorityBadRequest) putPersonalPriorityRes() {}
+
+type PutPersonalPriorityNoContentApplicationJSON jx.Raw
+
+func (*PutPersonalPriorityNoContentApplicationJSON) putPersonalPriorityRes() {}
+
+type PutPersonalPriorityNotFound TaskPublicApiErrorResponse
+
+func (*PutPersonalPriorityNotFound) putPersonalPriorityRes() {}
+
+type RemovePersonalPriorityBadRequest TaskPublicApiErrorResponse
+
+func (*RemovePersonalPriorityBadRequest) removePersonalPriorityRes() {}
+
+type RemovePersonalPriorityNoContentApplicationJSON jx.Raw
+
+func (*RemovePersonalPriorityNoContentApplicationJSON) removePersonalPriorityRes() {}
+
+type RemovePersonalPriorityNotFound TaskPublicApiErrorResponse
+
+func (*RemovePersonalPriorityNotFound) removePersonalPriorityRes() {}
+
 type ReplaceTimeEstimatesByUserBadRequest TaskPublicApiErrorResponse
 
 func (*ReplaceTimeEstimatesByUserBadRequest) replaceTimeEstimatesByUserRes() {}
@@ -10872,10 +18343,10 @@ func (*ReplaceTimeEstimatesByUserNotFound) replaceTimeEstimatesByUserRes() {}
 
 // Ref: #/components/schemas/ReplyMessage
 type ReplyMessage struct {
-	// The possible assignee of the message.
-	Assignee OptString `json:"assignee"`
 	// The user who assigned the message.
 	AssignedBy OptString `json:"assigned_by"`
+	// The possible assignee of the message.
+	Assignee OptString `json:"assignee"`
 	// The full content of the message.
 	Content string `json:"content"`
 	// The date & time the message was created (Unix epoch milliseconds timestamp).
@@ -10890,13 +18361,15 @@ type ReplyMessage struct {
 	GroupAssignee OptString `json:"group_assignee"`
 	// The ID of the message.
 	ID string `json:"id"`
+	// The links to elements of the message.
+	Links CommentReplyMessageLinks2 `json:"links"`
 	// The ID of the chat this message belongs to.
 	ParentChannel string `json:"parent_channel"`
 	// The ID of the message this message is a reply to.
 	ParentMessage string `json:"parent_message"`
 	// The data of the post message.
 	PostData OptChatPostData `json:"post_data"`
-	// The resolved status of the message.
+	// Whether the message is resolved.
 	Resolved bool `json:"resolved"`
 	// The user who resolved the message.
 	ResolvedBy OptString `json:"resolved_by"`
@@ -10906,22 +18379,21 @@ type ReplyMessage struct {
 	TriagedObjectID OptString `json:"triaged_object_id"`
 	// The message triaged action object type.
 	TriagedObjectType OptFloat64 `json:"triaged_object_type"`
-	// The type of message.
+	// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+	// `post`, you may optionally include `post_data` to specify a subtype and title.
 	Type ReplyMessageType `json:"type"`
 	// The ID of the user who created the message.
 	UserID string `json:"user_id"`
-	// The links to elements of the message.
-	Links CommentReplyMessageLinks2 `json:"links"`
-}
-
-// GetAssignee returns the value of Assignee.
-func (s *ReplyMessage) GetAssignee() OptString {
-	return s.Assignee
 }
 
 // GetAssignedBy returns the value of AssignedBy.
 func (s *ReplyMessage) GetAssignedBy() OptString {
 	return s.AssignedBy
+}
+
+// GetAssignee returns the value of Assignee.
+func (s *ReplyMessage) GetAssignee() OptString {
+	return s.Assignee
 }
 
 // GetContent returns the value of Content.
@@ -10957,6 +18429,11 @@ func (s *ReplyMessage) GetGroupAssignee() OptString {
 // GetID returns the value of ID.
 func (s *ReplyMessage) GetID() string {
 	return s.ID
+}
+
+// GetLinks returns the value of Links.
+func (s *ReplyMessage) GetLinks() CommentReplyMessageLinks2 {
+	return s.Links
 }
 
 // GetParentChannel returns the value of ParentChannel.
@@ -11009,19 +18486,14 @@ func (s *ReplyMessage) GetUserID() string {
 	return s.UserID
 }
 
-// GetLinks returns the value of Links.
-func (s *ReplyMessage) GetLinks() CommentReplyMessageLinks2 {
-	return s.Links
+// SetAssignedBy sets the value of AssignedBy.
+func (s *ReplyMessage) SetAssignedBy(val OptString) {
+	s.AssignedBy = val
 }
 
 // SetAssignee sets the value of Assignee.
 func (s *ReplyMessage) SetAssignee(val OptString) {
 	s.Assignee = val
-}
-
-// SetAssignedBy sets the value of AssignedBy.
-func (s *ReplyMessage) SetAssignedBy(val OptString) {
-	s.AssignedBy = val
 }
 
 // SetContent sets the value of Content.
@@ -11057,6 +18529,11 @@ func (s *ReplyMessage) SetGroupAssignee(val OptString) {
 // SetID sets the value of ID.
 func (s *ReplyMessage) SetID(val string) {
 	s.ID = val
+}
+
+// SetLinks sets the value of Links.
+func (s *ReplyMessage) SetLinks(val CommentReplyMessageLinks2) {
+	s.Links = val
 }
 
 // SetParentChannel sets the value of ParentChannel.
@@ -11109,11 +18586,6 @@ func (s *ReplyMessage) SetUserID(val string) {
 	s.UserID = val
 }
 
-// SetLinks sets the value of Links.
-func (s *ReplyMessage) SetLinks(val CommentReplyMessageLinks2) {
-	s.Links = val
-}
-
 // The triaged action applied to the message.
 type ReplyMessageTriagedAction float64
 
@@ -11130,7 +18602,8 @@ func (ReplyMessageTriagedAction) AllValues() []ReplyMessageTriagedAction {
 	}
 }
 
-// The type of message.
+// The type of message. Use `message` for a regular chat message, or `post` for a post. When using
+// `post`, you may optionally include `post_data` to specify a subtype and title.
 type ReplyMessageType string
 
 const (
@@ -11172,23 +18645,68 @@ func (s *ReplyMessageType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Merged schema.
+// Ref: #/components/schemas/TaskGetTaskTagsPublic200Response
+type TaskGetTaskTagsPublic200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string    `json:"next_cursor"`
+	Data       []TaskTag `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *TaskGetTaskTagsPublic200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *TaskGetTaskTagsPublic200Response) GetData() []TaskTag {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *TaskGetTaskTagsPublic200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *TaskGetTaskTagsPublic200Response) SetData(val []TaskTag) {
+	s.Data = val
+}
+
+func (*TaskGetTaskTagsPublic200Response) getTaskTagsPublicRes() {}
+
+type TaskGetTaskTagsPublicLimitQuery int
+
+type TaskGetTaskTagsPublicWorkspaceIdPath int
+
+// Ref: #/components/schemas/TaskMovePersonalPriorityBody
+type TaskMovePersonalPriorityBody struct {
+	// The new position of the task, starting at 0 for the top. A position past the end moves the task to
+	// the bottom.
+	Position int `json:"position"`
+}
+
+// GetPosition returns the value of Position.
+func (s *TaskMovePersonalPriorityBody) GetPosition() int {
+	return s.Position
+}
+
+// SetPosition sets the value of Position.
+func (s *TaskMovePersonalPriorityBody) SetPosition(val int) {
+	s.Position = val
+}
+
 // Ref: #/components/schemas/TaskMoveTaskBodyParamsDto
 type TaskMoveTaskBodyParamsDto struct {
-	// Add Custom Fields from the current List to the new List.
-	MoveCustomFields OptBool `json:"move_custom_fields"`
-	// An array of Custom Fields IDs to move. This parameter is not required to move all Custom Fields to
-	// the new List.
+	// The IDs of the Custom Fields to move to the new List. Only used when `move_custom_fields` is `true`.
+	// Omit it, or send an empty array, to move all Custom Fields.
 	CustomFieldsToMove []string `json:"custom_fields_to_move"`
-	// Map the current List statuses to the statuses in the new List. You only need to include the ID of
-	// the task's current status and the ID of it's new status.
+	// Whether to add the task's Custom Fields from the current List to the new List.
+	MoveCustomFields OptBool `json:"move_custom_fields"`
+	// Maps statuses from the task's current List to statuses in the new List, by status name.
 	//
 	// Note: This parameter is required if the task's current status is not available in the new List.
 	StatusMappings []TaskSingleStatusMappingDto `json:"status_mappings"`
-}
-
-// GetMoveCustomFields returns the value of MoveCustomFields.
-func (s *TaskMoveTaskBodyParamsDto) GetMoveCustomFields() OptBool {
-	return s.MoveCustomFields
 }
 
 // GetCustomFieldsToMove returns the value of CustomFieldsToMove.
@@ -11196,19 +18714,24 @@ func (s *TaskMoveTaskBodyParamsDto) GetCustomFieldsToMove() []string {
 	return s.CustomFieldsToMove
 }
 
+// GetMoveCustomFields returns the value of MoveCustomFields.
+func (s *TaskMoveTaskBodyParamsDto) GetMoveCustomFields() OptBool {
+	return s.MoveCustomFields
+}
+
 // GetStatusMappings returns the value of StatusMappings.
 func (s *TaskMoveTaskBodyParamsDto) GetStatusMappings() []TaskSingleStatusMappingDto {
 	return s.StatusMappings
 }
 
-// SetMoveCustomFields sets the value of MoveCustomFields.
-func (s *TaskMoveTaskBodyParamsDto) SetMoveCustomFields(val OptBool) {
-	s.MoveCustomFields = val
-}
-
 // SetCustomFieldsToMove sets the value of CustomFieldsToMove.
 func (s *TaskMoveTaskBodyParamsDto) SetCustomFieldsToMove(val []string) {
 	s.CustomFieldsToMove = val
+}
+
+// SetMoveCustomFields sets the value of MoveCustomFields.
+func (s *TaskMoveTaskBodyParamsDto) SetMoveCustomFields(val OptBool) {
+	s.MoveCustomFields = val
 }
 
 // SetStatusMappings sets the value of StatusMappings.
@@ -11218,15 +18741,10 @@ func (s *TaskMoveTaskBodyParamsDto) SetStatusMappings(val []TaskSingleStatusMapp
 
 // Ref: #/components/schemas/TaskMoveTaskResultRto
 type TaskMoveTaskResultRto struct {
-	// The ID of the task.
-	TaskID string `json:"task_id"`
 	// The ID of the newlist.
 	NewListID string `json:"new_list_id"`
-}
-
-// GetTaskID returns the value of TaskID.
-func (s *TaskMoveTaskResultRto) GetTaskID() string {
-	return s.TaskID
+	// The ID of the task.
+	TaskID string `json:"task_id"`
 }
 
 // GetNewListID returns the value of NewListID.
@@ -11234,9 +18752,9 @@ func (s *TaskMoveTaskResultRto) GetNewListID() string {
 	return s.NewListID
 }
 
-// SetTaskID sets the value of TaskID.
-func (s *TaskMoveTaskResultRto) SetTaskID(val string) {
-	s.TaskID = val
+// GetTaskID returns the value of TaskID.
+func (s *TaskMoveTaskResultRto) GetTaskID() string {
+	return s.TaskID
 }
 
 // SetNewListID sets the value of NewListID.
@@ -11244,21 +18762,180 @@ func (s *TaskMoveTaskResultRto) SetNewListID(val string) {
 	s.NewListID = val
 }
 
-// Ref: #/components/schemas/TaskPublicApiErrorResponse
-type TaskPublicApiErrorResponse struct {
-	// The HTTP Status code for the error.
-	Status int `json:"status"`
-	// The message describing the error.
-	Message string `json:"message"`
-	// Unique trace ID for tracking the request. Used for troubleshooting errors.
-	TraceID NilInt `json:"trace_id"`
-	// The time of the error (Unix epoch milliseconds timestamp).
-	Timestamp int `json:"timestamp"`
+// SetTaskID sets the value of TaskID.
+func (s *TaskMoveTaskResultRto) SetTaskID(val string) {
+	s.TaskID = val
 }
 
-// GetStatus returns the value of Status.
-func (s *TaskPublicApiErrorResponse) GetStatus() int {
-	return s.Status
+// Ref: #/components/schemas/TaskPersonalPriorityItem
+type TaskPersonalPriorityItem struct {
+	// Whether the authenticated user can view the task. Tasks the user cannot view keep their position,
+	// but `added_at` and `added_by` are omitted.
+	Accessible bool `json:"accessible"`
+	// When the task was added to the Personal Priorities, in milliseconds since epoch.
+	AddedAt OptInt `json:"added_at"`
+	// The ID of the user who added the task to the Personal Priorities.
+	AddedBy OptString `json:"added_by"`
+	// Links to related resources.
+	Links TaskPersonalPriorityLinks `json:"links"`
+	// The position of the task in the Personal Priorities, starting at 0 for the top priority.
+	Position int `json:"position"`
+	// The ID of the task.
+	TaskID string `json:"task_id"`
+}
+
+// GetAccessible returns the value of Accessible.
+func (s *TaskPersonalPriorityItem) GetAccessible() bool {
+	return s.Accessible
+}
+
+// GetAddedAt returns the value of AddedAt.
+func (s *TaskPersonalPriorityItem) GetAddedAt() OptInt {
+	return s.AddedAt
+}
+
+// GetAddedBy returns the value of AddedBy.
+func (s *TaskPersonalPriorityItem) GetAddedBy() OptString {
+	return s.AddedBy
+}
+
+// GetLinks returns the value of Links.
+func (s *TaskPersonalPriorityItem) GetLinks() TaskPersonalPriorityLinks {
+	return s.Links
+}
+
+// GetPosition returns the value of Position.
+func (s *TaskPersonalPriorityItem) GetPosition() int {
+	return s.Position
+}
+
+// GetTaskID returns the value of TaskID.
+func (s *TaskPersonalPriorityItem) GetTaskID() string {
+	return s.TaskID
+}
+
+// SetAccessible sets the value of Accessible.
+func (s *TaskPersonalPriorityItem) SetAccessible(val bool) {
+	s.Accessible = val
+}
+
+// SetAddedAt sets the value of AddedAt.
+func (s *TaskPersonalPriorityItem) SetAddedAt(val OptInt) {
+	s.AddedAt = val
+}
+
+// SetAddedBy sets the value of AddedBy.
+func (s *TaskPersonalPriorityItem) SetAddedBy(val OptString) {
+	s.AddedBy = val
+}
+
+// SetLinks sets the value of Links.
+func (s *TaskPersonalPriorityItem) SetLinks(val TaskPersonalPriorityLinks) {
+	s.Links = val
+}
+
+// SetPosition sets the value of Position.
+func (s *TaskPersonalPriorityItem) SetPosition(val int) {
+	s.Position = val
+}
+
+// SetTaskID sets the value of TaskID.
+func (s *TaskPersonalPriorityItem) SetTaskID(val string) {
+	s.TaskID = val
+}
+
+// Ref: #/components/schemas/TaskPersonalPriorityLinks
+type TaskPersonalPriorityLinks struct {
+	// A link to the task.
+	Task string `json:"task"`
+}
+
+// GetTask returns the value of Task.
+func (s *TaskPersonalPriorityLinks) GetTask() string {
+	return s.Task
+}
+
+// SetTask sets the value of Task.
+func (s *TaskPersonalPriorityLinks) SetTask(val string) {
+	s.Task = val
+}
+
+// Ref: #/components/schemas/TaskPointEstimateResponse
+type TaskPointEstimateResponse struct {
+	// A map of user assignee IDs to their respective point estimates. The key "unassigned" is used when no
+	// assignees (user or group) have points allocated.
+	AssigneeEstimates TaskPointEstimateResponseAssigneeEstimates `json:"assignee_estimates"`
+	// A map of group assignee IDs to their respective point estimates.
+	GroupEstimates TaskPointEstimateResponseGroupEstimates `json:"group_estimates"`
+	// The total point estimate for the task.
+	TotalPointEstimate float64 `json:"total_point_estimate"`
+}
+
+// GetAssigneeEstimates returns the value of AssigneeEstimates.
+func (s *TaskPointEstimateResponse) GetAssigneeEstimates() TaskPointEstimateResponseAssigneeEstimates {
+	return s.AssigneeEstimates
+}
+
+// GetGroupEstimates returns the value of GroupEstimates.
+func (s *TaskPointEstimateResponse) GetGroupEstimates() TaskPointEstimateResponseGroupEstimates {
+	return s.GroupEstimates
+}
+
+// GetTotalPointEstimate returns the value of TotalPointEstimate.
+func (s *TaskPointEstimateResponse) GetTotalPointEstimate() float64 {
+	return s.TotalPointEstimate
+}
+
+// SetAssigneeEstimates sets the value of AssigneeEstimates.
+func (s *TaskPointEstimateResponse) SetAssigneeEstimates(val TaskPointEstimateResponseAssigneeEstimates) {
+	s.AssigneeEstimates = val
+}
+
+// SetGroupEstimates sets the value of GroupEstimates.
+func (s *TaskPointEstimateResponse) SetGroupEstimates(val TaskPointEstimateResponseGroupEstimates) {
+	s.GroupEstimates = val
+}
+
+// SetTotalPointEstimate sets the value of TotalPointEstimate.
+func (s *TaskPointEstimateResponse) SetTotalPointEstimate(val float64) {
+	s.TotalPointEstimate = val
+}
+
+// A map of user assignee IDs to their respective point estimates. The key "unassigned" is used when no
+// assignees (user or group) have points allocated.
+type TaskPointEstimateResponseAssigneeEstimates map[string]float64
+
+func (s *TaskPointEstimateResponseAssigneeEstimates) init() TaskPointEstimateResponseAssigneeEstimates {
+	m := *s
+	if m == nil {
+		m = map[string]float64{}
+		*s = m
+	}
+	return m
+}
+
+// A map of group assignee IDs to their respective point estimates.
+type TaskPointEstimateResponseGroupEstimates map[string]float64
+
+func (s *TaskPointEstimateResponseGroupEstimates) init() TaskPointEstimateResponseGroupEstimates {
+	m := *s
+	if m == nil {
+		m = map[string]float64{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/TaskPublicApiErrorResponse
+type TaskPublicApiErrorResponse struct {
+	// The message describing the error.
+	Message string `json:"message"`
+	// The HTTP Status code for the error.
+	Status int `json:"status"`
+	// The time of the error (Unix epoch milliseconds timestamp).
+	Timestamp int `json:"timestamp"`
+	// Unique trace ID for tracking the request. Used for troubleshooting errors.
+	TraceID NilString `json:"trace_id"`
 }
 
 // GetMessage returns the value of Message.
@@ -11266,9 +18943,9 @@ func (s *TaskPublicApiErrorResponse) GetMessage() string {
 	return s.Message
 }
 
-// GetTraceID returns the value of TraceID.
-func (s *TaskPublicApiErrorResponse) GetTraceID() NilInt {
-	return s.TraceID
+// GetStatus returns the value of Status.
+func (s *TaskPublicApiErrorResponse) GetStatus() int {
+	return s.Status
 }
 
 // GetTimestamp returns the value of Timestamp.
@@ -11276,9 +18953,9 @@ func (s *TaskPublicApiErrorResponse) GetTimestamp() int {
 	return s.Timestamp
 }
 
-// SetStatus sets the value of Status.
-func (s *TaskPublicApiErrorResponse) SetStatus(val int) {
-	s.Status = val
+// GetTraceID returns the value of TraceID.
+func (s *TaskPublicApiErrorResponse) GetTraceID() NilString {
+	return s.TraceID
 }
 
 // SetMessage sets the value of Message.
@@ -11286,14 +18963,19 @@ func (s *TaskPublicApiErrorResponse) SetMessage(val string) {
 	s.Message = val
 }
 
-// SetTraceID sets the value of TraceID.
-func (s *TaskPublicApiErrorResponse) SetTraceID(val NilInt) {
-	s.TraceID = val
+// SetStatus sets the value of Status.
+func (s *TaskPublicApiErrorResponse) SetStatus(val int) {
+	s.Status = val
 }
 
 // SetTimestamp sets the value of Timestamp.
 func (s *TaskPublicApiErrorResponse) SetTimestamp(val int) {
 	s.Timestamp = val
+}
+
+// SetTraceID sets the value of TraceID.
+func (s *TaskPublicApiErrorResponse) SetTraceID(val NilString) {
+	s.TraceID = val
 }
 
 // TaskPublicApiErrorResponseStatusCode wraps TaskPublicApiErrorResponse with StatusCode.
@@ -11322,9 +19004,179 @@ func (s *TaskPublicApiErrorResponseStatusCode) SetResponse(val TaskPublicApiErro
 	s.Response = val
 }
 
+func (*TaskPublicApiErrorResponseStatusCode) getPersonalPrioritiesRes()      {}
+func (*TaskPublicApiErrorResponseStatusCode) getPointEstimatesRes()          {}
+func (*TaskPublicApiErrorResponseStatusCode) getTaskGroupWatchersRes()       {}
+func (*TaskPublicApiErrorResponseStatusCode) getTaskListsRes()               {}
+func (*TaskPublicApiErrorResponseStatusCode) getTaskTagsPublicRes()          {}
+func (*TaskPublicApiErrorResponseStatusCode) getTimeEstimatesByUserRes()     {}
+func (*TaskPublicApiErrorResponseStatusCode) movePersonalPriorityRes()       {}
 func (*TaskPublicApiErrorResponseStatusCode) moveTaskRes()                   {}
+func (*TaskPublicApiErrorResponseStatusCode) putPersonalPriorityRes()        {}
+func (*TaskPublicApiErrorResponseStatusCode) removePersonalPriorityRes()     {}
 func (*TaskPublicApiErrorResponseStatusCode) replaceTimeEstimatesByUserRes() {}
 func (*TaskPublicApiErrorResponseStatusCode) updateTimeEstimatesByUserRes()  {}
+
+// Merged schema.
+// Ref: #/components/schemas/TaskPublicApiPersonalPrioritiesControllerGetPersonalPriorities200Response
+type TaskPublicApiPersonalPrioritiesControllerGetPersonalPriorities200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                     `json:"next_cursor"`
+	Data       []TaskPersonalPriorityItem `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *TaskPublicApiPersonalPrioritiesControllerGetPersonalPriorities200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *TaskPublicApiPersonalPrioritiesControllerGetPersonalPriorities200Response) GetData() []TaskPersonalPriorityItem {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *TaskPublicApiPersonalPrioritiesControllerGetPersonalPriorities200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *TaskPublicApiPersonalPrioritiesControllerGetPersonalPriorities200Response) SetData(val []TaskPersonalPriorityItem) {
+	s.Data = val
+}
+
+func (*TaskPublicApiPersonalPrioritiesControllerGetPersonalPriorities200Response) getPersonalPrioritiesRes() {
+}
+
+type TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery int
+
+type TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesUserIdPath string
+
+type TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesWorkspaceIdPath int
+
+type TaskPublicApiPersonalPrioritiesControllerMovePersonalPriorityUserIdPath string
+
+type TaskPublicApiPersonalPrioritiesControllerMovePersonalPriorityWorkspaceIdPath int
+
+type TaskPublicApiPersonalPrioritiesControllerPutPersonalPriorityUserIdPath string
+
+type TaskPublicApiPersonalPrioritiesControllerPutPersonalPriorityWorkspaceIdPath int
+
+type TaskPublicApiPersonalPrioritiesControllerRemovePersonalPriorityUserIdPath string
+
+type TaskPublicApiPersonalPrioritiesControllerRemovePersonalPriorityWorkspaceIdPath int
+
+// Successfully retrieved per-assignee point estimates for the task.
+// Ref: #/components/schemas/TaskPublicApiTaskControllerGetPointEstimates200Response
+type TaskPublicApiTaskControllerGetPointEstimates200Response struct {
+	Data TaskPointEstimateResponse `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *TaskPublicApiTaskControllerGetPointEstimates200Response) GetData() TaskPointEstimateResponse {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *TaskPublicApiTaskControllerGetPointEstimates200Response) SetData(val TaskPointEstimateResponse) {
+	s.Data = val
+}
+
+func (*TaskPublicApiTaskControllerGetPointEstimates200Response) getPointEstimatesRes() {}
+
+type TaskPublicApiTaskControllerGetPointEstimatesTaskIdPath string
+
+type TaskPublicApiTaskControllerGetPointEstimatesWorkspaceIdPath string
+
+// Merged schema.
+// Ref: #/components/schemas/TaskPublicApiTaskControllerGetTaskGroupWatchers200Response
+type TaskPublicApiTaskControllerGetTaskGroupWatchers200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string            `json:"next_cursor"`
+	Data       []TaskSimpleGroup `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *TaskPublicApiTaskControllerGetTaskGroupWatchers200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *TaskPublicApiTaskControllerGetTaskGroupWatchers200Response) GetData() []TaskSimpleGroup {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *TaskPublicApiTaskControllerGetTaskGroupWatchers200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *TaskPublicApiTaskControllerGetTaskGroupWatchers200Response) SetData(val []TaskSimpleGroup) {
+	s.Data = val
+}
+
+func (*TaskPublicApiTaskControllerGetTaskGroupWatchers200Response) getTaskGroupWatchersRes() {}
+
+type TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery int
+
+type TaskPublicApiTaskControllerGetTaskGroupWatchersWorkspaceIdPath int
+
+// Merged schema.
+// Ref: #/components/schemas/TaskPublicApiTaskControllerGetTaskLists200Response
+type TaskPublicApiTaskControllerGetTaskLists200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                  `json:"next_cursor"`
+	Data       []TaskPublicApiTaskList `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *TaskPublicApiTaskControllerGetTaskLists200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *TaskPublicApiTaskControllerGetTaskLists200Response) GetData() []TaskPublicApiTaskList {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *TaskPublicApiTaskControllerGetTaskLists200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *TaskPublicApiTaskControllerGetTaskLists200Response) SetData(val []TaskPublicApiTaskList) {
+	s.Data = val
+}
+
+func (*TaskPublicApiTaskControllerGetTaskLists200Response) getTaskListsRes() {}
+
+type TaskPublicApiTaskControllerGetTaskListsLimitQuery int
+
+type TaskPublicApiTaskControllerGetTaskListsWorkspaceIdPath int
+
+// Successfully retrieved per-assignee time estimates for the task.
+// Ref: #/components/schemas/TaskPublicApiTaskControllerGetTimeEstimatesByUser200Response
+type TaskPublicApiTaskControllerGetTimeEstimatesByUser200Response struct {
+	Data TaskTimeEstimateResponse `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *TaskPublicApiTaskControllerGetTimeEstimatesByUser200Response) GetData() TaskTimeEstimateResponse {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *TaskPublicApiTaskControllerGetTimeEstimatesByUser200Response) SetData(val TaskTimeEstimateResponse) {
+	s.Data = val
+}
+
+func (*TaskPublicApiTaskControllerGetTimeEstimatesByUser200Response) getTimeEstimatesByUserRes() {}
+
+type TaskPublicApiTaskControllerGetTimeEstimatesByUserTaskIdPath string
+
+type TaskPublicApiTaskControllerGetTimeEstimatesByUserWorkspaceIdPath string
 
 // Successfully updated the task home list.
 // Ref: #/components/schemas/TaskPublicApiTaskControllerMoveTask200Response
@@ -11367,6 +19219,10 @@ func (*TaskPublicApiTaskControllerReplaceTimeEstimatesByUser200Response) replace
 
 type TaskPublicApiTaskControllerReplaceTimeEstimatesByUserRequest []TaskTimeEstimateItemDto
 
+type TaskPublicApiTaskControllerReplaceTimeEstimatesByUserTaskIdPath string
+
+type TaskPublicApiTaskControllerReplaceTimeEstimatesByUserWorkspaceIdPath string
+
 // Time estimates successfully updated.
 // Ref: #/components/schemas/TaskPublicApiTaskControllerUpdateTimeEstimatesByUser200Response
 type TaskPublicApiTaskControllerUpdateTimeEstimatesByUser200Response struct {
@@ -11388,37 +19244,253 @@ func (*TaskPublicApiTaskControllerUpdateTimeEstimatesByUser200Response) updateTi
 
 type TaskPublicApiTaskControllerUpdateTimeEstimatesByUserRequest []TaskTimeEstimateItemDto
 
+type TaskPublicApiTaskControllerUpdateTimeEstimatesByUserTaskIdPath string
+
+type TaskPublicApiTaskControllerUpdateTimeEstimatesByUserWorkspaceIdPath string
+
+// Ref: #/components/schemas/TaskPublicApiTaskList
+type TaskPublicApiTaskList struct {
+	// The id of the list.
+	ListID string `json:"list_id"`
+	// The type of list for a task.
+	Type TaskPublicApiTaskListType `json:"type"`
+}
+
+// GetListID returns the value of ListID.
+func (s *TaskPublicApiTaskList) GetListID() string {
+	return s.ListID
+}
+
+// GetType returns the value of Type.
+func (s *TaskPublicApiTaskList) GetType() TaskPublicApiTaskListType {
+	return s.Type
+}
+
+// SetListID sets the value of ListID.
+func (s *TaskPublicApiTaskList) SetListID(val string) {
+	s.ListID = val
+}
+
+// SetType sets the value of Type.
+func (s *TaskPublicApiTaskList) SetType(val TaskPublicApiTaskListType) {
+	s.Type = val
+}
+
+// The type of list for a task.
+type TaskPublicApiTaskListType string
+
+const (
+	TaskPublicApiTaskListTypeHome       TaskPublicApiTaskListType = "home"
+	TaskPublicApiTaskListTypeHomeList   TaskPublicApiTaskListType = "HomeList"
+	TaskPublicApiTaskListTypeOthers     TaskPublicApiTaskListType = "others"
+	TaskPublicApiTaskListTypeOtherLists TaskPublicApiTaskListType = "OtherLists"
+)
+
+// AllValues returns all TaskPublicApiTaskListType values.
+func (TaskPublicApiTaskListType) AllValues() []TaskPublicApiTaskListType {
+	return []TaskPublicApiTaskListType{
+		TaskPublicApiTaskListTypeHome,
+		TaskPublicApiTaskListTypeHomeList,
+		TaskPublicApiTaskListTypeOthers,
+		TaskPublicApiTaskListTypeOtherLists,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TaskPublicApiTaskListType) MarshalText() ([]byte, error) {
+	switch s {
+	case TaskPublicApiTaskListTypeHome:
+		return []byte(s), nil
+	case TaskPublicApiTaskListTypeHomeList:
+		return []byte(s), nil
+	case TaskPublicApiTaskListTypeOthers:
+		return []byte(s), nil
+	case TaskPublicApiTaskListTypeOtherLists:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TaskPublicApiTaskListType) UnmarshalText(data []byte) error {
+	switch TaskPublicApiTaskListType(data) {
+	case TaskPublicApiTaskListTypeHome:
+		*s = TaskPublicApiTaskListTypeHome
+		return nil
+	case TaskPublicApiTaskListTypeHomeList:
+		*s = TaskPublicApiTaskListTypeHomeList
+		return nil
+	case TaskPublicApiTaskListTypeOthers:
+		*s = TaskPublicApiTaskListTypeOthers
+		return nil
+	case TaskPublicApiTaskListTypeOtherLists:
+		*s = TaskPublicApiTaskListTypeOtherLists
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/TaskPutPersonalPriorityBody
+type TaskPutPersonalPriorityBody struct {
+	// Where to put the task, starting at 0 for the top. When the task is not in the Personal Priorities
+	// yet, omit it, or pass a position past the end, to add the task at the bottom. When the task is
+	// already there, omit it to leave the task where it is.
+	Position OptInt `json:"position"`
+}
+
+// GetPosition returns the value of Position.
+func (s *TaskPutPersonalPriorityBody) GetPosition() OptInt {
+	return s.Position
+}
+
+// SetPosition sets the value of Position.
+func (s *TaskPutPersonalPriorityBody) SetPosition(val OptInt) {
+	s.Position = val
+}
+
+// Ref: #/components/schemas/TaskSimpleGroup
+type TaskSimpleGroup struct {
+	// Handle for the Group.
+	Handle string `json:"handle"`
+	// ID of the Group.
+	ID string `json:"id"`
+	// Name of the Group.
+	Name string `json:"name"`
+}
+
+// GetHandle returns the value of Handle.
+func (s *TaskSimpleGroup) GetHandle() string {
+	return s.Handle
+}
+
+// GetID returns the value of ID.
+func (s *TaskSimpleGroup) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *TaskSimpleGroup) GetName() string {
+	return s.Name
+}
+
+// SetHandle sets the value of Handle.
+func (s *TaskSimpleGroup) SetHandle(val string) {
+	s.Handle = val
+}
+
+// SetID sets the value of ID.
+func (s *TaskSimpleGroup) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *TaskSimpleGroup) SetName(val string) {
+	s.Name = val
+}
+
 // Ref: #/components/schemas/TaskSingleStatusMappingDto
 type TaskSingleStatusMappingDto struct {
-	// The ID of a status from the task's current List.
-	SourceStatusID string `json:"source_status_id"`
-	// The ID of the respective status in the new List.
-	DestinationStatusID string `json:"destination_status_id"`
+	// The name of the respective status in the new List. Matching is case-insensitive.
+	DestinationStatus OptString `json:"destination_status"`
+	// The name of a status in the task's current List. Matching is case-insensitive.
+	SourceStatus OptString `json:"source_status"`
 }
 
-// GetSourceStatusID returns the value of SourceStatusID.
-func (s *TaskSingleStatusMappingDto) GetSourceStatusID() string {
-	return s.SourceStatusID
+// GetDestinationStatus returns the value of DestinationStatus.
+func (s *TaskSingleStatusMappingDto) GetDestinationStatus() OptString {
+	return s.DestinationStatus
 }
 
-// GetDestinationStatusID returns the value of DestinationStatusID.
-func (s *TaskSingleStatusMappingDto) GetDestinationStatusID() string {
-	return s.DestinationStatusID
+// GetSourceStatus returns the value of SourceStatus.
+func (s *TaskSingleStatusMappingDto) GetSourceStatus() OptString {
+	return s.SourceStatus
 }
 
-// SetSourceStatusID sets the value of SourceStatusID.
-func (s *TaskSingleStatusMappingDto) SetSourceStatusID(val string) {
-	s.SourceStatusID = val
+// SetDestinationStatus sets the value of DestinationStatus.
+func (s *TaskSingleStatusMappingDto) SetDestinationStatus(val OptString) {
+	s.DestinationStatus = val
 }
 
-// SetDestinationStatusID sets the value of DestinationStatusID.
-func (s *TaskSingleStatusMappingDto) SetDestinationStatusID(val string) {
-	s.DestinationStatusID = val
+// SetSourceStatus sets the value of SourceStatus.
+func (s *TaskSingleStatusMappingDto) SetSourceStatus(val OptString) {
+	s.SourceStatus = val
+}
+
+// Ref: #/components/schemas/TaskTag
+type TaskTag struct {
+	Creator   float64 `json:"creator"`
+	ItemID    string  `json:"item_id"`
+	ProjectID float64 `json:"project_id"`
+	TagBg     string  `json:"tag_bg"`
+	TagFg     string  `json:"tag_fg"`
+	TagName   string  `json:"tag_name"`
+}
+
+// GetCreator returns the value of Creator.
+func (s *TaskTag) GetCreator() float64 {
+	return s.Creator
+}
+
+// GetItemID returns the value of ItemID.
+func (s *TaskTag) GetItemID() string {
+	return s.ItemID
+}
+
+// GetProjectID returns the value of ProjectID.
+func (s *TaskTag) GetProjectID() float64 {
+	return s.ProjectID
+}
+
+// GetTagBg returns the value of TagBg.
+func (s *TaskTag) GetTagBg() string {
+	return s.TagBg
+}
+
+// GetTagFg returns the value of TagFg.
+func (s *TaskTag) GetTagFg() string {
+	return s.TagFg
+}
+
+// GetTagName returns the value of TagName.
+func (s *TaskTag) GetTagName() string {
+	return s.TagName
+}
+
+// SetCreator sets the value of Creator.
+func (s *TaskTag) SetCreator(val float64) {
+	s.Creator = val
+}
+
+// SetItemID sets the value of ItemID.
+func (s *TaskTag) SetItemID(val string) {
+	s.ItemID = val
+}
+
+// SetProjectID sets the value of ProjectID.
+func (s *TaskTag) SetProjectID(val float64) {
+	s.ProjectID = val
+}
+
+// SetTagBg sets the value of TagBg.
+func (s *TaskTag) SetTagBg(val string) {
+	s.TagBg = val
+}
+
+// SetTagFg sets the value of TagFg.
+func (s *TaskTag) SetTagFg(val string) {
+	s.TagFg = val
+}
+
+// SetTagName sets the value of TagName.
+func (s *TaskTag) SetTagName(val string) {
+	s.TagName = val
 }
 
 // Ref: #/components/schemas/TaskTimeEstimateItemDto
 type TaskTimeEstimateItemDto struct {
-	// The user ID of the assignee, or `unassigned` for time estimates that are not assigned to anyone.
+	// The user ID of the assignee, or `unassigned` for time that is not assigned to anyone.
 	Assignee TaskTimeEstimateItemDtoAssignee `json:"assignee"`
 	// The time estimate in milliseconds. Must be a non-negative integer.
 	Time int `json:"time"`
@@ -11444,7 +19516,7 @@ func (s *TaskTimeEstimateItemDto) SetTime(val int) {
 	s.Time = val
 }
 
-// The user ID of the assignee, or `unassigned` for time estimates that are not assigned to anyone.
+// The user ID of the assignee, or `unassigned` for time that is not assigned to anyone.
 // TaskTimeEstimateItemDtoAssignee represents sum type.
 type TaskTimeEstimateItemDtoAssignee struct {
 	// Type selects the active sum variant, switch on this field.
@@ -11514,7 +19586,7 @@ func NewTaskTimeEstimateItemDtoAssignee1TaskTimeEstimateItemDtoAssignee(v TaskTi
 	return s
 }
 
-// The user ID of the task assignee.
+// Unassigned time.
 type TaskTimeEstimateItemDtoAssignee1 string
 
 const (
@@ -11551,16 +19623,11 @@ func (s *TaskTimeEstimateItemDtoAssignee1) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/TaskTimeEstimateResponse
 type TaskTimeEstimateResponse struct {
-	// The total time estimate across all assignees in milliseconds.
-	TotalTimeEstimate int `json:"total_time_estimate"`
 	// A map of assignee user IDs to their respective time estimates in milliseconds. The key "unassigned"
 	// represents time not assigned to any specific user.
 	AssigneeEstimates TaskTimeEstimateResponseAssigneeEstimates `json:"assignee_estimates"`
-}
-
-// GetTotalTimeEstimate returns the value of TotalTimeEstimate.
-func (s *TaskTimeEstimateResponse) GetTotalTimeEstimate() int {
-	return s.TotalTimeEstimate
+	// The total time estimate across all assignees in milliseconds.
+	TotalTimeEstimate int `json:"total_time_estimate"`
 }
 
 // GetAssigneeEstimates returns the value of AssigneeEstimates.
@@ -11568,14 +19635,19 @@ func (s *TaskTimeEstimateResponse) GetAssigneeEstimates() TaskTimeEstimateRespon
 	return s.AssigneeEstimates
 }
 
-// SetTotalTimeEstimate sets the value of TotalTimeEstimate.
-func (s *TaskTimeEstimateResponse) SetTotalTimeEstimate(val int) {
-	s.TotalTimeEstimate = val
+// GetTotalTimeEstimate returns the value of TotalTimeEstimate.
+func (s *TaskTimeEstimateResponse) GetTotalTimeEstimate() int {
+	return s.TotalTimeEstimate
 }
 
 // SetAssigneeEstimates sets the value of AssigneeEstimates.
 func (s *TaskTimeEstimateResponse) SetAssigneeEstimates(val TaskTimeEstimateResponseAssigneeEstimates) {
 	s.AssigneeEstimates = val
+}
+
+// SetTotalTimeEstimate sets the value of TotalTimeEstimate.
+func (s *TaskTimeEstimateResponse) SetTotalTimeEstimate(val int) {
+	s.TotalTimeEstimate = val
 }
 
 // A map of assignee user IDs to their respective time estimates in milliseconds. The key "unassigned"
@@ -11633,6 +19705,22 @@ func (s *TaskUpsertTimeEstimateResponseUpdatedEstimates) init() TaskUpsertTimeEs
 	return m
 }
 
+type UnfollowChatChannelBadRequest ChatPublicApiErrorResponse
+
+func (*UnfollowChatChannelBadRequest) unfollowChatChannelRes() {}
+
+type UnfollowChatChannelNoContentApplicationJSON jx.Raw
+
+func (*UnfollowChatChannelNoContentApplicationJSON) unfollowChatChannelRes() {}
+
+type UnfollowChatChannelNotFound ChatPublicApiErrorResponse
+
+func (*UnfollowChatChannelNotFound) unfollowChatChannelRes() {}
+
+type UnfollowChatChannelUnauthorized ChatPublicApiErrorResponse
+
+func (*UnfollowChatChannelUnauthorized) unfollowChatChannelRes() {}
+
 type UpdateChatChannelBadRequest ChatPublicApiErrorResponse
 
 func (*UpdateChatChannelBadRequest) updateChatChannelRes() {}
@@ -11640,6 +19728,18 @@ func (*UpdateChatChannelBadRequest) updateChatChannelRes() {}
 type UpdateChatChannelNotFound ChatPublicApiErrorResponse
 
 func (*UpdateChatChannelNotFound) updateChatChannelRes() {}
+
+type UpdateSkillBadGateway AiPublicApiErrorResponse
+
+func (*UpdateSkillBadGateway) updateSkillRes() {}
+
+type UpdateSkillBadRequest AiPublicApiErrorResponse
+
+func (*UpdateSkillBadRequest) updateSkillRes() {}
+
+type UpdateSkillNotFound AiPublicApiErrorResponse
+
+func (*UpdateSkillNotFound) updateSkillRes() {}
 
 type UpdateTimeEstimatesByUserBadRequest TaskPublicApiErrorResponse
 
@@ -11649,118 +19749,56 @@ type UpdateTimeEstimatesByUserNotFound TaskPublicApiErrorResponse
 
 func (*UpdateTimeEstimatesByUserNotFound) updateTimeEstimatesByUserRes() {}
 
-// Ref: #/components/schemas/UserAclEntry
-type UserAclEntry struct {
-	// The type of ID. Options are `user` or `group`.
-	Kind UserAclEntryKind `json:"kind"`
-	// The ID of the user or user group (Team) you wish to give, remove, or edit permissions.
-	ID string `json:"id"`
-	// The permission level you wish to give to user or user group (Team). `1`=read, `3` = comment, `4`=
-	// edit, `5`= create, and `null`= remove access.
-	PermissionLevel OptUserAclEntryPermissionLevel `json:"permission_level"`
-	// If the user ACL entry was expanded from a group, this is the group's ID.
-	FromGroupID    OptString     `json:"from_group_id"`
-	FromParentType OptObjectType `json:"from_parent_type"`
-	// If set, this ACL entry was expanded from a parent with this id. Will be undefined if parent is not
-	// accessible.
-	FromParentID OptString `json:"from_parent_id"`
-	// If set, this ACL entry was calculated from the user's attributes (e.g. the user is the owner of the
-	// object).
-	Calculated OptBool `json:"calculated"`
-}
-
-// GetKind returns the value of Kind.
-func (s *UserAclEntry) GetKind() UserAclEntryKind {
-	return s.Kind
-}
-
-// GetID returns the value of ID.
-func (s *UserAclEntry) GetID() string {
-	return s.ID
-}
-
-// GetPermissionLevel returns the value of PermissionLevel.
-func (s *UserAclEntry) GetPermissionLevel() OptUserAclEntryPermissionLevel {
-	return s.PermissionLevel
-}
-
-// GetFromGroupID returns the value of FromGroupID.
-func (s *UserAclEntry) GetFromGroupID() OptString {
-	return s.FromGroupID
-}
-
-// GetFromParentType returns the value of FromParentType.
-func (s *UserAclEntry) GetFromParentType() OptObjectType {
-	return s.FromParentType
-}
-
-// GetFromParentID returns the value of FromParentID.
-func (s *UserAclEntry) GetFromParentID() OptString {
-	return s.FromParentID
-}
-
-// GetCalculated returns the value of Calculated.
-func (s *UserAclEntry) GetCalculated() OptBool {
-	return s.Calculated
-}
-
-// SetKind sets the value of Kind.
-func (s *UserAclEntry) SetKind(val UserAclEntryKind) {
-	s.Kind = val
-}
-
-// SetID sets the value of ID.
-func (s *UserAclEntry) SetID(val string) {
-	s.ID = val
-}
-
-// SetPermissionLevel sets the value of PermissionLevel.
-func (s *UserAclEntry) SetPermissionLevel(val OptUserAclEntryPermissionLevel) {
-	s.PermissionLevel = val
-}
-
-// SetFromGroupID sets the value of FromGroupID.
-func (s *UserAclEntry) SetFromGroupID(val OptString) {
-	s.FromGroupID = val
-}
-
-// SetFromParentType sets the value of FromParentType.
-func (s *UserAclEntry) SetFromParentType(val OptObjectType) {
-	s.FromParentType = val
-}
-
-// SetFromParentID sets the value of FromParentID.
-func (s *UserAclEntry) SetFromParentID(val OptString) {
-	s.FromParentID = val
-}
-
-// SetCalculated sets the value of Calculated.
-func (s *UserAclEntry) SetCalculated(val OptBool) {
-	s.Calculated = val
-}
-
-// The type of ID. Options are `user` or `group`.
-type UserAclEntryKind string
+// Ref: #/components/schemas/UserAclObjectType
+type UserAclObjectType string
 
 const (
-	UserAclEntryKindUser  UserAclEntryKind = "user"
-	UserAclEntryKindGroup UserAclEntryKind = "group"
+	UserAclObjectTypeCustomField UserAclObjectType = "customField"
+	UserAclObjectTypeDashboard   UserAclObjectType = "dashboard"
+	UserAclObjectTypeFolder      UserAclObjectType = "folder"
+	UserAclObjectTypeGoal        UserAclObjectType = "goal"
+	UserAclObjectTypeGoalFolder  UserAclObjectType = "goalFolder"
+	UserAclObjectTypeList        UserAclObjectType = "list"
+	UserAclObjectTypeSpace       UserAclObjectType = "space"
+	UserAclObjectTypeTask        UserAclObjectType = "task"
+	UserAclObjectTypeView        UserAclObjectType = "view"
 )
 
-// AllValues returns all UserAclEntryKind values.
-func (UserAclEntryKind) AllValues() []UserAclEntryKind {
-	return []UserAclEntryKind{
-		UserAclEntryKindUser,
-		UserAclEntryKindGroup,
+// AllValues returns all UserAclObjectType values.
+func (UserAclObjectType) AllValues() []UserAclObjectType {
+	return []UserAclObjectType{
+		UserAclObjectTypeCustomField,
+		UserAclObjectTypeDashboard,
+		UserAclObjectTypeFolder,
+		UserAclObjectTypeGoal,
+		UserAclObjectTypeGoalFolder,
+		UserAclObjectTypeList,
+		UserAclObjectTypeSpace,
+		UserAclObjectTypeTask,
+		UserAclObjectTypeView,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s UserAclEntryKind) MarshalText() ([]byte, error) {
+func (s UserAclObjectType) MarshalText() ([]byte, error) {
 	switch s {
-	case UserAclEntryKindUser:
+	case UserAclObjectTypeCustomField:
 		return []byte(s), nil
-	case UserAclEntryKindGroup:
+	case UserAclObjectTypeDashboard:
+		return []byte(s), nil
+	case UserAclObjectTypeFolder:
+		return []byte(s), nil
+	case UserAclObjectTypeGoal:
+		return []byte(s), nil
+	case UserAclObjectTypeGoalFolder:
+		return []byte(s), nil
+	case UserAclObjectTypeList:
+		return []byte(s), nil
+	case UserAclObjectTypeSpace:
+		return []byte(s), nil
+	case UserAclObjectTypeTask:
+		return []byte(s), nil
+	case UserAclObjectTypeView:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -11768,48 +19806,162 @@ func (s UserAclEntryKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UserAclEntryKind) UnmarshalText(data []byte) error {
-	switch UserAclEntryKind(data) {
-	case UserAclEntryKindUser:
-		*s = UserAclEntryKindUser
+func (s *UserAclObjectType) UnmarshalText(data []byte) error {
+	switch UserAclObjectType(data) {
+	case UserAclObjectTypeCustomField:
+		*s = UserAclObjectTypeCustomField
 		return nil
-	case UserAclEntryKindGroup:
-		*s = UserAclEntryKindGroup
+	case UserAclObjectTypeDashboard:
+		*s = UserAclObjectTypeDashboard
+		return nil
+	case UserAclObjectTypeFolder:
+		*s = UserAclObjectTypeFolder
+		return nil
+	case UserAclObjectTypeGoal:
+		*s = UserAclObjectTypeGoal
+		return nil
+	case UserAclObjectTypeGoalFolder:
+		*s = UserAclObjectTypeGoalFolder
+		return nil
+	case UserAclObjectTypeList:
+		*s = UserAclObjectTypeList
+		return nil
+	case UserAclObjectTypeSpace:
+		*s = UserAclObjectTypeSpace
+		return nil
+	case UserAclObjectTypeTask:
+		*s = UserAclObjectTypeTask
+		return nil
+	case UserAclObjectTypeView:
+		*s = UserAclObjectTypeView
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
 
-// The permission level you wish to give to user or user group (Team). `1`=read, `3` = comment, `4`=
-// edit, `5`= create, and `null`= remove access.
-type UserAclEntryPermissionLevel float64
-
-const (
-	UserAclEntryPermissionLevel1 UserAclEntryPermissionLevel = 1
-	UserAclEntryPermissionLevel3 UserAclEntryPermissionLevel = 3
-	UserAclEntryPermissionLevel4 UserAclEntryPermissionLevel = 4
-	UserAclEntryPermissionLevel5 UserAclEntryPermissionLevel = 5
-)
-
-// AllValues returns all UserAclEntryPermissionLevel values.
-func (UserAclEntryPermissionLevel) AllValues() []UserAclEntryPermissionLevel {
-	return []UserAclEntryPermissionLevel{
-		UserAclEntryPermissionLevel1,
-		UserAclEntryPermissionLevel3,
-		UserAclEntryPermissionLevel4,
-		UserAclEntryPermissionLevel5,
-	}
+// The sharing and privacy of the object.
+// Ref: #/components/schemas/UserAclPublicControllerPublicGetAcl200Response
+type UserAclPublicControllerPublicGetAcl200Response struct {
+	Data UserPublicAcl `json:"data"`
 }
+
+// GetData returns the value of Data.
+func (s *UserAclPublicControllerPublicGetAcl200Response) GetData() UserPublicAcl {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *UserAclPublicControllerPublicGetAcl200Response) SetData(val UserPublicAcl) {
+	s.Data = val
+}
+
+func (*UserAclPublicControllerPublicGetAcl200Response) publicGetAclRes() {}
+
+// Merged schema.
+// Ref: #/components/schemas/UserAclPublicControllerPublicGetAclEntries200Response
+type UserAclPublicControllerPublicGetAclEntries200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string               `json:"next_cursor"`
+	Data       []UserPublicAclEntry `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *UserAclPublicControllerPublicGetAclEntries200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *UserAclPublicControllerPublicGetAclEntries200Response) GetData() []UserPublicAclEntry {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *UserAclPublicControllerPublicGetAclEntries200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *UserAclPublicControllerPublicGetAclEntries200Response) SetData(val []UserPublicAclEntry) {
+	s.Data = val
+}
+
+func (*UserAclPublicControllerPublicGetAclEntries200Response) publicGetAclEntriesRes() {}
+
+type UserAclPublicControllerPublicGetAclEntriesLimitQuery int
+
+type UserAclPublicControllerPublicGetAclEntriesWorkspaceIdPath float64
+
+type UserAclPublicControllerPublicGetAclWorkspaceIdPath float64
+
+// The effective privacy of the object.
+// Ref: #/components/schemas/UserAclPublicControllerPublicGetEffectiveAcl200Response
+type UserAclPublicControllerPublicGetEffectiveAcl200Response struct {
+	Data UserPublicEffectiveAcl `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *UserAclPublicControllerPublicGetEffectiveAcl200Response) GetData() UserPublicEffectiveAcl {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *UserAclPublicControllerPublicGetEffectiveAcl200Response) SetData(val UserPublicEffectiveAcl) {
+	s.Data = val
+}
+
+func (*UserAclPublicControllerPublicGetEffectiveAcl200Response) publicGetEffectiveAclRes() {}
+
+// Merged schema.
+// Ref: #/components/schemas/UserAclPublicControllerPublicGetEffectiveAclEntries200Response
+type UserAclPublicControllerPublicGetEffectiveAclEntries200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                         `json:"next_cursor"`
+	Data       []UserPublicEffectiveUserLevel `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *UserAclPublicControllerPublicGetEffectiveAclEntries200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *UserAclPublicControllerPublicGetEffectiveAclEntries200Response) GetData() []UserPublicEffectiveUserLevel {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *UserAclPublicControllerPublicGetEffectiveAclEntries200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *UserAclPublicControllerPublicGetEffectiveAclEntries200Response) SetData(val []UserPublicEffectiveUserLevel) {
+	s.Data = val
+}
+
+func (*UserAclPublicControllerPublicGetEffectiveAclEntries200Response) publicGetEffectiveAclEntriesRes() {
+}
+
+type UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery int
+
+type UserAclPublicControllerPublicGetEffectiveAclEntriesWorkspaceIdPath float64
+
+type UserAclPublicControllerPublicGetEffectiveAclWorkspaceIdPath float64
 
 type UserAclPublicControllerPublicPatchAclWorkspaceIdPath float64
 
 // Ref: #/components/schemas/UserPatchAclApiRequest
 type UserPatchAclApiRequest struct {
-	// The privacy of an object or location.
+	// The users and user groups (Teams) to give, change or remove access for.
+	Entries []UserPublicPatchAclEntry `json:"entries"`
+	// Whether the object or location is private.
 	Private OptBool `json:"private"`
-	// The user or user group (Team) you wish to give, remove, or edit permissions.
-	Entries []UserAclEntry `json:"entries"`
+}
+
+// GetEntries returns the value of Entries.
+func (s *UserPatchAclApiRequest) GetEntries() []UserPublicPatchAclEntry {
+	return s.Entries
 }
 
 // GetPrivate returns the value of Private.
@@ -11817,9 +19969,9 @@ func (s *UserPatchAclApiRequest) GetPrivate() OptBool {
 	return s.Private
 }
 
-// GetEntries returns the value of Entries.
-func (s *UserPatchAclApiRequest) GetEntries() []UserAclEntry {
-	return s.Entries
+// SetEntries sets the value of Entries.
+func (s *UserPatchAclApiRequest) SetEntries(val []UserPublicPatchAclEntry) {
+	s.Entries = val
 }
 
 // SetPrivate sets the value of Private.
@@ -11827,7 +19979,2478 @@ func (s *UserPatchAclApiRequest) SetPrivate(val OptBool) {
 	s.Private = val
 }
 
+// Merged schema.
+// Ref: #/components/schemas/UserPeopleFieldPublicControllerPublicListPeopleFieldValues200Response
+type UserPeopleFieldPublicControllerPublicListPeopleFieldValues200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                       `json:"next_cursor"`
+	Data       []UserPublicPeopleFieldValue `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *UserPeopleFieldPublicControllerPublicListPeopleFieldValues200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *UserPeopleFieldPublicControllerPublicListPeopleFieldValues200Response) GetData() []UserPublicPeopleFieldValue {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *UserPeopleFieldPublicControllerPublicListPeopleFieldValues200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *UserPeopleFieldPublicControllerPublicListPeopleFieldValues200Response) SetData(val []UserPublicPeopleFieldValue) {
+	s.Data = val
+}
+
+func (*UserPeopleFieldPublicControllerPublicListPeopleFieldValues200Response) publicListPeopleFieldValuesRes() {
+}
+
+type UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery bool
+
+type UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery int
+
+type UserPeopleFieldPublicControllerPublicListPeopleFieldValuesUserIdPath string
+
+type UserPeopleFieldPublicControllerPublicListPeopleFieldValuesWorkspaceIdPath int
+
+// Merged schema.
+// Ref: #/components/schemas/UserPeopleFieldPublicControllerPublicListPeopleFields200Response
+type UserPeopleFieldPublicControllerPublicListPeopleFields200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                  `json:"next_cursor"`
+	Data       []UserPublicPeopleField `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *UserPeopleFieldPublicControllerPublicListPeopleFields200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *UserPeopleFieldPublicControllerPublicListPeopleFields200Response) GetData() []UserPublicPeopleField {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *UserPeopleFieldPublicControllerPublicListPeopleFields200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *UserPeopleFieldPublicControllerPublicListPeopleFields200Response) SetData(val []UserPublicPeopleField) {
+	s.Data = val
+}
+
+func (*UserPeopleFieldPublicControllerPublicListPeopleFields200Response) publicListPeopleFieldsRes() {
+}
+
+type UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery int
+
+type UserPeopleFieldPublicControllerPublicListPeopleFieldsWorkspaceIdPath int
+
+// Merged schema.
+// Ref: #/components/schemas/UserPeopleFieldPublicControllerPublicSearchPeopleFieldValues200Response
+type UserPeopleFieldPublicControllerPublicSearchPeopleFieldValues200Response struct {
+	// The next cursor to use for pagination.
+	NextCursor string                       `json:"next_cursor"`
+	Data       []UserPublicPeopleFieldValue `json:"data"`
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *UserPeopleFieldPublicControllerPublicSearchPeopleFieldValues200Response) GetNextCursor() string {
+	return s.NextCursor
+}
+
+// GetData returns the value of Data.
+func (s *UserPeopleFieldPublicControllerPublicSearchPeopleFieldValues200Response) GetData() []UserPublicPeopleFieldValue {
+	return s.Data
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *UserPeopleFieldPublicControllerPublicSearchPeopleFieldValues200Response) SetNextCursor(val string) {
+	s.NextCursor = val
+}
+
+// SetData sets the value of Data.
+func (s *UserPeopleFieldPublicControllerPublicSearchPeopleFieldValues200Response) SetData(val []UserPublicPeopleFieldValue) {
+	s.Data = val
+}
+
+func (*UserPeopleFieldPublicControllerPublicSearchPeopleFieldValues200Response) publicSearchPeopleFieldValuesRes() {
+}
+
+type UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery int
+
+type UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesWorkspaceIdPath int
+
+// The fields that were written, and the ones that were not.
+// Ref: #/components/schemas/UserPeopleFieldPublicControllerPublicSetPeopleFieldValues200Response
+type UserPeopleFieldPublicControllerPublicSetPeopleFieldValues200Response struct {
+	Data UserPublicSetPeopleFieldValuesResponse `json:"data"`
+}
+
+// GetData returns the value of Data.
+func (s *UserPeopleFieldPublicControllerPublicSetPeopleFieldValues200Response) GetData() UserPublicSetPeopleFieldValuesResponse {
+	return s.Data
+}
+
+// SetData sets the value of Data.
+func (s *UserPeopleFieldPublicControllerPublicSetPeopleFieldValues200Response) SetData(val UserPublicSetPeopleFieldValuesResponse) {
+	s.Data = val
+}
+
+func (*UserPeopleFieldPublicControllerPublicSetPeopleFieldValues200Response) publicSetPeopleFieldValuesRes() {
+}
+
+type UserPeopleFieldPublicControllerPublicSetPeopleFieldValuesUserIdPath string
+
+type UserPeopleFieldPublicControllerPublicSetPeopleFieldValuesWorkspaceIdPath int
+
+// Ref: #/components/schemas/UserPublicAcl
+type UserPublicAcl struct {
+	// The ID of the object creator.
+	Creator string `json:"creator"`
+	// The default permission level set on the object: 1, 3, 4 or 5, or a custom permission level ID.
+	DefaultPermissionLevel OptUserPublicAclDefaultPermissionLevel `json:"default_permission_level"`
+	// The ID of the object.
+	ID    string             `json:"id"`
+	Links UserPublicAclLinks `json:"links"`
+	// The type of the object.
+	ObjectType ObjectType `json:"object_type"`
+	// The ID of the object owner.
+	Owner OptString `json:"owner"`
+	// Whether the parents of the object are private.
+	ParentPrivate OptBool `json:"parent_private"`
+	// Whether the object is private.
+	Private  OptBool                  `json:"private"`
+	Settings OptUserPublicAclSettings `json:"settings"`
+	// The Workspace ID the object belongs to.
+	WorkspaceID string `json:"workspace_id"`
+}
+
+// GetCreator returns the value of Creator.
+func (s *UserPublicAcl) GetCreator() string {
+	return s.Creator
+}
+
+// GetDefaultPermissionLevel returns the value of DefaultPermissionLevel.
+func (s *UserPublicAcl) GetDefaultPermissionLevel() OptUserPublicAclDefaultPermissionLevel {
+	return s.DefaultPermissionLevel
+}
+
+// GetID returns the value of ID.
+func (s *UserPublicAcl) GetID() string {
+	return s.ID
+}
+
+// GetLinks returns the value of Links.
+func (s *UserPublicAcl) GetLinks() UserPublicAclLinks {
+	return s.Links
+}
+
+// GetObjectType returns the value of ObjectType.
+func (s *UserPublicAcl) GetObjectType() ObjectType {
+	return s.ObjectType
+}
+
+// GetOwner returns the value of Owner.
+func (s *UserPublicAcl) GetOwner() OptString {
+	return s.Owner
+}
+
+// GetParentPrivate returns the value of ParentPrivate.
+func (s *UserPublicAcl) GetParentPrivate() OptBool {
+	return s.ParentPrivate
+}
+
+// GetPrivate returns the value of Private.
+func (s *UserPublicAcl) GetPrivate() OptBool {
+	return s.Private
+}
+
+// GetSettings returns the value of Settings.
+func (s *UserPublicAcl) GetSettings() OptUserPublicAclSettings {
+	return s.Settings
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *UserPublicAcl) GetWorkspaceID() string {
+	return s.WorkspaceID
+}
+
+// SetCreator sets the value of Creator.
+func (s *UserPublicAcl) SetCreator(val string) {
+	s.Creator = val
+}
+
+// SetDefaultPermissionLevel sets the value of DefaultPermissionLevel.
+func (s *UserPublicAcl) SetDefaultPermissionLevel(val OptUserPublicAclDefaultPermissionLevel) {
+	s.DefaultPermissionLevel = val
+}
+
+// SetID sets the value of ID.
+func (s *UserPublicAcl) SetID(val string) {
+	s.ID = val
+}
+
+// SetLinks sets the value of Links.
+func (s *UserPublicAcl) SetLinks(val UserPublicAclLinks) {
+	s.Links = val
+}
+
+// SetObjectType sets the value of ObjectType.
+func (s *UserPublicAcl) SetObjectType(val ObjectType) {
+	s.ObjectType = val
+}
+
+// SetOwner sets the value of Owner.
+func (s *UserPublicAcl) SetOwner(val OptString) {
+	s.Owner = val
+}
+
+// SetParentPrivate sets the value of ParentPrivate.
+func (s *UserPublicAcl) SetParentPrivate(val OptBool) {
+	s.ParentPrivate = val
+}
+
+// SetPrivate sets the value of Private.
+func (s *UserPublicAcl) SetPrivate(val OptBool) {
+	s.Private = val
+}
+
+// SetSettings sets the value of Settings.
+func (s *UserPublicAcl) SetSettings(val OptUserPublicAclSettings) {
+	s.Settings = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *UserPublicAcl) SetWorkspaceID(val string) {
+	s.WorkspaceID = val
+}
+
+// The default permission level set on the object: 1, 3, 4 or 5, or a custom permission level ID.
+// UserPublicAclDefaultPermissionLevel represents sum type.
+type UserPublicAclDefaultPermissionLevel struct {
+	// Type selects the active sum variant, switch on this field.
+	Type   UserPublicAclDefaultPermissionLevelType
+	Int    int
+	String string
+}
+
+// UserPublicAclDefaultPermissionLevelType is oneOf type of UserPublicAclDefaultPermissionLevel.
+type UserPublicAclDefaultPermissionLevelType string
+
+// Possible values for UserPublicAclDefaultPermissionLevelType.
+const (
+	IntUserPublicAclDefaultPermissionLevel    UserPublicAclDefaultPermissionLevelType = "int"
+	StringUserPublicAclDefaultPermissionLevel UserPublicAclDefaultPermissionLevelType = "string"
+)
+
+// IsInt reports whether UserPublicAclDefaultPermissionLevel is int.
+func (s UserPublicAclDefaultPermissionLevel) IsInt() bool {
+	return s.Type == IntUserPublicAclDefaultPermissionLevel
+}
+
+// IsString reports whether UserPublicAclDefaultPermissionLevel is string.
+func (s UserPublicAclDefaultPermissionLevel) IsString() bool {
+	return s.Type == StringUserPublicAclDefaultPermissionLevel
+}
+
+// SetInt sets UserPublicAclDefaultPermissionLevel to int.
+func (s *UserPublicAclDefaultPermissionLevel) SetInt(v int) {
+	s.Type = IntUserPublicAclDefaultPermissionLevel
+	s.Int = v
+}
+
+// GetInt returns int and true boolean if UserPublicAclDefaultPermissionLevel is int.
+func (s UserPublicAclDefaultPermissionLevel) GetInt() (v int, ok bool) {
+	if !s.IsInt() {
+		return v, false
+	}
+	return s.Int, true
+}
+
+// NewIntUserPublicAclDefaultPermissionLevel returns new UserPublicAclDefaultPermissionLevel from int.
+func NewIntUserPublicAclDefaultPermissionLevel(v int) UserPublicAclDefaultPermissionLevel {
+	var s UserPublicAclDefaultPermissionLevel
+	s.SetInt(v)
+	return s
+}
+
+// SetString sets UserPublicAclDefaultPermissionLevel to string.
+func (s *UserPublicAclDefaultPermissionLevel) SetString(v string) {
+	s.Type = StringUserPublicAclDefaultPermissionLevel
+	s.String = v
+}
+
+// GetString returns string and true boolean if UserPublicAclDefaultPermissionLevel is string.
+func (s UserPublicAclDefaultPermissionLevel) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringUserPublicAclDefaultPermissionLevel returns new UserPublicAclDefaultPermissionLevel from string.
+func NewStringUserPublicAclDefaultPermissionLevel(v string) UserPublicAclDefaultPermissionLevel {
+	var s UserPublicAclDefaultPermissionLevel
+	s.SetString(v)
+	return s
+}
+
+// Ref: #/components/schemas/UserPublicAclEntry
+type UserPublicAclEntry struct {
+	// Whether this entry was calculated from the object (for example, the user owns it) rather than
+	// shared.
+	Calculated OptBool `json:"calculated"`
+	// The ID of the user or group.
+	ID string `json:"id"`
+	// The kind of ACL entry (user, group).
+	Kind UserPublicAclEntryKind `json:"kind"`
+	// The permission level shared with the user or group: 1, 3, 4 or 5, or a custom permission level ID.
+	PermissionLevel UserPublicAclEntryPermissionLevel `json:"permission_level"`
+}
+
+// GetCalculated returns the value of Calculated.
+func (s *UserPublicAclEntry) GetCalculated() OptBool {
+	return s.Calculated
+}
+
+// GetID returns the value of ID.
+func (s *UserPublicAclEntry) GetID() string {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *UserPublicAclEntry) GetKind() UserPublicAclEntryKind {
+	return s.Kind
+}
+
+// GetPermissionLevel returns the value of PermissionLevel.
+func (s *UserPublicAclEntry) GetPermissionLevel() UserPublicAclEntryPermissionLevel {
+	return s.PermissionLevel
+}
+
+// SetCalculated sets the value of Calculated.
+func (s *UserPublicAclEntry) SetCalculated(val OptBool) {
+	s.Calculated = val
+}
+
+// SetID sets the value of ID.
+func (s *UserPublicAclEntry) SetID(val string) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *UserPublicAclEntry) SetKind(val UserPublicAclEntryKind) {
+	s.Kind = val
+}
+
+// SetPermissionLevel sets the value of PermissionLevel.
+func (s *UserPublicAclEntry) SetPermissionLevel(val UserPublicAclEntryPermissionLevel) {
+	s.PermissionLevel = val
+}
+
+// The kind of ACL entry (user, group).
+type UserPublicAclEntryKind string
+
+const (
+	UserPublicAclEntryKindUser  UserPublicAclEntryKind = "user"
+	UserPublicAclEntryKindGroup UserPublicAclEntryKind = "group"
+)
+
+// AllValues returns all UserPublicAclEntryKind values.
+func (UserPublicAclEntryKind) AllValues() []UserPublicAclEntryKind {
+	return []UserPublicAclEntryKind{
+		UserPublicAclEntryKindUser,
+		UserPublicAclEntryKindGroup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UserPublicAclEntryKind) MarshalText() ([]byte, error) {
+	switch s {
+	case UserPublicAclEntryKindUser:
+		return []byte(s), nil
+	case UserPublicAclEntryKindGroup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UserPublicAclEntryKind) UnmarshalText(data []byte) error {
+	switch UserPublicAclEntryKind(data) {
+	case UserPublicAclEntryKindUser:
+		*s = UserPublicAclEntryKindUser
+		return nil
+	case UserPublicAclEntryKindGroup:
+		*s = UserPublicAclEntryKindGroup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The permission level shared with the user or group: 1, 3, 4 or 5, or a custom permission level ID.
+// UserPublicAclEntryPermissionLevel represents sum type.
+type UserPublicAclEntryPermissionLevel struct {
+	// Type selects the active sum variant, switch on this field.
+	Type   UserPublicAclEntryPermissionLevelType
+	Int    int
+	String string
+}
+
+// UserPublicAclEntryPermissionLevelType is oneOf type of UserPublicAclEntryPermissionLevel.
+type UserPublicAclEntryPermissionLevelType string
+
+// Possible values for UserPublicAclEntryPermissionLevelType.
+const (
+	IntUserPublicAclEntryPermissionLevel    UserPublicAclEntryPermissionLevelType = "int"
+	StringUserPublicAclEntryPermissionLevel UserPublicAclEntryPermissionLevelType = "string"
+)
+
+// IsInt reports whether UserPublicAclEntryPermissionLevel is int.
+func (s UserPublicAclEntryPermissionLevel) IsInt() bool {
+	return s.Type == IntUserPublicAclEntryPermissionLevel
+}
+
+// IsString reports whether UserPublicAclEntryPermissionLevel is string.
+func (s UserPublicAclEntryPermissionLevel) IsString() bool {
+	return s.Type == StringUserPublicAclEntryPermissionLevel
+}
+
+// SetInt sets UserPublicAclEntryPermissionLevel to int.
+func (s *UserPublicAclEntryPermissionLevel) SetInt(v int) {
+	s.Type = IntUserPublicAclEntryPermissionLevel
+	s.Int = v
+}
+
+// GetInt returns int and true boolean if UserPublicAclEntryPermissionLevel is int.
+func (s UserPublicAclEntryPermissionLevel) GetInt() (v int, ok bool) {
+	if !s.IsInt() {
+		return v, false
+	}
+	return s.Int, true
+}
+
+// NewIntUserPublicAclEntryPermissionLevel returns new UserPublicAclEntryPermissionLevel from int.
+func NewIntUserPublicAclEntryPermissionLevel(v int) UserPublicAclEntryPermissionLevel {
+	var s UserPublicAclEntryPermissionLevel
+	s.SetInt(v)
+	return s
+}
+
+// SetString sets UserPublicAclEntryPermissionLevel to string.
+func (s *UserPublicAclEntryPermissionLevel) SetString(v string) {
+	s.Type = StringUserPublicAclEntryPermissionLevel
+	s.String = v
+}
+
+// GetString returns string and true boolean if UserPublicAclEntryPermissionLevel is string.
+func (s UserPublicAclEntryPermissionLevel) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringUserPublicAclEntryPermissionLevel returns new UserPublicAclEntryPermissionLevel from string.
+func NewStringUserPublicAclEntryPermissionLevel(v string) UserPublicAclEntryPermissionLevel {
+	var s UserPublicAclEntryPermissionLevel
+	s.SetString(v)
+	return s
+}
+
+// Ref: #/components/schemas/UserPublicAclLinks
+type UserPublicAclLinks struct {
+	// The link to the effective access of the object, the levels inherited from its parents included.
+	Effective string `json:"effective"`
+	// The link to the paginated users and groups shared to the object.
+	Entries string `json:"entries"`
+}
+
+// GetEffective returns the value of Effective.
+func (s *UserPublicAclLinks) GetEffective() string {
+	return s.Effective
+}
+
+// GetEntries returns the value of Entries.
+func (s *UserPublicAclLinks) GetEntries() string {
+	return s.Entries
+}
+
+// SetEffective sets the value of Effective.
+func (s *UserPublicAclLinks) SetEffective(val string) {
+	s.Effective = val
+}
+
 // SetEntries sets the value of Entries.
-func (s *UserPatchAclApiRequest) SetEntries(val []UserAclEntry) {
+func (s *UserPublicAclLinks) SetEntries(val string) {
 	s.Entries = val
+}
+
+// Ref: #/components/schemas/UserPublicAclSettings
+type UserPublicAclSettings struct {
+	// Whether only Workspace owners and admins can share this object and the objects under it.
+	DisableNonAdminSharing OptBool `json:"disable_non_admin_sharing"`
+	// Group IDs whose members can manage sharing while disable_non_admin_sharing applies, additionally to
+	// Workspace owners and admins.
+	ManagingSharingGroupIds []string `json:"managing_sharing_group_ids"`
+}
+
+// GetDisableNonAdminSharing returns the value of DisableNonAdminSharing.
+func (s *UserPublicAclSettings) GetDisableNonAdminSharing() OptBool {
+	return s.DisableNonAdminSharing
+}
+
+// GetManagingSharingGroupIds returns the value of ManagingSharingGroupIds.
+func (s *UserPublicAclSettings) GetManagingSharingGroupIds() []string {
+	return s.ManagingSharingGroupIds
+}
+
+// SetDisableNonAdminSharing sets the value of DisableNonAdminSharing.
+func (s *UserPublicAclSettings) SetDisableNonAdminSharing(val OptBool) {
+	s.DisableNonAdminSharing = val
+}
+
+// SetManagingSharingGroupIds sets the value of ManagingSharingGroupIds.
+func (s *UserPublicAclSettings) SetManagingSharingGroupIds(val []string) {
+	s.ManagingSharingGroupIds = val
+}
+
+// Ref: #/components/schemas/UserPublicApiErrorResponse
+type UserPublicApiErrorResponse struct {
+	// The message describing the error.
+	Message string `json:"message"`
+	// The HTTP Status code for the error.
+	Status int `json:"status"`
+	// The time of the error (Unix epoch milliseconds timestamp).
+	Timestamp int `json:"timestamp"`
+	// Unique trace ID for tracking the request. Used for troubleshooting errors.
+	TraceID NilString `json:"trace_id"`
+}
+
+// GetMessage returns the value of Message.
+func (s *UserPublicApiErrorResponse) GetMessage() string {
+	return s.Message
+}
+
+// GetStatus returns the value of Status.
+func (s *UserPublicApiErrorResponse) GetStatus() int {
+	return s.Status
+}
+
+// GetTimestamp returns the value of Timestamp.
+func (s *UserPublicApiErrorResponse) GetTimestamp() int {
+	return s.Timestamp
+}
+
+// GetTraceID returns the value of TraceID.
+func (s *UserPublicApiErrorResponse) GetTraceID() NilString {
+	return s.TraceID
+}
+
+// SetMessage sets the value of Message.
+func (s *UserPublicApiErrorResponse) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetStatus sets the value of Status.
+func (s *UserPublicApiErrorResponse) SetStatus(val int) {
+	s.Status = val
+}
+
+// SetTimestamp sets the value of Timestamp.
+func (s *UserPublicApiErrorResponse) SetTimestamp(val int) {
+	s.Timestamp = val
+}
+
+// SetTraceID sets the value of TraceID.
+func (s *UserPublicApiErrorResponse) SetTraceID(val NilString) {
+	s.TraceID = val
+}
+
+// UserPublicApiErrorResponseStatusCode wraps UserPublicApiErrorResponse with StatusCode.
+type UserPublicApiErrorResponseStatusCode struct {
+	StatusCode int
+	Response   UserPublicApiErrorResponse
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *UserPublicApiErrorResponseStatusCode) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// GetResponse returns the value of Response.
+func (s *UserPublicApiErrorResponseStatusCode) GetResponse() UserPublicApiErrorResponse {
+	return s.Response
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *UserPublicApiErrorResponseStatusCode) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// SetResponse sets the value of Response.
+func (s *UserPublicApiErrorResponseStatusCode) SetResponse(val UserPublicApiErrorResponse) {
+	s.Response = val
+}
+
+func (*UserPublicApiErrorResponseStatusCode) publicGetAclEntriesRes()           {}
+func (*UserPublicApiErrorResponseStatusCode) publicGetAclRes()                  {}
+func (*UserPublicApiErrorResponseStatusCode) publicGetEffectiveAclEntriesRes()  {}
+func (*UserPublicApiErrorResponseStatusCode) publicGetEffectiveAclRes()         {}
+func (*UserPublicApiErrorResponseStatusCode) publicListPeopleFieldValuesRes()   {}
+func (*UserPublicApiErrorResponseStatusCode) publicListPeopleFieldsRes()        {}
+func (*UserPublicApiErrorResponseStatusCode) publicPatchAclRes()                {}
+func (*UserPublicApiErrorResponseStatusCode) publicSearchPeopleFieldValuesRes() {}
+func (*UserPublicApiErrorResponseStatusCode) publicSetPeopleFieldValuesRes()    {}
+
+// Ref: #/components/schemas/UserPublicEffectiveAcl
+type UserPublicEffectiveAcl struct {
+	// The level a Workspace member other than a guest gets on the object without an effective entry: 1, 3,
+	// 4 or 5, or a custom permission level ID. A guest without an effective entry gets none. Absent when
+	// effective_private is true, except on a Custom Field that is not private itself, which keeps its own
+	// default.
+	EffectiveDefaultPermissionLevel OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel `json:"effective_default_permission_level"`
+	// Whether the object is private, itself or through its parents. A user without an effective entry
+	// cannot see a private object.
+	EffectivePrivate bool `json:"effective_private"`
+	// The ID of the object.
+	ID    string                      `json:"id"`
+	Links UserPublicEffectiveAclLinks `json:"links"`
+	// The type of the object.
+	ObjectType ObjectType `json:"object_type"`
+	// The Workspace ID the object belongs to.
+	WorkspaceID string `json:"workspace_id"`
+}
+
+// GetEffectiveDefaultPermissionLevel returns the value of EffectiveDefaultPermissionLevel.
+func (s *UserPublicEffectiveAcl) GetEffectiveDefaultPermissionLevel() OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel {
+	return s.EffectiveDefaultPermissionLevel
+}
+
+// GetEffectivePrivate returns the value of EffectivePrivate.
+func (s *UserPublicEffectiveAcl) GetEffectivePrivate() bool {
+	return s.EffectivePrivate
+}
+
+// GetID returns the value of ID.
+func (s *UserPublicEffectiveAcl) GetID() string {
+	return s.ID
+}
+
+// GetLinks returns the value of Links.
+func (s *UserPublicEffectiveAcl) GetLinks() UserPublicEffectiveAclLinks {
+	return s.Links
+}
+
+// GetObjectType returns the value of ObjectType.
+func (s *UserPublicEffectiveAcl) GetObjectType() ObjectType {
+	return s.ObjectType
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *UserPublicEffectiveAcl) GetWorkspaceID() string {
+	return s.WorkspaceID
+}
+
+// SetEffectiveDefaultPermissionLevel sets the value of EffectiveDefaultPermissionLevel.
+func (s *UserPublicEffectiveAcl) SetEffectiveDefaultPermissionLevel(val OptUserPublicEffectiveAclEffectiveDefaultPermissionLevel) {
+	s.EffectiveDefaultPermissionLevel = val
+}
+
+// SetEffectivePrivate sets the value of EffectivePrivate.
+func (s *UserPublicEffectiveAcl) SetEffectivePrivate(val bool) {
+	s.EffectivePrivate = val
+}
+
+// SetID sets the value of ID.
+func (s *UserPublicEffectiveAcl) SetID(val string) {
+	s.ID = val
+}
+
+// SetLinks sets the value of Links.
+func (s *UserPublicEffectiveAcl) SetLinks(val UserPublicEffectiveAclLinks) {
+	s.Links = val
+}
+
+// SetObjectType sets the value of ObjectType.
+func (s *UserPublicEffectiveAcl) SetObjectType(val ObjectType) {
+	s.ObjectType = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *UserPublicEffectiveAcl) SetWorkspaceID(val string) {
+	s.WorkspaceID = val
+}
+
+// The level a Workspace member other than a guest gets on the object without an effective entry: 1, 3,
+// 4 or 5, or a custom permission level ID. A guest without an effective entry gets none. Absent when
+// effective_private is true, except on a Custom Field that is not private itself, which keeps its own
+// default.
+// UserPublicEffectiveAclEffectiveDefaultPermissionLevel represents sum type.
+type UserPublicEffectiveAclEffectiveDefaultPermissionLevel struct {
+	// Type selects the active sum variant, switch on this field.
+	Type   UserPublicEffectiveAclEffectiveDefaultPermissionLevelType
+	Int    int
+	String string
+}
+
+// UserPublicEffectiveAclEffectiveDefaultPermissionLevelType is oneOf type of UserPublicEffectiveAclEffectiveDefaultPermissionLevel.
+type UserPublicEffectiveAclEffectiveDefaultPermissionLevelType string
+
+// Possible values for UserPublicEffectiveAclEffectiveDefaultPermissionLevelType.
+const (
+	IntUserPublicEffectiveAclEffectiveDefaultPermissionLevel    UserPublicEffectiveAclEffectiveDefaultPermissionLevelType = "int"
+	StringUserPublicEffectiveAclEffectiveDefaultPermissionLevel UserPublicEffectiveAclEffectiveDefaultPermissionLevelType = "string"
+)
+
+// IsInt reports whether UserPublicEffectiveAclEffectiveDefaultPermissionLevel is int.
+func (s UserPublicEffectiveAclEffectiveDefaultPermissionLevel) IsInt() bool {
+	return s.Type == IntUserPublicEffectiveAclEffectiveDefaultPermissionLevel
+}
+
+// IsString reports whether UserPublicEffectiveAclEffectiveDefaultPermissionLevel is string.
+func (s UserPublicEffectiveAclEffectiveDefaultPermissionLevel) IsString() bool {
+	return s.Type == StringUserPublicEffectiveAclEffectiveDefaultPermissionLevel
+}
+
+// SetInt sets UserPublicEffectiveAclEffectiveDefaultPermissionLevel to int.
+func (s *UserPublicEffectiveAclEffectiveDefaultPermissionLevel) SetInt(v int) {
+	s.Type = IntUserPublicEffectiveAclEffectiveDefaultPermissionLevel
+	s.Int = v
+}
+
+// GetInt returns int and true boolean if UserPublicEffectiveAclEffectiveDefaultPermissionLevel is int.
+func (s UserPublicEffectiveAclEffectiveDefaultPermissionLevel) GetInt() (v int, ok bool) {
+	if !s.IsInt() {
+		return v, false
+	}
+	return s.Int, true
+}
+
+// NewIntUserPublicEffectiveAclEffectiveDefaultPermissionLevel returns new UserPublicEffectiveAclEffectiveDefaultPermissionLevel from int.
+func NewIntUserPublicEffectiveAclEffectiveDefaultPermissionLevel(v int) UserPublicEffectiveAclEffectiveDefaultPermissionLevel {
+	var s UserPublicEffectiveAclEffectiveDefaultPermissionLevel
+	s.SetInt(v)
+	return s
+}
+
+// SetString sets UserPublicEffectiveAclEffectiveDefaultPermissionLevel to string.
+func (s *UserPublicEffectiveAclEffectiveDefaultPermissionLevel) SetString(v string) {
+	s.Type = StringUserPublicEffectiveAclEffectiveDefaultPermissionLevel
+	s.String = v
+}
+
+// GetString returns string and true boolean if UserPublicEffectiveAclEffectiveDefaultPermissionLevel is string.
+func (s UserPublicEffectiveAclEffectiveDefaultPermissionLevel) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringUserPublicEffectiveAclEffectiveDefaultPermissionLevel returns new UserPublicEffectiveAclEffectiveDefaultPermissionLevel from string.
+func NewStringUserPublicEffectiveAclEffectiveDefaultPermissionLevel(v string) UserPublicEffectiveAclEffectiveDefaultPermissionLevel {
+	var s UserPublicEffectiveAclEffectiveDefaultPermissionLevel
+	s.SetString(v)
+	return s
+}
+
+// Ref: #/components/schemas/UserPublicEffectiveAclLinks
+type UserPublicEffectiveAclLinks struct {
+	// The link to the paginated effective levels of the users with an entry on the object or its parents.
+	Entries string `json:"entries"`
+}
+
+// GetEntries returns the value of Entries.
+func (s *UserPublicEffectiveAclLinks) GetEntries() string {
+	return s.Entries
+}
+
+// SetEntries sets the value of Entries.
+func (s *UserPublicEffectiveAclLinks) SetEntries(val string) {
+	s.Entries = val
+}
+
+// Ref: #/components/schemas/UserPublicEffectiveUserLevel
+type UserPublicEffectiveUserLevel struct {
+	// Whether the level is a default permission level: the object's own, or that of the parent in
+	// from_parent_type and from_parent_id.
+	FromDefault OptBool `json:"from_default"`
+	// The ID of the group whose entry decided the level; absent when the user's own entry decided it.
+	FromGroupID OptString `json:"from_group_id"`
+	// The ID of the parent in from_parent_type, or REDACTED_n when the caller cannot see that parent;
+	// absent when the object itself decided the level.
+	FromParentID OptString `json:"from_parent_id"`
+	// The type of the parent whose entries or default permission level decided the level; absent when the
+	// object itself decided it.
+	FromParentType OptObjectType `json:"from_parent_type"`
+	// The ID of the user.
+	ID string `json:"id"`
+	// The level the user has on the object: 1, 3, 4 or 5, or a custom permission level ID. A direct entry
+	// on the object decides it over the levels of its groups and parents, even when it is lower.
+	PermissionLevel UserPublicEffectiveUserLevelPermissionLevel `json:"permission_level"`
+}
+
+// GetFromDefault returns the value of FromDefault.
+func (s *UserPublicEffectiveUserLevel) GetFromDefault() OptBool {
+	return s.FromDefault
+}
+
+// GetFromGroupID returns the value of FromGroupID.
+func (s *UserPublicEffectiveUserLevel) GetFromGroupID() OptString {
+	return s.FromGroupID
+}
+
+// GetFromParentID returns the value of FromParentID.
+func (s *UserPublicEffectiveUserLevel) GetFromParentID() OptString {
+	return s.FromParentID
+}
+
+// GetFromParentType returns the value of FromParentType.
+func (s *UserPublicEffectiveUserLevel) GetFromParentType() OptObjectType {
+	return s.FromParentType
+}
+
+// GetID returns the value of ID.
+func (s *UserPublicEffectiveUserLevel) GetID() string {
+	return s.ID
+}
+
+// GetPermissionLevel returns the value of PermissionLevel.
+func (s *UserPublicEffectiveUserLevel) GetPermissionLevel() UserPublicEffectiveUserLevelPermissionLevel {
+	return s.PermissionLevel
+}
+
+// SetFromDefault sets the value of FromDefault.
+func (s *UserPublicEffectiveUserLevel) SetFromDefault(val OptBool) {
+	s.FromDefault = val
+}
+
+// SetFromGroupID sets the value of FromGroupID.
+func (s *UserPublicEffectiveUserLevel) SetFromGroupID(val OptString) {
+	s.FromGroupID = val
+}
+
+// SetFromParentID sets the value of FromParentID.
+func (s *UserPublicEffectiveUserLevel) SetFromParentID(val OptString) {
+	s.FromParentID = val
+}
+
+// SetFromParentType sets the value of FromParentType.
+func (s *UserPublicEffectiveUserLevel) SetFromParentType(val OptObjectType) {
+	s.FromParentType = val
+}
+
+// SetID sets the value of ID.
+func (s *UserPublicEffectiveUserLevel) SetID(val string) {
+	s.ID = val
+}
+
+// SetPermissionLevel sets the value of PermissionLevel.
+func (s *UserPublicEffectiveUserLevel) SetPermissionLevel(val UserPublicEffectiveUserLevelPermissionLevel) {
+	s.PermissionLevel = val
+}
+
+// The level the user has on the object: 1, 3, 4 or 5, or a custom permission level ID. A direct entry
+// on the object decides it over the levels of its groups and parents, even when it is lower.
+// UserPublicEffectiveUserLevelPermissionLevel represents sum type.
+type UserPublicEffectiveUserLevelPermissionLevel struct {
+	// Type selects the active sum variant, switch on this field.
+	Type   UserPublicEffectiveUserLevelPermissionLevelType
+	Int    int
+	String string
+}
+
+// UserPublicEffectiveUserLevelPermissionLevelType is oneOf type of UserPublicEffectiveUserLevelPermissionLevel.
+type UserPublicEffectiveUserLevelPermissionLevelType string
+
+// Possible values for UserPublicEffectiveUserLevelPermissionLevelType.
+const (
+	IntUserPublicEffectiveUserLevelPermissionLevel    UserPublicEffectiveUserLevelPermissionLevelType = "int"
+	StringUserPublicEffectiveUserLevelPermissionLevel UserPublicEffectiveUserLevelPermissionLevelType = "string"
+)
+
+// IsInt reports whether UserPublicEffectiveUserLevelPermissionLevel is int.
+func (s UserPublicEffectiveUserLevelPermissionLevel) IsInt() bool {
+	return s.Type == IntUserPublicEffectiveUserLevelPermissionLevel
+}
+
+// IsString reports whether UserPublicEffectiveUserLevelPermissionLevel is string.
+func (s UserPublicEffectiveUserLevelPermissionLevel) IsString() bool {
+	return s.Type == StringUserPublicEffectiveUserLevelPermissionLevel
+}
+
+// SetInt sets UserPublicEffectiveUserLevelPermissionLevel to int.
+func (s *UserPublicEffectiveUserLevelPermissionLevel) SetInt(v int) {
+	s.Type = IntUserPublicEffectiveUserLevelPermissionLevel
+	s.Int = v
+}
+
+// GetInt returns int and true boolean if UserPublicEffectiveUserLevelPermissionLevel is int.
+func (s UserPublicEffectiveUserLevelPermissionLevel) GetInt() (v int, ok bool) {
+	if !s.IsInt() {
+		return v, false
+	}
+	return s.Int, true
+}
+
+// NewIntUserPublicEffectiveUserLevelPermissionLevel returns new UserPublicEffectiveUserLevelPermissionLevel from int.
+func NewIntUserPublicEffectiveUserLevelPermissionLevel(v int) UserPublicEffectiveUserLevelPermissionLevel {
+	var s UserPublicEffectiveUserLevelPermissionLevel
+	s.SetInt(v)
+	return s
+}
+
+// SetString sets UserPublicEffectiveUserLevelPermissionLevel to string.
+func (s *UserPublicEffectiveUserLevelPermissionLevel) SetString(v string) {
+	s.Type = StringUserPublicEffectiveUserLevelPermissionLevel
+	s.String = v
+}
+
+// GetString returns string and true boolean if UserPublicEffectiveUserLevelPermissionLevel is string.
+func (s UserPublicEffectiveUserLevelPermissionLevel) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringUserPublicEffectiveUserLevelPermissionLevel returns new UserPublicEffectiveUserLevelPermissionLevel from string.
+func NewStringUserPublicEffectiveUserLevelPermissionLevel(v string) UserPublicEffectiveUserLevelPermissionLevel {
+	var s UserPublicEffectiveUserLevelPermissionLevel
+	s.SetString(v)
+	return s
+}
+
+// Ref: #/components/schemas/UserPublicPatchAclEntry
+type UserPublicPatchAclEntry struct {
+	// The ID of the user or user group (Team) to give, change or remove access for.
+	ID string `json:"id"`
+	// Whether `id` is a user or a user group (Team).
+	Kind UserPublicPatchAclEntryKind `json:"kind"`
+	// The permission level to give the user or user group (Team): `1` (View only), `3` (Comment), `4`
+	// (Edit), `5` (Full edit), or the ID of a custom permission level. `null` removes their access.
+	PermissionLevel OptNilInt `json:"permission_level"`
+}
+
+// GetID returns the value of ID.
+func (s *UserPublicPatchAclEntry) GetID() string {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *UserPublicPatchAclEntry) GetKind() UserPublicPatchAclEntryKind {
+	return s.Kind
+}
+
+// GetPermissionLevel returns the value of PermissionLevel.
+func (s *UserPublicPatchAclEntry) GetPermissionLevel() OptNilInt {
+	return s.PermissionLevel
+}
+
+// SetID sets the value of ID.
+func (s *UserPublicPatchAclEntry) SetID(val string) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *UserPublicPatchAclEntry) SetKind(val UserPublicPatchAclEntryKind) {
+	s.Kind = val
+}
+
+// SetPermissionLevel sets the value of PermissionLevel.
+func (s *UserPublicPatchAclEntry) SetPermissionLevel(val OptNilInt) {
+	s.PermissionLevel = val
+}
+
+// Whether `id` is a user or a user group (Team).
+type UserPublicPatchAclEntryKind string
+
+const (
+	UserPublicPatchAclEntryKindUser  UserPublicPatchAclEntryKind = "user"
+	UserPublicPatchAclEntryKindGroup UserPublicPatchAclEntryKind = "group"
+)
+
+// AllValues returns all UserPublicPatchAclEntryKind values.
+func (UserPublicPatchAclEntryKind) AllValues() []UserPublicPatchAclEntryKind {
+	return []UserPublicPatchAclEntryKind{
+		UserPublicPatchAclEntryKindUser,
+		UserPublicPatchAclEntryKindGroup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UserPublicPatchAclEntryKind) MarshalText() ([]byte, error) {
+	switch s {
+	case UserPublicPatchAclEntryKindUser:
+		return []byte(s), nil
+	case UserPublicPatchAclEntryKindGroup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UserPublicPatchAclEntryKind) UnmarshalText(data []byte) error {
+	switch UserPublicPatchAclEntryKind(data) {
+	case UserPublicPatchAclEntryKindUser:
+		*s = UserPublicPatchAclEntryKindUser
+		return nil
+	case UserPublicPatchAclEntryKindGroup:
+		*s = UserPublicPatchAclEntryKindGroup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/UserPublicPeopleField
+type UserPublicPeopleField struct {
+	// Whether the calling user may edit this definition; absent when access is unavailable.
+	CanEditDefinition OptBool `json:"can_edit_definition"`
+	// User who created the Custom Field; absent for built-in fields.
+	Creator OptString `json:"creator"`
+	// Epoch milliseconds the Custom Field was created; absent for built-in fields.
+	DateCreated OptInt `json:"date_created"`
+	// Display name.
+	DisplayName string `json:"display_name"`
+	// Unique field key, used to read and write values.
+	FieldKey string `json:"field_key"`
+	// Field type.
+	FieldType UserPublicPeopleFieldFieldType `json:"field_type"`
+	// Whether the field is only visible to users explicitly granted access.
+	IsPrivate bool `json:"is_private"`
+	// Whether this is a built-in field rather than a custom one.
+	IsSystemField bool `json:"is_system_field"`
+	// Field type configuration, such as dropdown options. Empty when nothing is configured.
+	TypeConfig UserPublicPeopleFieldTypeConfig `json:"type_config"`
+}
+
+// GetCanEditDefinition returns the value of CanEditDefinition.
+func (s *UserPublicPeopleField) GetCanEditDefinition() OptBool {
+	return s.CanEditDefinition
+}
+
+// GetCreator returns the value of Creator.
+func (s *UserPublicPeopleField) GetCreator() OptString {
+	return s.Creator
+}
+
+// GetDateCreated returns the value of DateCreated.
+func (s *UserPublicPeopleField) GetDateCreated() OptInt {
+	return s.DateCreated
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *UserPublicPeopleField) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetFieldKey returns the value of FieldKey.
+func (s *UserPublicPeopleField) GetFieldKey() string {
+	return s.FieldKey
+}
+
+// GetFieldType returns the value of FieldType.
+func (s *UserPublicPeopleField) GetFieldType() UserPublicPeopleFieldFieldType {
+	return s.FieldType
+}
+
+// GetIsPrivate returns the value of IsPrivate.
+func (s *UserPublicPeopleField) GetIsPrivate() bool {
+	return s.IsPrivate
+}
+
+// GetIsSystemField returns the value of IsSystemField.
+func (s *UserPublicPeopleField) GetIsSystemField() bool {
+	return s.IsSystemField
+}
+
+// GetTypeConfig returns the value of TypeConfig.
+func (s *UserPublicPeopleField) GetTypeConfig() UserPublicPeopleFieldTypeConfig {
+	return s.TypeConfig
+}
+
+// SetCanEditDefinition sets the value of CanEditDefinition.
+func (s *UserPublicPeopleField) SetCanEditDefinition(val OptBool) {
+	s.CanEditDefinition = val
+}
+
+// SetCreator sets the value of Creator.
+func (s *UserPublicPeopleField) SetCreator(val OptString) {
+	s.Creator = val
+}
+
+// SetDateCreated sets the value of DateCreated.
+func (s *UserPublicPeopleField) SetDateCreated(val OptInt) {
+	s.DateCreated = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *UserPublicPeopleField) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetFieldKey sets the value of FieldKey.
+func (s *UserPublicPeopleField) SetFieldKey(val string) {
+	s.FieldKey = val
+}
+
+// SetFieldType sets the value of FieldType.
+func (s *UserPublicPeopleField) SetFieldType(val UserPublicPeopleFieldFieldType) {
+	s.FieldType = val
+}
+
+// SetIsPrivate sets the value of IsPrivate.
+func (s *UserPublicPeopleField) SetIsPrivate(val bool) {
+	s.IsPrivate = val
+}
+
+// SetIsSystemField sets the value of IsSystemField.
+func (s *UserPublicPeopleField) SetIsSystemField(val bool) {
+	s.IsSystemField = val
+}
+
+// SetTypeConfig sets the value of TypeConfig.
+func (s *UserPublicPeopleField) SetTypeConfig(val UserPublicPeopleFieldTypeConfig) {
+	s.TypeConfig = val
+}
+
+// Field type.
+type UserPublicPeopleFieldFieldType string
+
+const (
+	UserPublicPeopleFieldFieldTypeURL               UserPublicPeopleFieldFieldType = "url"
+	UserPublicPeopleFieldFieldTypeDropDown          UserPublicPeopleFieldFieldType = "drop_down"
+	UserPublicPeopleFieldFieldTypeEmail             UserPublicPeopleFieldFieldType = "email"
+	UserPublicPeopleFieldFieldTypePhone             UserPublicPeopleFieldFieldType = "phone"
+	UserPublicPeopleFieldFieldTypeDate              UserPublicPeopleFieldFieldType = "date"
+	UserPublicPeopleFieldFieldTypeText              UserPublicPeopleFieldFieldType = "text"
+	UserPublicPeopleFieldFieldTypeCheckbox          UserPublicPeopleFieldFieldType = "checkbox"
+	UserPublicPeopleFieldFieldTypeNumber            UserPublicPeopleFieldFieldType = "number"
+	UserPublicPeopleFieldFieldTypeCurrency          UserPublicPeopleFieldFieldType = "currency"
+	UserPublicPeopleFieldFieldTypeTasks             UserPublicPeopleFieldFieldType = "tasks"
+	UserPublicPeopleFieldFieldTypeUsers             UserPublicPeopleFieldFieldType = "users"
+	UserPublicPeopleFieldFieldTypeEmoji             UserPublicPeopleFieldFieldType = "emoji"
+	UserPublicPeopleFieldFieldTypeLabels            UserPublicPeopleFieldFieldType = "labels"
+	UserPublicPeopleFieldFieldTypeAutomaticProgress UserPublicPeopleFieldFieldType = "automatic_progress"
+	UserPublicPeopleFieldFieldTypeManualProgress    UserPublicPeopleFieldFieldType = "manual_progress"
+	UserPublicPeopleFieldFieldTypeShortText         UserPublicPeopleFieldFieldType = "short_text"
+	UserPublicPeopleFieldFieldTypeAttachment        UserPublicPeopleFieldFieldType = "attachment"
+	UserPublicPeopleFieldFieldTypeFormula           UserPublicPeopleFieldFieldType = "formula"
+	UserPublicPeopleFieldFieldTypeListRelationship  UserPublicPeopleFieldFieldType = "list_relationship"
+	UserPublicPeopleFieldFieldTypeLocation          UserPublicPeopleFieldFieldType = "location"
+	UserPublicPeopleFieldFieldTypeVotes             UserPublicPeopleFieldFieldType = "votes"
+	UserPublicPeopleFieldFieldTypeSignature         UserPublicPeopleFieldFieldType = "signature"
+	UserPublicPeopleFieldFieldTypeAppObject         UserPublicPeopleFieldFieldType = "app_object"
+	UserPublicPeopleFieldFieldTypeAppObjectProperty UserPublicPeopleFieldFieldType = "app_object_property"
+	UserPublicPeopleFieldFieldTypeButton            UserPublicPeopleFieldFieldType = "button"
+	UserPublicPeopleFieldFieldTypeMultiKey          UserPublicPeopleFieldFieldType = "multi_key"
+	UserPublicPeopleFieldFieldTypeJSON              UserPublicPeopleFieldFieldType = "json"
+	UserPublicPeopleFieldFieldTypeRollup            UserPublicPeopleFieldFieldType = "rollup"
+)
+
+// AllValues returns all UserPublicPeopleFieldFieldType values.
+func (UserPublicPeopleFieldFieldType) AllValues() []UserPublicPeopleFieldFieldType {
+	return []UserPublicPeopleFieldFieldType{
+		UserPublicPeopleFieldFieldTypeURL,
+		UserPublicPeopleFieldFieldTypeDropDown,
+		UserPublicPeopleFieldFieldTypeEmail,
+		UserPublicPeopleFieldFieldTypePhone,
+		UserPublicPeopleFieldFieldTypeDate,
+		UserPublicPeopleFieldFieldTypeText,
+		UserPublicPeopleFieldFieldTypeCheckbox,
+		UserPublicPeopleFieldFieldTypeNumber,
+		UserPublicPeopleFieldFieldTypeCurrency,
+		UserPublicPeopleFieldFieldTypeTasks,
+		UserPublicPeopleFieldFieldTypeUsers,
+		UserPublicPeopleFieldFieldTypeEmoji,
+		UserPublicPeopleFieldFieldTypeLabels,
+		UserPublicPeopleFieldFieldTypeAutomaticProgress,
+		UserPublicPeopleFieldFieldTypeManualProgress,
+		UserPublicPeopleFieldFieldTypeShortText,
+		UserPublicPeopleFieldFieldTypeAttachment,
+		UserPublicPeopleFieldFieldTypeFormula,
+		UserPublicPeopleFieldFieldTypeListRelationship,
+		UserPublicPeopleFieldFieldTypeLocation,
+		UserPublicPeopleFieldFieldTypeVotes,
+		UserPublicPeopleFieldFieldTypeSignature,
+		UserPublicPeopleFieldFieldTypeAppObject,
+		UserPublicPeopleFieldFieldTypeAppObjectProperty,
+		UserPublicPeopleFieldFieldTypeButton,
+		UserPublicPeopleFieldFieldTypeMultiKey,
+		UserPublicPeopleFieldFieldTypeJSON,
+		UserPublicPeopleFieldFieldTypeRollup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UserPublicPeopleFieldFieldType) MarshalText() ([]byte, error) {
+	switch s {
+	case UserPublicPeopleFieldFieldTypeURL:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeDropDown:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeEmail:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypePhone:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeDate:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeText:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeCheckbox:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeNumber:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeCurrency:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeTasks:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeUsers:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeEmoji:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeLabels:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeAutomaticProgress:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeManualProgress:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeShortText:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeAttachment:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeFormula:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeListRelationship:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeLocation:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeVotes:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeSignature:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeAppObject:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeAppObjectProperty:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeButton:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeMultiKey:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeJSON:
+		return []byte(s), nil
+	case UserPublicPeopleFieldFieldTypeRollup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UserPublicPeopleFieldFieldType) UnmarshalText(data []byte) error {
+	switch UserPublicPeopleFieldFieldType(data) {
+	case UserPublicPeopleFieldFieldTypeURL:
+		*s = UserPublicPeopleFieldFieldTypeURL
+		return nil
+	case UserPublicPeopleFieldFieldTypeDropDown:
+		*s = UserPublicPeopleFieldFieldTypeDropDown
+		return nil
+	case UserPublicPeopleFieldFieldTypeEmail:
+		*s = UserPublicPeopleFieldFieldTypeEmail
+		return nil
+	case UserPublicPeopleFieldFieldTypePhone:
+		*s = UserPublicPeopleFieldFieldTypePhone
+		return nil
+	case UserPublicPeopleFieldFieldTypeDate:
+		*s = UserPublicPeopleFieldFieldTypeDate
+		return nil
+	case UserPublicPeopleFieldFieldTypeText:
+		*s = UserPublicPeopleFieldFieldTypeText
+		return nil
+	case UserPublicPeopleFieldFieldTypeCheckbox:
+		*s = UserPublicPeopleFieldFieldTypeCheckbox
+		return nil
+	case UserPublicPeopleFieldFieldTypeNumber:
+		*s = UserPublicPeopleFieldFieldTypeNumber
+		return nil
+	case UserPublicPeopleFieldFieldTypeCurrency:
+		*s = UserPublicPeopleFieldFieldTypeCurrency
+		return nil
+	case UserPublicPeopleFieldFieldTypeTasks:
+		*s = UserPublicPeopleFieldFieldTypeTasks
+		return nil
+	case UserPublicPeopleFieldFieldTypeUsers:
+		*s = UserPublicPeopleFieldFieldTypeUsers
+		return nil
+	case UserPublicPeopleFieldFieldTypeEmoji:
+		*s = UserPublicPeopleFieldFieldTypeEmoji
+		return nil
+	case UserPublicPeopleFieldFieldTypeLabels:
+		*s = UserPublicPeopleFieldFieldTypeLabels
+		return nil
+	case UserPublicPeopleFieldFieldTypeAutomaticProgress:
+		*s = UserPublicPeopleFieldFieldTypeAutomaticProgress
+		return nil
+	case UserPublicPeopleFieldFieldTypeManualProgress:
+		*s = UserPublicPeopleFieldFieldTypeManualProgress
+		return nil
+	case UserPublicPeopleFieldFieldTypeShortText:
+		*s = UserPublicPeopleFieldFieldTypeShortText
+		return nil
+	case UserPublicPeopleFieldFieldTypeAttachment:
+		*s = UserPublicPeopleFieldFieldTypeAttachment
+		return nil
+	case UserPublicPeopleFieldFieldTypeFormula:
+		*s = UserPublicPeopleFieldFieldTypeFormula
+		return nil
+	case UserPublicPeopleFieldFieldTypeListRelationship:
+		*s = UserPublicPeopleFieldFieldTypeListRelationship
+		return nil
+	case UserPublicPeopleFieldFieldTypeLocation:
+		*s = UserPublicPeopleFieldFieldTypeLocation
+		return nil
+	case UserPublicPeopleFieldFieldTypeVotes:
+		*s = UserPublicPeopleFieldFieldTypeVotes
+		return nil
+	case UserPublicPeopleFieldFieldTypeSignature:
+		*s = UserPublicPeopleFieldFieldTypeSignature
+		return nil
+	case UserPublicPeopleFieldFieldTypeAppObject:
+		*s = UserPublicPeopleFieldFieldTypeAppObject
+		return nil
+	case UserPublicPeopleFieldFieldTypeAppObjectProperty:
+		*s = UserPublicPeopleFieldFieldTypeAppObjectProperty
+		return nil
+	case UserPublicPeopleFieldFieldTypeButton:
+		*s = UserPublicPeopleFieldFieldTypeButton
+		return nil
+	case UserPublicPeopleFieldFieldTypeMultiKey:
+		*s = UserPublicPeopleFieldFieldTypeMultiKey
+		return nil
+	case UserPublicPeopleFieldFieldTypeJSON:
+		*s = UserPublicPeopleFieldFieldTypeJSON
+		return nil
+	case UserPublicPeopleFieldFieldTypeRollup:
+		*s = UserPublicPeopleFieldFieldTypeRollup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/UserPublicPeopleFieldProvenance
+type UserPublicPeopleFieldProvenance struct {
+	// Epoch milliseconds of the last SCIM write; absent when SCIM never wrote.
+	LastSyncedAt OptInt `json:"last_synced_at"`
+	// Who owns the value; "scim" means the identity provider manages it and it is read-only.
+	ManagedBy UserPublicPeopleFieldProvenanceManagedBy `json:"managed_by"`
+}
+
+// GetLastSyncedAt returns the value of LastSyncedAt.
+func (s *UserPublicPeopleFieldProvenance) GetLastSyncedAt() OptInt {
+	return s.LastSyncedAt
+}
+
+// GetManagedBy returns the value of ManagedBy.
+func (s *UserPublicPeopleFieldProvenance) GetManagedBy() UserPublicPeopleFieldProvenanceManagedBy {
+	return s.ManagedBy
+}
+
+// SetLastSyncedAt sets the value of LastSyncedAt.
+func (s *UserPublicPeopleFieldProvenance) SetLastSyncedAt(val OptInt) {
+	s.LastSyncedAt = val
+}
+
+// SetManagedBy sets the value of ManagedBy.
+func (s *UserPublicPeopleFieldProvenance) SetManagedBy(val UserPublicPeopleFieldProvenanceManagedBy) {
+	s.ManagedBy = val
+}
+
+// Who owns the value; "scim" means the identity provider manages it and it is read-only.
+type UserPublicPeopleFieldProvenanceManagedBy string
+
+const (
+	UserPublicPeopleFieldProvenanceManagedByUser   UserPublicPeopleFieldProvenanceManagedBy = "user"
+	UserPublicPeopleFieldProvenanceManagedByAdmin  UserPublicPeopleFieldProvenanceManagedBy = "admin"
+	UserPublicPeopleFieldProvenanceManagedByScim   UserPublicPeopleFieldProvenanceManagedBy = "scim"
+	UserPublicPeopleFieldProvenanceManagedBySystem UserPublicPeopleFieldProvenanceManagedBy = "system"
+)
+
+// AllValues returns all UserPublicPeopleFieldProvenanceManagedBy values.
+func (UserPublicPeopleFieldProvenanceManagedBy) AllValues() []UserPublicPeopleFieldProvenanceManagedBy {
+	return []UserPublicPeopleFieldProvenanceManagedBy{
+		UserPublicPeopleFieldProvenanceManagedByUser,
+		UserPublicPeopleFieldProvenanceManagedByAdmin,
+		UserPublicPeopleFieldProvenanceManagedByScim,
+		UserPublicPeopleFieldProvenanceManagedBySystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UserPublicPeopleFieldProvenanceManagedBy) MarshalText() ([]byte, error) {
+	switch s {
+	case UserPublicPeopleFieldProvenanceManagedByUser:
+		return []byte(s), nil
+	case UserPublicPeopleFieldProvenanceManagedByAdmin:
+		return []byte(s), nil
+	case UserPublicPeopleFieldProvenanceManagedByScim:
+		return []byte(s), nil
+	case UserPublicPeopleFieldProvenanceManagedBySystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UserPublicPeopleFieldProvenanceManagedBy) UnmarshalText(data []byte) error {
+	switch UserPublicPeopleFieldProvenanceManagedBy(data) {
+	case UserPublicPeopleFieldProvenanceManagedByUser:
+		*s = UserPublicPeopleFieldProvenanceManagedByUser
+		return nil
+	case UserPublicPeopleFieldProvenanceManagedByAdmin:
+		*s = UserPublicPeopleFieldProvenanceManagedByAdmin
+		return nil
+	case UserPublicPeopleFieldProvenanceManagedByScim:
+		*s = UserPublicPeopleFieldProvenanceManagedByScim
+		return nil
+	case UserPublicPeopleFieldProvenanceManagedBySystem:
+		*s = UserPublicPeopleFieldProvenanceManagedBySystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Field type configuration, such as dropdown options. Empty when nothing is configured.
+type UserPublicPeopleFieldTypeConfig map[string]jx.Raw
+
+func (s *UserPublicPeopleFieldTypeConfig) init() UserPublicPeopleFieldTypeConfig {
+	m := *s
+	if m == nil {
+		m = map[string]jx.Raw{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/UserPublicPeopleFieldValue
+type UserPublicPeopleFieldValue struct {
+	// Whether the calling user may write this value for this user right now.
+	CanEditValue bool `json:"can_edit_value"`
+	// Display name.
+	DisplayName string `json:"display_name"`
+	// Field key.
+	FieldKey string `json:"field_key"`
+	// Field type.
+	FieldType UserPublicPeopleFieldValueFieldType `json:"field_type"`
+	// Ownership of the value; absent means the default owner.
+	Provenance OptUserPublicPeopleFieldProvenance `json:"provenance"`
+	// The user the value belongs to.
+	UserID string `json:"user_id"`
+	// The value; absent when it has not been set for this user. The shape follows field_type: a string for
+	// text fields, a number for number fields, a boolean for checkboxes, and a list of user ids for users
+	// fields.
+	Value OptUserPublicPeopleFieldValueValue `json:"value"`
+}
+
+// GetCanEditValue returns the value of CanEditValue.
+func (s *UserPublicPeopleFieldValue) GetCanEditValue() bool {
+	return s.CanEditValue
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *UserPublicPeopleFieldValue) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetFieldKey returns the value of FieldKey.
+func (s *UserPublicPeopleFieldValue) GetFieldKey() string {
+	return s.FieldKey
+}
+
+// GetFieldType returns the value of FieldType.
+func (s *UserPublicPeopleFieldValue) GetFieldType() UserPublicPeopleFieldValueFieldType {
+	return s.FieldType
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *UserPublicPeopleFieldValue) GetProvenance() OptUserPublicPeopleFieldProvenance {
+	return s.Provenance
+}
+
+// GetUserID returns the value of UserID.
+func (s *UserPublicPeopleFieldValue) GetUserID() string {
+	return s.UserID
+}
+
+// GetValue returns the value of Value.
+func (s *UserPublicPeopleFieldValue) GetValue() OptUserPublicPeopleFieldValueValue {
+	return s.Value
+}
+
+// SetCanEditValue sets the value of CanEditValue.
+func (s *UserPublicPeopleFieldValue) SetCanEditValue(val bool) {
+	s.CanEditValue = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *UserPublicPeopleFieldValue) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetFieldKey sets the value of FieldKey.
+func (s *UserPublicPeopleFieldValue) SetFieldKey(val string) {
+	s.FieldKey = val
+}
+
+// SetFieldType sets the value of FieldType.
+func (s *UserPublicPeopleFieldValue) SetFieldType(val UserPublicPeopleFieldValueFieldType) {
+	s.FieldType = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *UserPublicPeopleFieldValue) SetProvenance(val OptUserPublicPeopleFieldProvenance) {
+	s.Provenance = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *UserPublicPeopleFieldValue) SetUserID(val string) {
+	s.UserID = val
+}
+
+// SetValue sets the value of Value.
+func (s *UserPublicPeopleFieldValue) SetValue(val OptUserPublicPeopleFieldValueValue) {
+	s.Value = val
+}
+
+// Field type.
+type UserPublicPeopleFieldValueFieldType string
+
+const (
+	UserPublicPeopleFieldValueFieldTypeURL               UserPublicPeopleFieldValueFieldType = "url"
+	UserPublicPeopleFieldValueFieldTypeDropDown          UserPublicPeopleFieldValueFieldType = "drop_down"
+	UserPublicPeopleFieldValueFieldTypeEmail             UserPublicPeopleFieldValueFieldType = "email"
+	UserPublicPeopleFieldValueFieldTypePhone             UserPublicPeopleFieldValueFieldType = "phone"
+	UserPublicPeopleFieldValueFieldTypeDate              UserPublicPeopleFieldValueFieldType = "date"
+	UserPublicPeopleFieldValueFieldTypeText              UserPublicPeopleFieldValueFieldType = "text"
+	UserPublicPeopleFieldValueFieldTypeCheckbox          UserPublicPeopleFieldValueFieldType = "checkbox"
+	UserPublicPeopleFieldValueFieldTypeNumber            UserPublicPeopleFieldValueFieldType = "number"
+	UserPublicPeopleFieldValueFieldTypeCurrency          UserPublicPeopleFieldValueFieldType = "currency"
+	UserPublicPeopleFieldValueFieldTypeTasks             UserPublicPeopleFieldValueFieldType = "tasks"
+	UserPublicPeopleFieldValueFieldTypeUsers             UserPublicPeopleFieldValueFieldType = "users"
+	UserPublicPeopleFieldValueFieldTypeEmoji             UserPublicPeopleFieldValueFieldType = "emoji"
+	UserPublicPeopleFieldValueFieldTypeLabels            UserPublicPeopleFieldValueFieldType = "labels"
+	UserPublicPeopleFieldValueFieldTypeAutomaticProgress UserPublicPeopleFieldValueFieldType = "automatic_progress"
+	UserPublicPeopleFieldValueFieldTypeManualProgress    UserPublicPeopleFieldValueFieldType = "manual_progress"
+	UserPublicPeopleFieldValueFieldTypeShortText         UserPublicPeopleFieldValueFieldType = "short_text"
+	UserPublicPeopleFieldValueFieldTypeAttachment        UserPublicPeopleFieldValueFieldType = "attachment"
+	UserPublicPeopleFieldValueFieldTypeFormula           UserPublicPeopleFieldValueFieldType = "formula"
+	UserPublicPeopleFieldValueFieldTypeListRelationship  UserPublicPeopleFieldValueFieldType = "list_relationship"
+	UserPublicPeopleFieldValueFieldTypeLocation          UserPublicPeopleFieldValueFieldType = "location"
+	UserPublicPeopleFieldValueFieldTypeVotes             UserPublicPeopleFieldValueFieldType = "votes"
+	UserPublicPeopleFieldValueFieldTypeSignature         UserPublicPeopleFieldValueFieldType = "signature"
+	UserPublicPeopleFieldValueFieldTypeAppObject         UserPublicPeopleFieldValueFieldType = "app_object"
+	UserPublicPeopleFieldValueFieldTypeAppObjectProperty UserPublicPeopleFieldValueFieldType = "app_object_property"
+	UserPublicPeopleFieldValueFieldTypeButton            UserPublicPeopleFieldValueFieldType = "button"
+	UserPublicPeopleFieldValueFieldTypeMultiKey          UserPublicPeopleFieldValueFieldType = "multi_key"
+	UserPublicPeopleFieldValueFieldTypeJSON              UserPublicPeopleFieldValueFieldType = "json"
+	UserPublicPeopleFieldValueFieldTypeRollup            UserPublicPeopleFieldValueFieldType = "rollup"
+)
+
+// AllValues returns all UserPublicPeopleFieldValueFieldType values.
+func (UserPublicPeopleFieldValueFieldType) AllValues() []UserPublicPeopleFieldValueFieldType {
+	return []UserPublicPeopleFieldValueFieldType{
+		UserPublicPeopleFieldValueFieldTypeURL,
+		UserPublicPeopleFieldValueFieldTypeDropDown,
+		UserPublicPeopleFieldValueFieldTypeEmail,
+		UserPublicPeopleFieldValueFieldTypePhone,
+		UserPublicPeopleFieldValueFieldTypeDate,
+		UserPublicPeopleFieldValueFieldTypeText,
+		UserPublicPeopleFieldValueFieldTypeCheckbox,
+		UserPublicPeopleFieldValueFieldTypeNumber,
+		UserPublicPeopleFieldValueFieldTypeCurrency,
+		UserPublicPeopleFieldValueFieldTypeTasks,
+		UserPublicPeopleFieldValueFieldTypeUsers,
+		UserPublicPeopleFieldValueFieldTypeEmoji,
+		UserPublicPeopleFieldValueFieldTypeLabels,
+		UserPublicPeopleFieldValueFieldTypeAutomaticProgress,
+		UserPublicPeopleFieldValueFieldTypeManualProgress,
+		UserPublicPeopleFieldValueFieldTypeShortText,
+		UserPublicPeopleFieldValueFieldTypeAttachment,
+		UserPublicPeopleFieldValueFieldTypeFormula,
+		UserPublicPeopleFieldValueFieldTypeListRelationship,
+		UserPublicPeopleFieldValueFieldTypeLocation,
+		UserPublicPeopleFieldValueFieldTypeVotes,
+		UserPublicPeopleFieldValueFieldTypeSignature,
+		UserPublicPeopleFieldValueFieldTypeAppObject,
+		UserPublicPeopleFieldValueFieldTypeAppObjectProperty,
+		UserPublicPeopleFieldValueFieldTypeButton,
+		UserPublicPeopleFieldValueFieldTypeMultiKey,
+		UserPublicPeopleFieldValueFieldTypeJSON,
+		UserPublicPeopleFieldValueFieldTypeRollup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UserPublicPeopleFieldValueFieldType) MarshalText() ([]byte, error) {
+	switch s {
+	case UserPublicPeopleFieldValueFieldTypeURL:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeDropDown:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeEmail:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypePhone:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeDate:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeText:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeCheckbox:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeNumber:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeCurrency:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeTasks:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeUsers:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeEmoji:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeLabels:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeAutomaticProgress:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeManualProgress:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeShortText:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeAttachment:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeFormula:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeListRelationship:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeLocation:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeVotes:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeSignature:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeAppObject:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeAppObjectProperty:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeButton:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeMultiKey:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeJSON:
+		return []byte(s), nil
+	case UserPublicPeopleFieldValueFieldTypeRollup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UserPublicPeopleFieldValueFieldType) UnmarshalText(data []byte) error {
+	switch UserPublicPeopleFieldValueFieldType(data) {
+	case UserPublicPeopleFieldValueFieldTypeURL:
+		*s = UserPublicPeopleFieldValueFieldTypeURL
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeDropDown:
+		*s = UserPublicPeopleFieldValueFieldTypeDropDown
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeEmail:
+		*s = UserPublicPeopleFieldValueFieldTypeEmail
+		return nil
+	case UserPublicPeopleFieldValueFieldTypePhone:
+		*s = UserPublicPeopleFieldValueFieldTypePhone
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeDate:
+		*s = UserPublicPeopleFieldValueFieldTypeDate
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeText:
+		*s = UserPublicPeopleFieldValueFieldTypeText
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeCheckbox:
+		*s = UserPublicPeopleFieldValueFieldTypeCheckbox
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeNumber:
+		*s = UserPublicPeopleFieldValueFieldTypeNumber
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeCurrency:
+		*s = UserPublicPeopleFieldValueFieldTypeCurrency
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeTasks:
+		*s = UserPublicPeopleFieldValueFieldTypeTasks
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeUsers:
+		*s = UserPublicPeopleFieldValueFieldTypeUsers
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeEmoji:
+		*s = UserPublicPeopleFieldValueFieldTypeEmoji
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeLabels:
+		*s = UserPublicPeopleFieldValueFieldTypeLabels
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeAutomaticProgress:
+		*s = UserPublicPeopleFieldValueFieldTypeAutomaticProgress
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeManualProgress:
+		*s = UserPublicPeopleFieldValueFieldTypeManualProgress
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeShortText:
+		*s = UserPublicPeopleFieldValueFieldTypeShortText
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeAttachment:
+		*s = UserPublicPeopleFieldValueFieldTypeAttachment
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeFormula:
+		*s = UserPublicPeopleFieldValueFieldTypeFormula
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeListRelationship:
+		*s = UserPublicPeopleFieldValueFieldTypeListRelationship
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeLocation:
+		*s = UserPublicPeopleFieldValueFieldTypeLocation
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeVotes:
+		*s = UserPublicPeopleFieldValueFieldTypeVotes
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeSignature:
+		*s = UserPublicPeopleFieldValueFieldTypeSignature
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeAppObject:
+		*s = UserPublicPeopleFieldValueFieldTypeAppObject
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeAppObjectProperty:
+		*s = UserPublicPeopleFieldValueFieldTypeAppObjectProperty
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeButton:
+		*s = UserPublicPeopleFieldValueFieldTypeButton
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeMultiKey:
+		*s = UserPublicPeopleFieldValueFieldTypeMultiKey
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeJSON:
+		*s = UserPublicPeopleFieldValueFieldTypeJSON
+		return nil
+	case UserPublicPeopleFieldValueFieldTypeRollup:
+		*s = UserPublicPeopleFieldValueFieldTypeRollup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The value; absent when it has not been set for this user. The shape follows field_type: a string for
+// text fields, a number for number fields, a boolean for checkboxes, and a list of user ids for users
+// fields.
+// UserPublicPeopleFieldValueValue represents sum type.
+type UserPublicPeopleFieldValueValue struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                      UserPublicPeopleFieldValueValueType
+	String                                    string
+	Float64                                   float64
+	Bool                                      bool
+	UserPublicPeopleFieldValueValue3ItemArray []UserPublicPeopleFieldValueValue3Item
+	UserPublicPeopleFieldValueValue4          UserPublicPeopleFieldValueValue4
+}
+
+// UserPublicPeopleFieldValueValueType is oneOf type of UserPublicPeopleFieldValueValue.
+type UserPublicPeopleFieldValueValueType string
+
+// Possible values for UserPublicPeopleFieldValueValueType.
+const (
+	StringUserPublicPeopleFieldValueValue                                    UserPublicPeopleFieldValueValueType = "string"
+	Float64UserPublicPeopleFieldValueValue                                   UserPublicPeopleFieldValueValueType = "float64"
+	BoolUserPublicPeopleFieldValueValue                                      UserPublicPeopleFieldValueValueType = "bool"
+	UserPublicPeopleFieldValueValue3ItemArrayUserPublicPeopleFieldValueValue UserPublicPeopleFieldValueValueType = "[]UserPublicPeopleFieldValueValue3Item"
+	UserPublicPeopleFieldValueValue4UserPublicPeopleFieldValueValue          UserPublicPeopleFieldValueValueType = "UserPublicPeopleFieldValueValue4"
+)
+
+// IsString reports whether UserPublicPeopleFieldValueValue is string.
+func (s UserPublicPeopleFieldValueValue) IsString() bool {
+	return s.Type == StringUserPublicPeopleFieldValueValue
+}
+
+// IsFloat64 reports whether UserPublicPeopleFieldValueValue is float64.
+func (s UserPublicPeopleFieldValueValue) IsFloat64() bool {
+	return s.Type == Float64UserPublicPeopleFieldValueValue
+}
+
+// IsBool reports whether UserPublicPeopleFieldValueValue is bool.
+func (s UserPublicPeopleFieldValueValue) IsBool() bool {
+	return s.Type == BoolUserPublicPeopleFieldValueValue
+}
+
+// IsUserPublicPeopleFieldValueValue3ItemArray reports whether UserPublicPeopleFieldValueValue is []UserPublicPeopleFieldValueValue3Item.
+func (s UserPublicPeopleFieldValueValue) IsUserPublicPeopleFieldValueValue3ItemArray() bool {
+	return s.Type == UserPublicPeopleFieldValueValue3ItemArrayUserPublicPeopleFieldValueValue
+}
+
+// IsUserPublicPeopleFieldValueValue4 reports whether UserPublicPeopleFieldValueValue is UserPublicPeopleFieldValueValue4.
+func (s UserPublicPeopleFieldValueValue) IsUserPublicPeopleFieldValueValue4() bool {
+	return s.Type == UserPublicPeopleFieldValueValue4UserPublicPeopleFieldValueValue
+}
+
+// SetString sets UserPublicPeopleFieldValueValue to string.
+func (s *UserPublicPeopleFieldValueValue) SetString(v string) {
+	s.Type = StringUserPublicPeopleFieldValueValue
+	s.String = v
+}
+
+// GetString returns string and true boolean if UserPublicPeopleFieldValueValue is string.
+func (s UserPublicPeopleFieldValueValue) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringUserPublicPeopleFieldValueValue returns new UserPublicPeopleFieldValueValue from string.
+func NewStringUserPublicPeopleFieldValueValue(v string) UserPublicPeopleFieldValueValue {
+	var s UserPublicPeopleFieldValueValue
+	s.SetString(v)
+	return s
+}
+
+// SetFloat64 sets UserPublicPeopleFieldValueValue to float64.
+func (s *UserPublicPeopleFieldValueValue) SetFloat64(v float64) {
+	s.Type = Float64UserPublicPeopleFieldValueValue
+	s.Float64 = v
+}
+
+// GetFloat64 returns float64 and true boolean if UserPublicPeopleFieldValueValue is float64.
+func (s UserPublicPeopleFieldValueValue) GetFloat64() (v float64, ok bool) {
+	if !s.IsFloat64() {
+		return v, false
+	}
+	return s.Float64, true
+}
+
+// NewFloat64UserPublicPeopleFieldValueValue returns new UserPublicPeopleFieldValueValue from float64.
+func NewFloat64UserPublicPeopleFieldValueValue(v float64) UserPublicPeopleFieldValueValue {
+	var s UserPublicPeopleFieldValueValue
+	s.SetFloat64(v)
+	return s
+}
+
+// SetBool sets UserPublicPeopleFieldValueValue to bool.
+func (s *UserPublicPeopleFieldValueValue) SetBool(v bool) {
+	s.Type = BoolUserPublicPeopleFieldValueValue
+	s.Bool = v
+}
+
+// GetBool returns bool and true boolean if UserPublicPeopleFieldValueValue is bool.
+func (s UserPublicPeopleFieldValueValue) GetBool() (v bool, ok bool) {
+	if !s.IsBool() {
+		return v, false
+	}
+	return s.Bool, true
+}
+
+// NewBoolUserPublicPeopleFieldValueValue returns new UserPublicPeopleFieldValueValue from bool.
+func NewBoolUserPublicPeopleFieldValueValue(v bool) UserPublicPeopleFieldValueValue {
+	var s UserPublicPeopleFieldValueValue
+	s.SetBool(v)
+	return s
+}
+
+// SetUserPublicPeopleFieldValueValue3ItemArray sets UserPublicPeopleFieldValueValue to []UserPublicPeopleFieldValueValue3Item.
+func (s *UserPublicPeopleFieldValueValue) SetUserPublicPeopleFieldValueValue3ItemArray(v []UserPublicPeopleFieldValueValue3Item) {
+	s.Type = UserPublicPeopleFieldValueValue3ItemArrayUserPublicPeopleFieldValueValue
+	s.UserPublicPeopleFieldValueValue3ItemArray = v
+}
+
+// GetUserPublicPeopleFieldValueValue3ItemArray returns []UserPublicPeopleFieldValueValue3Item and true boolean if UserPublicPeopleFieldValueValue is []UserPublicPeopleFieldValueValue3Item.
+func (s UserPublicPeopleFieldValueValue) GetUserPublicPeopleFieldValueValue3ItemArray() (v []UserPublicPeopleFieldValueValue3Item, ok bool) {
+	if !s.IsUserPublicPeopleFieldValueValue3ItemArray() {
+		return v, false
+	}
+	return s.UserPublicPeopleFieldValueValue3ItemArray, true
+}
+
+// NewUserPublicPeopleFieldValueValue3ItemArrayUserPublicPeopleFieldValueValue returns new UserPublicPeopleFieldValueValue from []UserPublicPeopleFieldValueValue3Item.
+func NewUserPublicPeopleFieldValueValue3ItemArrayUserPublicPeopleFieldValueValue(v []UserPublicPeopleFieldValueValue3Item) UserPublicPeopleFieldValueValue {
+	var s UserPublicPeopleFieldValueValue
+	s.SetUserPublicPeopleFieldValueValue3ItemArray(v)
+	return s
+}
+
+// SetUserPublicPeopleFieldValueValue4 sets UserPublicPeopleFieldValueValue to UserPublicPeopleFieldValueValue4.
+func (s *UserPublicPeopleFieldValueValue) SetUserPublicPeopleFieldValueValue4(v UserPublicPeopleFieldValueValue4) {
+	s.Type = UserPublicPeopleFieldValueValue4UserPublicPeopleFieldValueValue
+	s.UserPublicPeopleFieldValueValue4 = v
+}
+
+// GetUserPublicPeopleFieldValueValue4 returns UserPublicPeopleFieldValueValue4 and true boolean if UserPublicPeopleFieldValueValue is UserPublicPeopleFieldValueValue4.
+func (s UserPublicPeopleFieldValueValue) GetUserPublicPeopleFieldValueValue4() (v UserPublicPeopleFieldValueValue4, ok bool) {
+	if !s.IsUserPublicPeopleFieldValueValue4() {
+		return v, false
+	}
+	return s.UserPublicPeopleFieldValueValue4, true
+}
+
+// NewUserPublicPeopleFieldValueValue4UserPublicPeopleFieldValueValue returns new UserPublicPeopleFieldValueValue from UserPublicPeopleFieldValueValue4.
+func NewUserPublicPeopleFieldValueValue4UserPublicPeopleFieldValueValue(v UserPublicPeopleFieldValueValue4) UserPublicPeopleFieldValueValue {
+	var s UserPublicPeopleFieldValueValue
+	s.SetUserPublicPeopleFieldValueValue4(v)
+	return s
+}
+
+// UserPublicPeopleFieldValueValue3Item represents sum type.
+type UserPublicPeopleFieldValueValue3Item struct {
+	// Type selects the active sum variant, switch on this field.
+	Type    UserPublicPeopleFieldValueValue3ItemType
+	String  string
+	Float64 float64
+}
+
+// UserPublicPeopleFieldValueValue3ItemType is oneOf type of UserPublicPeopleFieldValueValue3Item.
+type UserPublicPeopleFieldValueValue3ItemType string
+
+// Possible values for UserPublicPeopleFieldValueValue3ItemType.
+const (
+	StringUserPublicPeopleFieldValueValue3Item  UserPublicPeopleFieldValueValue3ItemType = "string"
+	Float64UserPublicPeopleFieldValueValue3Item UserPublicPeopleFieldValueValue3ItemType = "float64"
+)
+
+// IsString reports whether UserPublicPeopleFieldValueValue3Item is string.
+func (s UserPublicPeopleFieldValueValue3Item) IsString() bool {
+	return s.Type == StringUserPublicPeopleFieldValueValue3Item
+}
+
+// IsFloat64 reports whether UserPublicPeopleFieldValueValue3Item is float64.
+func (s UserPublicPeopleFieldValueValue3Item) IsFloat64() bool {
+	return s.Type == Float64UserPublicPeopleFieldValueValue3Item
+}
+
+// SetString sets UserPublicPeopleFieldValueValue3Item to string.
+func (s *UserPublicPeopleFieldValueValue3Item) SetString(v string) {
+	s.Type = StringUserPublicPeopleFieldValueValue3Item
+	s.String = v
+}
+
+// GetString returns string and true boolean if UserPublicPeopleFieldValueValue3Item is string.
+func (s UserPublicPeopleFieldValueValue3Item) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringUserPublicPeopleFieldValueValue3Item returns new UserPublicPeopleFieldValueValue3Item from string.
+func NewStringUserPublicPeopleFieldValueValue3Item(v string) UserPublicPeopleFieldValueValue3Item {
+	var s UserPublicPeopleFieldValueValue3Item
+	s.SetString(v)
+	return s
+}
+
+// SetFloat64 sets UserPublicPeopleFieldValueValue3Item to float64.
+func (s *UserPublicPeopleFieldValueValue3Item) SetFloat64(v float64) {
+	s.Type = Float64UserPublicPeopleFieldValueValue3Item
+	s.Float64 = v
+}
+
+// GetFloat64 returns float64 and true boolean if UserPublicPeopleFieldValueValue3Item is float64.
+func (s UserPublicPeopleFieldValueValue3Item) GetFloat64() (v float64, ok bool) {
+	if !s.IsFloat64() {
+		return v, false
+	}
+	return s.Float64, true
+}
+
+// NewFloat64UserPublicPeopleFieldValueValue3Item returns new UserPublicPeopleFieldValueValue3Item from float64.
+func NewFloat64UserPublicPeopleFieldValueValue3Item(v float64) UserPublicPeopleFieldValueValue3Item {
+	var s UserPublicPeopleFieldValueValue3Item
+	s.SetFloat64(v)
+	return s
+}
+
+type UserPublicPeopleFieldValueValue4 struct{}
+
+// Ref: #/components/schemas/UserPublicPeopleFieldWriteFailure
+type UserPublicPeopleFieldWriteFailure struct {
+	// Field key that was not written.
+	FieldKey string `json:"field_key"`
+	// A fixed description of the reason.
+	Message string `json:"message"`
+	// Why the value was not written: managed_by_idp (the identity provider owns it), plan_required (custom
+	// people fields need Business Plus), not_found, invalid_value, retriable (try again), or rejected (the
+	// calling user cannot write it, or the write was refused).
+	Reason UserPublicPeopleFieldWriteFailureReason `json:"reason"`
+}
+
+// GetFieldKey returns the value of FieldKey.
+func (s *UserPublicPeopleFieldWriteFailure) GetFieldKey() string {
+	return s.FieldKey
+}
+
+// GetMessage returns the value of Message.
+func (s *UserPublicPeopleFieldWriteFailure) GetMessage() string {
+	return s.Message
+}
+
+// GetReason returns the value of Reason.
+func (s *UserPublicPeopleFieldWriteFailure) GetReason() UserPublicPeopleFieldWriteFailureReason {
+	return s.Reason
+}
+
+// SetFieldKey sets the value of FieldKey.
+func (s *UserPublicPeopleFieldWriteFailure) SetFieldKey(val string) {
+	s.FieldKey = val
+}
+
+// SetMessage sets the value of Message.
+func (s *UserPublicPeopleFieldWriteFailure) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetReason sets the value of Reason.
+func (s *UserPublicPeopleFieldWriteFailure) SetReason(val UserPublicPeopleFieldWriteFailureReason) {
+	s.Reason = val
+}
+
+// Why the value was not written: managed_by_idp (the identity provider owns it), plan_required (custom
+// people fields need Business Plus), not_found, invalid_value, retriable (try again), or rejected (the
+// calling user cannot write it, or the write was refused).
+type UserPublicPeopleFieldWriteFailureReason string
+
+const (
+	UserPublicPeopleFieldWriteFailureReasonManagedByIdp UserPublicPeopleFieldWriteFailureReason = "managed_by_idp"
+	UserPublicPeopleFieldWriteFailureReasonPlanRequired UserPublicPeopleFieldWriteFailureReason = "plan_required"
+	UserPublicPeopleFieldWriteFailureReasonNotFound     UserPublicPeopleFieldWriteFailureReason = "not_found"
+	UserPublicPeopleFieldWriteFailureReasonInvalidValue UserPublicPeopleFieldWriteFailureReason = "invalid_value"
+	UserPublicPeopleFieldWriteFailureReasonRetriable    UserPublicPeopleFieldWriteFailureReason = "retriable"
+	UserPublicPeopleFieldWriteFailureReasonRejected     UserPublicPeopleFieldWriteFailureReason = "rejected"
+)
+
+// AllValues returns all UserPublicPeopleFieldWriteFailureReason values.
+func (UserPublicPeopleFieldWriteFailureReason) AllValues() []UserPublicPeopleFieldWriteFailureReason {
+	return []UserPublicPeopleFieldWriteFailureReason{
+		UserPublicPeopleFieldWriteFailureReasonManagedByIdp,
+		UserPublicPeopleFieldWriteFailureReasonPlanRequired,
+		UserPublicPeopleFieldWriteFailureReasonNotFound,
+		UserPublicPeopleFieldWriteFailureReasonInvalidValue,
+		UserPublicPeopleFieldWriteFailureReasonRetriable,
+		UserPublicPeopleFieldWriteFailureReasonRejected,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s UserPublicPeopleFieldWriteFailureReason) MarshalText() ([]byte, error) {
+	switch s {
+	case UserPublicPeopleFieldWriteFailureReasonManagedByIdp:
+		return []byte(s), nil
+	case UserPublicPeopleFieldWriteFailureReasonPlanRequired:
+		return []byte(s), nil
+	case UserPublicPeopleFieldWriteFailureReasonNotFound:
+		return []byte(s), nil
+	case UserPublicPeopleFieldWriteFailureReasonInvalidValue:
+		return []byte(s), nil
+	case UserPublicPeopleFieldWriteFailureReasonRetriable:
+		return []byte(s), nil
+	case UserPublicPeopleFieldWriteFailureReasonRejected:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *UserPublicPeopleFieldWriteFailureReason) UnmarshalText(data []byte) error {
+	switch UserPublicPeopleFieldWriteFailureReason(data) {
+	case UserPublicPeopleFieldWriteFailureReasonManagedByIdp:
+		*s = UserPublicPeopleFieldWriteFailureReasonManagedByIdp
+		return nil
+	case UserPublicPeopleFieldWriteFailureReasonPlanRequired:
+		*s = UserPublicPeopleFieldWriteFailureReasonPlanRequired
+		return nil
+	case UserPublicPeopleFieldWriteFailureReasonNotFound:
+		*s = UserPublicPeopleFieldWriteFailureReasonNotFound
+		return nil
+	case UserPublicPeopleFieldWriteFailureReasonInvalidValue:
+		*s = UserPublicPeopleFieldWriteFailureReasonInvalidValue
+		return nil
+	case UserPublicPeopleFieldWriteFailureReasonRetriable:
+		*s = UserPublicPeopleFieldWriteFailureReasonRetriable
+		return nil
+	case UserPublicPeopleFieldWriteFailureReasonRejected:
+		*s = UserPublicPeopleFieldWriteFailureReasonRejected
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/UserPublicSearchPeopleFieldValuesRequest
+type UserPublicSearchPeopleFieldValuesRequest struct {
+	// Only return these field keys, at most 100. Required, and non-empty, when include_empty_values is
+	// true.
+	FieldKeys []string `json:"field_keys"`
+	// Whether to return a row for every requested user and field key, without a value when unset. Keys the
+	// caller cannot see still yield no row.
+	IncludeEmptyValues OptBool `json:"include_empty_values"`
+	// Users to read values for, at most 50. Users the caller may not view are left out of the response.
+	UserIds []string `json:"user_ids"`
+}
+
+// GetFieldKeys returns the value of FieldKeys.
+func (s *UserPublicSearchPeopleFieldValuesRequest) GetFieldKeys() []string {
+	return s.FieldKeys
+}
+
+// GetIncludeEmptyValues returns the value of IncludeEmptyValues.
+func (s *UserPublicSearchPeopleFieldValuesRequest) GetIncludeEmptyValues() OptBool {
+	return s.IncludeEmptyValues
+}
+
+// GetUserIds returns the value of UserIds.
+func (s *UserPublicSearchPeopleFieldValuesRequest) GetUserIds() []string {
+	return s.UserIds
+}
+
+// SetFieldKeys sets the value of FieldKeys.
+func (s *UserPublicSearchPeopleFieldValuesRequest) SetFieldKeys(val []string) {
+	s.FieldKeys = val
+}
+
+// SetIncludeEmptyValues sets the value of IncludeEmptyValues.
+func (s *UserPublicSearchPeopleFieldValuesRequest) SetIncludeEmptyValues(val OptBool) {
+	s.IncludeEmptyValues = val
+}
+
+// SetUserIds sets the value of UserIds.
+func (s *UserPublicSearchPeopleFieldValuesRequest) SetUserIds(val []string) {
+	s.UserIds = val
+}
+
+// Ref: #/components/schemas/UserPublicSetPeopleFieldValueItem
+type UserPublicSetPeopleFieldValueItem struct {
+	// Field key.
+	FieldKey string `json:"field_key"`
+	// The value to set; null clears it. The shape follows field_type: a string for text fields, a number
+	// for number fields, a boolean for checkboxes, and a list of user ids for users fields.
+	Value NilUserPublicSetPeopleFieldValueItemValue `json:"value"`
+}
+
+// GetFieldKey returns the value of FieldKey.
+func (s *UserPublicSetPeopleFieldValueItem) GetFieldKey() string {
+	return s.FieldKey
+}
+
+// GetValue returns the value of Value.
+func (s *UserPublicSetPeopleFieldValueItem) GetValue() NilUserPublicSetPeopleFieldValueItemValue {
+	return s.Value
+}
+
+// SetFieldKey sets the value of FieldKey.
+func (s *UserPublicSetPeopleFieldValueItem) SetFieldKey(val string) {
+	s.FieldKey = val
+}
+
+// SetValue sets the value of Value.
+func (s *UserPublicSetPeopleFieldValueItem) SetValue(val NilUserPublicSetPeopleFieldValueItemValue) {
+	s.Value = val
+}
+
+// The value to set; null clears it. The shape follows field_type: a string for text fields, a number
+// for number fields, a boolean for checkboxes, and a list of user ids for users fields.
+// UserPublicSetPeopleFieldValueItemValue represents sum type.
+type UserPublicSetPeopleFieldValueItemValue struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                             UserPublicSetPeopleFieldValueItemValueType
+	String                                           string
+	Float64                                          float64
+	Bool                                             bool
+	UserPublicSetPeopleFieldValueItemValue3ItemArray []UserPublicSetPeopleFieldValueItemValue3Item
+	UserPublicSetPeopleFieldValueItemValue4          UserPublicSetPeopleFieldValueItemValue4
+}
+
+// UserPublicSetPeopleFieldValueItemValueType is oneOf type of UserPublicSetPeopleFieldValueItemValue.
+type UserPublicSetPeopleFieldValueItemValueType string
+
+// Possible values for UserPublicSetPeopleFieldValueItemValueType.
+const (
+	StringUserPublicSetPeopleFieldValueItemValue                                           UserPublicSetPeopleFieldValueItemValueType = "string"
+	Float64UserPublicSetPeopleFieldValueItemValue                                          UserPublicSetPeopleFieldValueItemValueType = "float64"
+	BoolUserPublicSetPeopleFieldValueItemValue                                             UserPublicSetPeopleFieldValueItemValueType = "bool"
+	UserPublicSetPeopleFieldValueItemValue3ItemArrayUserPublicSetPeopleFieldValueItemValue UserPublicSetPeopleFieldValueItemValueType = "[]UserPublicSetPeopleFieldValueItemValue3Item"
+	UserPublicSetPeopleFieldValueItemValue4UserPublicSetPeopleFieldValueItemValue          UserPublicSetPeopleFieldValueItemValueType = "UserPublicSetPeopleFieldValueItemValue4"
+)
+
+// IsString reports whether UserPublicSetPeopleFieldValueItemValue is string.
+func (s UserPublicSetPeopleFieldValueItemValue) IsString() bool {
+	return s.Type == StringUserPublicSetPeopleFieldValueItemValue
+}
+
+// IsFloat64 reports whether UserPublicSetPeopleFieldValueItemValue is float64.
+func (s UserPublicSetPeopleFieldValueItemValue) IsFloat64() bool {
+	return s.Type == Float64UserPublicSetPeopleFieldValueItemValue
+}
+
+// IsBool reports whether UserPublicSetPeopleFieldValueItemValue is bool.
+func (s UserPublicSetPeopleFieldValueItemValue) IsBool() bool {
+	return s.Type == BoolUserPublicSetPeopleFieldValueItemValue
+}
+
+// IsUserPublicSetPeopleFieldValueItemValue3ItemArray reports whether UserPublicSetPeopleFieldValueItemValue is []UserPublicSetPeopleFieldValueItemValue3Item.
+func (s UserPublicSetPeopleFieldValueItemValue) IsUserPublicSetPeopleFieldValueItemValue3ItemArray() bool {
+	return s.Type == UserPublicSetPeopleFieldValueItemValue3ItemArrayUserPublicSetPeopleFieldValueItemValue
+}
+
+// IsUserPublicSetPeopleFieldValueItemValue4 reports whether UserPublicSetPeopleFieldValueItemValue is UserPublicSetPeopleFieldValueItemValue4.
+func (s UserPublicSetPeopleFieldValueItemValue) IsUserPublicSetPeopleFieldValueItemValue4() bool {
+	return s.Type == UserPublicSetPeopleFieldValueItemValue4UserPublicSetPeopleFieldValueItemValue
+}
+
+// SetString sets UserPublicSetPeopleFieldValueItemValue to string.
+func (s *UserPublicSetPeopleFieldValueItemValue) SetString(v string) {
+	s.Type = StringUserPublicSetPeopleFieldValueItemValue
+	s.String = v
+}
+
+// GetString returns string and true boolean if UserPublicSetPeopleFieldValueItemValue is string.
+func (s UserPublicSetPeopleFieldValueItemValue) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringUserPublicSetPeopleFieldValueItemValue returns new UserPublicSetPeopleFieldValueItemValue from string.
+func NewStringUserPublicSetPeopleFieldValueItemValue(v string) UserPublicSetPeopleFieldValueItemValue {
+	var s UserPublicSetPeopleFieldValueItemValue
+	s.SetString(v)
+	return s
+}
+
+// SetFloat64 sets UserPublicSetPeopleFieldValueItemValue to float64.
+func (s *UserPublicSetPeopleFieldValueItemValue) SetFloat64(v float64) {
+	s.Type = Float64UserPublicSetPeopleFieldValueItemValue
+	s.Float64 = v
+}
+
+// GetFloat64 returns float64 and true boolean if UserPublicSetPeopleFieldValueItemValue is float64.
+func (s UserPublicSetPeopleFieldValueItemValue) GetFloat64() (v float64, ok bool) {
+	if !s.IsFloat64() {
+		return v, false
+	}
+	return s.Float64, true
+}
+
+// NewFloat64UserPublicSetPeopleFieldValueItemValue returns new UserPublicSetPeopleFieldValueItemValue from float64.
+func NewFloat64UserPublicSetPeopleFieldValueItemValue(v float64) UserPublicSetPeopleFieldValueItemValue {
+	var s UserPublicSetPeopleFieldValueItemValue
+	s.SetFloat64(v)
+	return s
+}
+
+// SetBool sets UserPublicSetPeopleFieldValueItemValue to bool.
+func (s *UserPublicSetPeopleFieldValueItemValue) SetBool(v bool) {
+	s.Type = BoolUserPublicSetPeopleFieldValueItemValue
+	s.Bool = v
+}
+
+// GetBool returns bool and true boolean if UserPublicSetPeopleFieldValueItemValue is bool.
+func (s UserPublicSetPeopleFieldValueItemValue) GetBool() (v bool, ok bool) {
+	if !s.IsBool() {
+		return v, false
+	}
+	return s.Bool, true
+}
+
+// NewBoolUserPublicSetPeopleFieldValueItemValue returns new UserPublicSetPeopleFieldValueItemValue from bool.
+func NewBoolUserPublicSetPeopleFieldValueItemValue(v bool) UserPublicSetPeopleFieldValueItemValue {
+	var s UserPublicSetPeopleFieldValueItemValue
+	s.SetBool(v)
+	return s
+}
+
+// SetUserPublicSetPeopleFieldValueItemValue3ItemArray sets UserPublicSetPeopleFieldValueItemValue to []UserPublicSetPeopleFieldValueItemValue3Item.
+func (s *UserPublicSetPeopleFieldValueItemValue) SetUserPublicSetPeopleFieldValueItemValue3ItemArray(v []UserPublicSetPeopleFieldValueItemValue3Item) {
+	s.Type = UserPublicSetPeopleFieldValueItemValue3ItemArrayUserPublicSetPeopleFieldValueItemValue
+	s.UserPublicSetPeopleFieldValueItemValue3ItemArray = v
+}
+
+// GetUserPublicSetPeopleFieldValueItemValue3ItemArray returns []UserPublicSetPeopleFieldValueItemValue3Item and true boolean if UserPublicSetPeopleFieldValueItemValue is []UserPublicSetPeopleFieldValueItemValue3Item.
+func (s UserPublicSetPeopleFieldValueItemValue) GetUserPublicSetPeopleFieldValueItemValue3ItemArray() (v []UserPublicSetPeopleFieldValueItemValue3Item, ok bool) {
+	if !s.IsUserPublicSetPeopleFieldValueItemValue3ItemArray() {
+		return v, false
+	}
+	return s.UserPublicSetPeopleFieldValueItemValue3ItemArray, true
+}
+
+// NewUserPublicSetPeopleFieldValueItemValue3ItemArrayUserPublicSetPeopleFieldValueItemValue returns new UserPublicSetPeopleFieldValueItemValue from []UserPublicSetPeopleFieldValueItemValue3Item.
+func NewUserPublicSetPeopleFieldValueItemValue3ItemArrayUserPublicSetPeopleFieldValueItemValue(v []UserPublicSetPeopleFieldValueItemValue3Item) UserPublicSetPeopleFieldValueItemValue {
+	var s UserPublicSetPeopleFieldValueItemValue
+	s.SetUserPublicSetPeopleFieldValueItemValue3ItemArray(v)
+	return s
+}
+
+// SetUserPublicSetPeopleFieldValueItemValue4 sets UserPublicSetPeopleFieldValueItemValue to UserPublicSetPeopleFieldValueItemValue4.
+func (s *UserPublicSetPeopleFieldValueItemValue) SetUserPublicSetPeopleFieldValueItemValue4(v UserPublicSetPeopleFieldValueItemValue4) {
+	s.Type = UserPublicSetPeopleFieldValueItemValue4UserPublicSetPeopleFieldValueItemValue
+	s.UserPublicSetPeopleFieldValueItemValue4 = v
+}
+
+// GetUserPublicSetPeopleFieldValueItemValue4 returns UserPublicSetPeopleFieldValueItemValue4 and true boolean if UserPublicSetPeopleFieldValueItemValue is UserPublicSetPeopleFieldValueItemValue4.
+func (s UserPublicSetPeopleFieldValueItemValue) GetUserPublicSetPeopleFieldValueItemValue4() (v UserPublicSetPeopleFieldValueItemValue4, ok bool) {
+	if !s.IsUserPublicSetPeopleFieldValueItemValue4() {
+		return v, false
+	}
+	return s.UserPublicSetPeopleFieldValueItemValue4, true
+}
+
+// NewUserPublicSetPeopleFieldValueItemValue4UserPublicSetPeopleFieldValueItemValue returns new UserPublicSetPeopleFieldValueItemValue from UserPublicSetPeopleFieldValueItemValue4.
+func NewUserPublicSetPeopleFieldValueItemValue4UserPublicSetPeopleFieldValueItemValue(v UserPublicSetPeopleFieldValueItemValue4) UserPublicSetPeopleFieldValueItemValue {
+	var s UserPublicSetPeopleFieldValueItemValue
+	s.SetUserPublicSetPeopleFieldValueItemValue4(v)
+	return s
+}
+
+// UserPublicSetPeopleFieldValueItemValue3Item represents sum type.
+type UserPublicSetPeopleFieldValueItemValue3Item struct {
+	// Type selects the active sum variant, switch on this field.
+	Type    UserPublicSetPeopleFieldValueItemValue3ItemType
+	String  string
+	Float64 float64
+}
+
+// UserPublicSetPeopleFieldValueItemValue3ItemType is oneOf type of UserPublicSetPeopleFieldValueItemValue3Item.
+type UserPublicSetPeopleFieldValueItemValue3ItemType string
+
+// Possible values for UserPublicSetPeopleFieldValueItemValue3ItemType.
+const (
+	StringUserPublicSetPeopleFieldValueItemValue3Item  UserPublicSetPeopleFieldValueItemValue3ItemType = "string"
+	Float64UserPublicSetPeopleFieldValueItemValue3Item UserPublicSetPeopleFieldValueItemValue3ItemType = "float64"
+)
+
+// IsString reports whether UserPublicSetPeopleFieldValueItemValue3Item is string.
+func (s UserPublicSetPeopleFieldValueItemValue3Item) IsString() bool {
+	return s.Type == StringUserPublicSetPeopleFieldValueItemValue3Item
+}
+
+// IsFloat64 reports whether UserPublicSetPeopleFieldValueItemValue3Item is float64.
+func (s UserPublicSetPeopleFieldValueItemValue3Item) IsFloat64() bool {
+	return s.Type == Float64UserPublicSetPeopleFieldValueItemValue3Item
+}
+
+// SetString sets UserPublicSetPeopleFieldValueItemValue3Item to string.
+func (s *UserPublicSetPeopleFieldValueItemValue3Item) SetString(v string) {
+	s.Type = StringUserPublicSetPeopleFieldValueItemValue3Item
+	s.String = v
+}
+
+// GetString returns string and true boolean if UserPublicSetPeopleFieldValueItemValue3Item is string.
+func (s UserPublicSetPeopleFieldValueItemValue3Item) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringUserPublicSetPeopleFieldValueItemValue3Item returns new UserPublicSetPeopleFieldValueItemValue3Item from string.
+func NewStringUserPublicSetPeopleFieldValueItemValue3Item(v string) UserPublicSetPeopleFieldValueItemValue3Item {
+	var s UserPublicSetPeopleFieldValueItemValue3Item
+	s.SetString(v)
+	return s
+}
+
+// SetFloat64 sets UserPublicSetPeopleFieldValueItemValue3Item to float64.
+func (s *UserPublicSetPeopleFieldValueItemValue3Item) SetFloat64(v float64) {
+	s.Type = Float64UserPublicSetPeopleFieldValueItemValue3Item
+	s.Float64 = v
+}
+
+// GetFloat64 returns float64 and true boolean if UserPublicSetPeopleFieldValueItemValue3Item is float64.
+func (s UserPublicSetPeopleFieldValueItemValue3Item) GetFloat64() (v float64, ok bool) {
+	if !s.IsFloat64() {
+		return v, false
+	}
+	return s.Float64, true
+}
+
+// NewFloat64UserPublicSetPeopleFieldValueItemValue3Item returns new UserPublicSetPeopleFieldValueItemValue3Item from float64.
+func NewFloat64UserPublicSetPeopleFieldValueItemValue3Item(v float64) UserPublicSetPeopleFieldValueItemValue3Item {
+	var s UserPublicSetPeopleFieldValueItemValue3Item
+	s.SetFloat64(v)
+	return s
+}
+
+type UserPublicSetPeopleFieldValueItemValue4 struct{}
+
+// Ref: #/components/schemas/UserPublicSetPeopleFieldValuesRequest
+type UserPublicSetPeopleFieldValuesRequest struct {
+	// Field values to set, at most 50.
+	Fields []UserPublicSetPeopleFieldValueItem `json:"fields"`
+}
+
+// GetFields returns the value of Fields.
+func (s *UserPublicSetPeopleFieldValuesRequest) GetFields() []UserPublicSetPeopleFieldValueItem {
+	return s.Fields
+}
+
+// SetFields sets the value of Fields.
+func (s *UserPublicSetPeopleFieldValuesRequest) SetFields(val []UserPublicSetPeopleFieldValueItem) {
+	s.Fields = val
+}
+
+// Ref: #/components/schemas/UserPublicSetPeopleFieldValuesResponse
+type UserPublicSetPeopleFieldValuesResponse struct {
+	// Field keys that were not written, and why. The other fields in the request were still written.
+	FieldsFailed []UserPublicPeopleFieldWriteFailure `json:"fields_failed"`
+	// Field keys that were written.
+	FieldsUpdated []string `json:"fields_updated"`
+	// The user the values belong to.
+	UserID string `json:"user_id"`
+}
+
+// GetFieldsFailed returns the value of FieldsFailed.
+func (s *UserPublicSetPeopleFieldValuesResponse) GetFieldsFailed() []UserPublicPeopleFieldWriteFailure {
+	return s.FieldsFailed
+}
+
+// GetFieldsUpdated returns the value of FieldsUpdated.
+func (s *UserPublicSetPeopleFieldValuesResponse) GetFieldsUpdated() []string {
+	return s.FieldsUpdated
+}
+
+// GetUserID returns the value of UserID.
+func (s *UserPublicSetPeopleFieldValuesResponse) GetUserID() string {
+	return s.UserID
+}
+
+// SetFieldsFailed sets the value of FieldsFailed.
+func (s *UserPublicSetPeopleFieldValuesResponse) SetFieldsFailed(val []UserPublicPeopleFieldWriteFailure) {
+	s.FieldsFailed = val
+}
+
+// SetFieldsUpdated sets the value of FieldsUpdated.
+func (s *UserPublicSetPeopleFieldValuesResponse) SetFieldsUpdated(val []string) {
+	s.FieldsUpdated = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *UserPublicSetPeopleFieldValuesResponse) SetUserID(val string) {
+	s.UserID = val
 }

@@ -72,7 +72,7 @@ func encodeCreateDirectMessageChatChannelRequest(
 }
 
 func encodeCreateDocPublicRequest(
-	req *PublicDocsCreateDocOptionsDto,
+	req *PublicDocsPublicCreateDocOptionsDto,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -114,7 +114,35 @@ func encodeCreatePagePublicRequest(
 }
 
 func encodeCreateReplyMessageRequest(
-	req *CommentCreateChatMessage,
+	req *CommentCreateReplyMessage,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateScheduledChatMessageRequest(
+	req *CommentCreateScheduledChatMessage,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeCreateSkillRequest(
+	req *AiCreateSkillRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -129,6 +157,20 @@ func encodeCreateReplyMessageRequest(
 
 func encodeEditPagePublicRequest(
 	req *PublicDocsPublicEditPageOptionsDto,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeMovePersonalPriorityRequest(
+	req *TaskMovePersonalPriorityBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -169,6 +211,20 @@ func encodePatchChatMessageRequest(
 	return nil
 }
 
+func encodePatchScheduledChatMessageRequest(
+	req *CommentPatchScheduledChatMessage,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodePostEntityAttachmentRequest(
 	req *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart,
 	r *http.Request,
@@ -194,6 +250,14 @@ func encodePostEntityAttachmentRequest(
 		}
 	}
 	body, boundary := ht.CreateMultipartBody(func(w *multipart.Writer) error {
+		if err := request.Attachment.WriteMultipart("attachment", w); err != nil {
+			return errors.Wrap(err, "write \"attachment\"")
+		}
+		if val, ok := request.Thumbnail.Get(); ok {
+			if err := val.WriteMultipart("thumbnail", w); err != nil {
+				return errors.Wrap(err, "write \"thumbnail\"")
+			}
+		}
 		if err := q.WriteMultipart(w); err != nil {
 			return errors.Wrap(err, "write multipart")
 		}
@@ -205,6 +269,48 @@ func encodePostEntityAttachmentRequest(
 
 func encodePublicPatchAclRequest(
 	req *UserPatchAclApiRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodePublicSearchPeopleFieldValuesRequest(
+	req *UserPublicSearchPeopleFieldValuesRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodePublicSetPeopleFieldValuesRequest(
+	req *UserPublicSetPeopleFieldValuesRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodePutPersonalPriorityRequest(
+	req *TaskPutPersonalPriorityBody,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -247,6 +353,20 @@ func encodeReplaceTimeEstimatesByUserRequest(
 
 func encodeUpdateChatChannelRequest(
 	req *ChatUpdateChatChannel,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeUpdateSkillRequest(
+	req *AiUpdateSkillRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
