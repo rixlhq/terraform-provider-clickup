@@ -32,9 +32,12 @@ func newCommentReplyResource() resource.Resource {
 		readFromList:     true,
 		readListRoot:     "comments",
 		readListIDField:  "id",
-		createBodyFields: []string{"comment_text", "assignee", "group_assignee", "resolved"},
+		createBodyFields: []string{"comment_text", "comment_markdown", "assignee", "group_assignee", "notify_all", "resolved"},
 		updateBodyFields: []string{"comment_text", "assignee", "group_assignee", "resolved"},
-		schemaFunc:       commentReplySchema,
+		createBodyDefaults: map[string]any{
+			"notify_all": false,
+		},
+		schemaFunc: commentReplySchema,
 	}
 }
 
@@ -56,10 +59,27 @@ func commentReplySchema(_ context.Context) schema.Schema {
 				},
 			},
 			"comment_text": schema.StringAttribute{
-				Required: true,
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "The plain-text content of the reply. Provide either `comment_text` or `comment_markdown`, not both.",
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
+					stringvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("comment_markdown")),
 				},
+			},
+			"comment_markdown": schema.StringAttribute{
+				Optional:            true,
+				MarkdownDescription: "The Markdown content of the reply, converted to rich text formatting. Provide either `comment_text` or `comment_markdown`, not both. Changing this recreates the reply.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
+				Validators: []validator.String{
+					stringvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("comment_text")),
+				},
+			},
+			"notify_all": schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
 			},
 			"assignee": schema.Int64Attribute{
 				Optional: true,

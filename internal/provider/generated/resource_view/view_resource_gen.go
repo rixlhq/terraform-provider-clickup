@@ -7,6 +7,11 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -26,26 +31,31 @@ func ViewResourceSchema(ctx context.Context) schema.Schema {
 								"idx": schema.Int64Attribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The column order index.",
 								},
 								"width": schema.Int64Attribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The column width in pixels.",
 								},
 								"hidden": schema.BoolAttribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 									MarkdownDescription: "Whether the column is hidden.",
 								},
 								"name": schema.StringAttribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The display name of the column.",
 								},
 								"display": schema.StringAttribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The display value of the column.",
 								},
 							},
@@ -66,11 +76,13 @@ func ViewResourceSchema(ctx context.Context) schema.Schema {
 					"dir": schema.Int64Attribute{
 						Optional:            true,
 						Computed:            true,
+						PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 						MarkdownDescription: "Divide direction. Use `1` or `-1`.",
 					},
 					"field": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
+						PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 						MarkdownDescription: "The field used to divide tasks.",
 					},
 				},
@@ -89,21 +101,25 @@ func ViewResourceSchema(ctx context.Context) schema.Schema {
 								"op": schema.StringAttribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The filter operator, such as `EQ` or `ANY`.",
 								},
 								"idx": schema.Int64Attribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The filter index.",
 								},
 								"determinor": schema.StringAttribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The filter determinor.",
 								},
 								"values": schema.StringAttribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The filter value(s). Use `jsonencode()` to encode strings, arrays, or objects.",
 								},
 							},
@@ -166,6 +182,7 @@ func ViewResourceSchema(ctx context.Context) schema.Schema {
 				},
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers:       []planmodifier.Object{objectplanmodifier.UseStateForUnknown()},
 				MarkdownDescription: "The parent location of the view in the ClickUp hierarchy.",
 			},
 			"settings": schema.SingleNestedAttribute{
@@ -173,6 +190,7 @@ func ViewResourceSchema(ctx context.Context) schema.Schema {
 					"collapse_empty_columns": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
+						PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 						MarkdownDescription: "Whether to collapse empty columns. May be `null`.",
 					},
 					"me_checklists": schema.BoolAttribute{
@@ -227,11 +245,13 @@ func ViewResourceSchema(ctx context.Context) schema.Schema {
 								"dir": schema.Int64Attribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 									MarkdownDescription: "Sort direction. Use `1` or `-1`.",
 								},
 								"idx": schema.Int64Attribute{
 									Optional:            true,
 									Computed:            true,
+									PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 									MarkdownDescription: "The sort index.",
 								},
 							},
@@ -269,6 +289,7 @@ func ViewResourceSchema(ctx context.Context) schema.Schema {
 			"view_id": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 				MarkdownDescription: "The ClickUp-generated view id.",
 			},
 		},

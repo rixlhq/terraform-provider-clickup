@@ -29,6 +29,8 @@ resource "clickup_view_comment" "triage" {
 
 ### Optional
 
+- `assignee` (Number)
+- `group_assignee` (Number)
 - `notify_all` (Boolean)
 - `resolved` (Boolean)
 

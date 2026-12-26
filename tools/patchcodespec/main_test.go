@@ -77,6 +77,85 @@ func TestPatchTaskCustomFields(t *testing.T) {
 	}
 }
 
+func TestPatchSensitiveFields(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "provider_code_spec.json")
+	input := `{
+  "datasources": [
+    {
+      "name": "webhooks",
+      "schema": {
+        "attributes": [
+          {
+            "name": "webhooks",
+            "list_nested": {
+              "nested_object": {
+                "attributes": [
+                  {"name": "secret", "string": {"computed_optional_required": "computed"}},
+                  {"name": "endpoint", "string": {"computed_optional_required": "computed"}}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "tasks",
+      "schema": {
+        "attributes": [
+          {
+            "name": "tasks",
+            "list_nested": {
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "sharing",
+                    "single_nested": {
+                      "attributes": [
+                        {"name": "token", "string": {"computed_optional_required": "computed"}}
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}`
+	if err := os.WriteFile(path, []byte(input), filePerm); err != nil {
+		t.Fatalf("write input: %v", err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{path}, &stdout, &stderr); code != 0 {
+		t.Fatalf("run failed (%d): %s", code, stderr.String())
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read output: %v", err)
+	}
+	var spec map[string]any
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatalf("unmarshal output: %v", err)
+	}
+	ds := spec["datasources"].([]any)
+	whAttrs := ds[0].(map[string]any)["schema"].(map[string]any)["attributes"].([]any)[0].(map[string]any)["list_nested"].(map[string]any)["nested_object"].(map[string]any)["attributes"].([]any)
+	if whAttrs[0].(map[string]any)["string"].(map[string]any)["sensitive"] != true {
+		t.Fatalf("expected webhooks.secret to be sensitive, got %v", whAttrs[0])
+	}
+	if _, has := whAttrs[1].(map[string]any)["string"].(map[string]any)["sensitive"]; has {
+		t.Fatalf("expected webhooks.endpoint to remain untouched, got %v", whAttrs[1])
+	}
+	tokAttr := ds[1].(map[string]any)["schema"].(map[string]any)["attributes"].([]any)[0].(map[string]any)["list_nested"].(map[string]any)["nested_object"].(map[string]any)["attributes"].([]any)[0].(map[string]any)["single_nested"].(map[string]any)["attributes"].([]any)[0].(map[string]any)
+	if tokAttr["string"].(map[string]any)["sensitive"] != true {
+		t.Fatalf("expected tasks.sharing.token to be sensitive, got %v", tokAttr)
+	}
+}
+
 func TestRunMissingArgs(t *testing.T) {
 	t.Parallel()
 	var stdout, stderr bytes.Buffer

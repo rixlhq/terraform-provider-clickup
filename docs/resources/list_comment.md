@@ -31,6 +31,7 @@ resource "clickup_list_comment" "kickoff" {
 ### Optional
 
 - `assignee` (Number)
+- `group_assignee` (Number)
 - `notify_all` (Boolean)
 - `resolved` (Boolean)
 

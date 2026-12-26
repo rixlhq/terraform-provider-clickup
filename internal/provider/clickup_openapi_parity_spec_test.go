@@ -49,6 +49,7 @@ type paritySchema struct {
 	Ref        string                  `json:"$ref"`
 	Type       json.RawMessage         `json:"type"`
 	Format     string                  `json:"format"`
+	Pattern    string                  `json:"pattern"`
 	Deprecated bool                    `json:"deprecated"`
 	Required   []string                `json:"required"`
 	Enum       []json.RawMessage       `json:"enum"`

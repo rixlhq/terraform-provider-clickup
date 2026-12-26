@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -42,6 +43,17 @@ func (d *auditLogsDataSource) Schema(_ context.Context, _ datasource.SchemaReque
 			"applicability": schema.StringAttribute{
 				MarkdownDescription: "Type of logs to filter by. Options: `agent-settings-activity`, `auth-and-security`, `chat-activity`, `custom-fields`, `hierarchy-activity`, `user-activity`, `other-activity`.",
 				Optional:            true,
+				Validators: []validator.String{
+					stringvalidator.OneOf(
+						"agent-settings-activity",
+						"auth-and-security",
+						"chat-activity",
+						"custom-fields",
+						"hierarchy-activity",
+						"user-activity",
+						"other-activity",
+					),
+				},
 			},
 			"cursor": schema.StringAttribute{
 				MarkdownDescription: "The cursor to use to fetch the next page of results.",

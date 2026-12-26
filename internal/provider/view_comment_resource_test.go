@@ -18,15 +18,19 @@ func TestAccViewComment_basic(t *testing.T) {
 	defer ts.Close()
 
 	commentText := "hello"
+	var assignee *int
+	var groupAssignee *int
 	resolved := false
 
 	ts.Register("POST", "/v2/view/123/comment", func(w http.ResponseWriter, r *http.Request) {
 		body, err := json.Marshal(map[string]any{
-			"id":           "vc1",
-			"comment_text": commentText,
-			"notify_all":   false,
-			"resolved":     resolved,
-			"date":         1234567890000,
+			"id":             "vc1",
+			"comment_text":   commentText,
+			"assignee":       assignee,
+			"group_assignee": groupAssignee,
+			"notify_all":     false,
+			"resolved":       resolved,
+			"date":           1234567890000,
 		})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -39,11 +43,13 @@ func TestAccViewComment_basic(t *testing.T) {
 		body, err := json.Marshal(map[string]any{
 			"comments": []any{
 				map[string]any{
-					"id":           "vc1",
-					"comment_text": commentText,
-					"notify_all":   false,
-					"resolved":     resolved,
-					"date":         1234567890000,
+					"id":             "vc1",
+					"comment_text":   commentText,
+					"assignee":       assigneeObj(assignee),
+					"group_assignee": groupAssignee,
+					"notify_all":     false,
+					"resolved":       resolved,
+					"date":           1234567890000,
 				},
 			},
 		})
@@ -62,15 +68,25 @@ func TestAccViewComment_basic(t *testing.T) {
 			if text, ok := payload["comment_text"].(string); ok {
 				commentText = text
 			}
+			if a, ok := payload["assignee"].(float64); ok {
+				v := int(a)
+				assignee = &v
+			}
+			if ga, ok := payload["group_assignee"].(float64); ok {
+				v := int(ga)
+				groupAssignee = &v
+			}
 			if r, ok := payload["resolved"].(bool); ok {
 				resolved = r
 			}
 		}
 		body, err := json.Marshal(map[string]any{
-			"id":           "vc1",
-			"comment_text": commentText,
-			"resolved":     resolved,
-			"date":         1234567890000,
+			"id":             "vc1",
+			"comment_text":   commentText,
+			"assignee":       assignee,
+			"group_assignee": groupAssignee,
+			"resolved":       resolved,
+			"date":           1234567890000,
 		})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -99,10 +115,12 @@ resource "clickup_view_comment" "test" {
 `
 	updateConfig := baseConfig + `
 resource "clickup_view_comment" "test" {
-  view_id      = "123"
-  comment_text = "hello2"
-  notify_all   = false
-  resolved     = true
+  view_id        = "123"
+  comment_text   = "hello2"
+  assignee       = 3
+  group_assignee = 7
+  notify_all     = false
+  resolved       = true
 }
 `
 
@@ -121,9 +139,19 @@ resource "clickup_view_comment" "test" {
 				Config: updateConfig,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("clickup_view_comment.test", "comment_text", "hello2"),
+					resource.TestCheckResourceAttr("clickup_view_comment.test", "assignee", "3"),
+					resource.TestCheckResourceAttr("clickup_view_comment.test", "group_assignee", "7"),
 					resource.TestCheckResourceAttr("clickup_view_comment.test", "resolved", "true"),
 				),
 			},
 		},
 	})
+}
+
+// assigneeObj formats a mock ClickUp assignee payload.
+func assigneeObj(id *int) any {
+	if id == nil {
+		return nil
+	}
+	return map[string]any{"id": *id}
 }

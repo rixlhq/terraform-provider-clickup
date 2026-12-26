@@ -86,12 +86,34 @@ func resourceNestedAttrsOf(attr rschema.Attribute) map[string]rschema.Attribute 
 	}
 }
 
+func datasourceNestedAttrsOf(attr dschema.Attribute) map[string]dschema.Attribute {
+	switch a := attr.(type) {
+	case dschema.SingleNestedAttribute:
+		return a.Attributes
+	case dschema.ListNestedAttribute:
+		return a.NestedObject.Attributes
+	case dschema.SetNestedAttribute:
+		return a.NestedObject.Attributes
+	case dschema.MapNestedAttribute:
+		return a.NestedObject.Attributes
+	default:
+		return nil
+	}
+}
+
 func assertStringValidatorCases(t *testing.T, label string, validators []validator.String, valid, invalid []string) {
 	t.Helper()
+	singleVals := make([]validator.String, 0, len(validators))
+	for _, val := range validators {
+		if isCrossAttrStringValidator(t.Context(), val) {
+			continue
+		}
+		singleVals = append(singleVals, val)
+	}
 	for _, v := range valid {
 		var vresp validator.StringResponse
 		req := validator.StringRequest{Path: path.Root(label), ConfigValue: types.StringValue(v)}
-		for _, val := range validators {
+		for _, val := range singleVals {
 			val.ValidateString(t.Context(), req, &vresp)
 		}
 		if vresp.Diagnostics.HasError() {
@@ -101,13 +123,21 @@ func assertStringValidatorCases(t *testing.T, label string, validators []validat
 	for _, v := range invalid {
 		var vresp validator.StringResponse
 		req := validator.StringRequest{Path: path.Root(label), ConfigValue: types.StringValue(v)}
-		for _, val := range validators {
+		for _, val := range singleVals {
 			val.ValidateString(t.Context(), req, &vresp)
 		}
 		if !vresp.Diagnostics.HasError() {
 			t.Errorf("%s must reject %q", label, v)
 		}
 	}
+}
+
+func isCrossAttrStringValidator(ctx context.Context, val validator.String) bool {
+	desc := strings.ToLower(val.Description(ctx))
+	return strings.Contains(desc, "one and only one attribute") ||
+		strings.Contains(desc, "cannot be configured together") ||
+		strings.Contains(desc, "must be configured together") ||
+		strings.Contains(desc, "at least one attribute")
 }
 
 func assertInt64Bounds(t *testing.T, label string, validators []validator.Int64, minVal, maxVal int64) {

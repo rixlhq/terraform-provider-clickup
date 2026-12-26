@@ -24,9 +24,12 @@ func newViewCommentResource() resource.Resource {
 		readListRoot:     "comments",
 		readListIDField:  "id",
 		createBodyFields: []string{"comment_text", "notify_all"},
-		updateBodyFields: []string{"comment_text", "resolved"},
+		updateBodyFields: []string{"comment_text", "assignee", "group_assignee", "resolved"},
 		createBodyDefaults: map[string]any{
 			"notify_all": false,
+		},
+		readTransforms: map[string]func(any) any{
+			"assignee": objectFieldToInt,
 		},
 		schemaFunc: viewCommentSchema,
 	}
@@ -48,6 +51,14 @@ func viewCommentSchema(_ context.Context) schema.Schema {
 			},
 			"comment_text": schema.StringAttribute{
 				Required: true,
+			},
+			"assignee": schema.Int64Attribute{
+				Optional: true,
+				Computed: true,
+			},
+			"group_assignee": schema.Int64Attribute{
+				Optional: true,
+				Computed: true,
 			},
 			"notify_all": schema.BoolAttribute{
 				Optional: true,

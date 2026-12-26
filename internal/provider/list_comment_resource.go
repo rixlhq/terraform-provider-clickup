@@ -24,7 +24,7 @@ func newListCommentResource() resource.Resource {
 		readListRoot:     "comments",
 		readListIDField:  "id",
 		createBodyFields: []string{"comment_text", "assignee", "notify_all"},
-		updateBodyFields: []string{"comment_text", "assignee", "resolved"},
+		updateBodyFields: []string{"comment_text", "assignee", "group_assignee", "resolved"},
 		createBodyDefaults: map[string]any{
 			"notify_all": false,
 		},
@@ -53,6 +53,10 @@ func listCommentSchema(_ context.Context) schema.Schema {
 				Required: true,
 			},
 			"assignee": schema.Int64Attribute{
+				Optional: true,
+				Computed: true,
+			},
+			"group_assignee": schema.Int64Attribute{
 				Optional: true,
 				Computed: true,
 			},

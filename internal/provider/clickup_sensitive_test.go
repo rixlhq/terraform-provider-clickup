@@ -27,12 +27,8 @@ var sensitiveNamePatterns = []string{
 }
 
 // nonSensitiveAllowlist lists attribute paths matching sensitiveNamePatterns
-// that are currently unmarked. Generated-code findings are tracked explicitly
-// here rather than hand-edited under internal/provider/generated/.
-var nonSensitiveAllowlist = map[string]string{
-	"data.clickup_webhooks.webhooks.secret":  "[GENERATED GAP] webhook signing secret in internal/provider/generated/datasource_webhooks/webhooks_data_source_gen.go",
-	"data.clickup_tasks.tasks.sharing.token": "[GENERATED GAP] public share token in internal/provider/generated/datasource_tasks/tasks_data_source_gen.go",
-}
+// that are intentionally not marked sensitive.
+var nonSensitiveAllowlist = map[string]string{}
 
 func TestAllSchemasSensitiveAttributes(t *testing.T) {
 	t.Parallel()
