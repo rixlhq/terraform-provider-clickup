@@ -61,6 +61,10 @@ type genericResource struct {
 	// empty it is derived from the first path parameter of updatePath/deletePath
 	// or readPath.
 	idField string
+	// skipRead is set when the API has no GET endpoint for the resource.
+	// Create/Update resolve unknown attributes to null and persist state
+	// without issuing a follow-up GET, and Read returns state as-is.
+	skipRead bool
 }
 
 // Metadata sets the resource type name.
@@ -175,6 +179,10 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if r.skipRead {
+		resp.State.Raw = resolveUnknownsToNull(planWithID)
+		return
+	}
 	resp.State.Raw = planWithID
 
 	final, diags := r.readModel(ctx, planWithID, id)
@@ -206,6 +214,11 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 func (r *genericResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
 	if r.client == nil {
 		resp.Diagnostics.AddError("Missing ClickUp Client", "Configure the provider with api_token or CLICKUP_API_TOKEN to use this resource.")
+		return
+	}
+
+	if r.skipRead {
+		resp.State.Raw = req.State.Raw
 		return
 	}
 

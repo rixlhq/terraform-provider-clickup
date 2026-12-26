@@ -195,8 +195,34 @@ func (r *genericResource) updateBodyValue(_ context.Context, merged, plan tftype
 	return tftypes.NewValue(merged.Type(), vals), nil
 }
 
-// tfType returns the underlying Terraform type for this resource.
-// tfType returns the underlying Terraform type for this resource.
+// resolveUnknownsToNull converts unknown attributes inside an object value to null
+// so resources with skipRead do not leave unknown values in state after Create/Update.
+func resolveUnknownsToNull(v tftypes.Value) tftypes.Value {
+	if !v.IsKnown() {
+		return tftypes.NewValue(v.Type(), nil)
+	}
+	if v.IsNull() {
+		return v
+	}
+	objType, ok := v.Type().(tftypes.Object)
+	if !ok {
+		return v
+	}
+	obj, err := asObject(v)
+	if err != nil {
+		return v
+	}
+	vals := make(map[string]tftypes.Value, len(objType.AttributeTypes))
+	for attr, attrType := range objType.AttributeTypes {
+		if attrVal, ok := obj[attr]; ok {
+			vals[attr] = resolveUnknownsToNull(attrVal)
+		} else {
+			vals[attr] = tftypes.NewValue(attrType, nil)
+		}
+	}
+	return tftypes.NewValue(objType, vals)
+}
+
 // tfType returns the underlying Terraform type for this resource.
 func (r *genericResource) tfType(ctx context.Context) tftypes.Type {
 	return r.schema(ctx).Type().TerraformType(ctx)

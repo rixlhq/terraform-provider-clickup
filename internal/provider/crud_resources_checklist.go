@@ -88,6 +88,7 @@ func newChecklistItemResource() resource.Resource {
 		createBodyFields:        []string{"name", "assignee"},
 		updateBodyFields:        []string{"name", "assignee", "resolved", "parent"},
 		idField:                 "checklist_item_id",
+		skipRead:                true,
 		createResponseRoot:      "checklist",
 		createResponseItemArray: "items",
 		schemaFunc:              checklistItemSchema,
