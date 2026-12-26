@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 
 	"github.com/rixlhq/terraform-provider-clickup/internal/clickupclient"
 )
@@ -28,8 +29,7 @@ func TestAccChatChannel_basic(t *testing.T) {
 
 	registerChatChannelHandlers(ts, base, channelJSON)
 
-	providerConfig := fmt.Sprintf(`
-provider "clickup" {
+	providerConfig := fmt.Sprintf(`provider "clickup" {
   api_token   = "pk_test"
   base_url    = "%s"
   v3_base_url = "%s"
@@ -74,6 +74,20 @@ resource "clickup_chat_channel" "test" {
 					resource.TestCheckResourceAttr("clickup_chat_channel.test", "name", "updated-channel"),
 					resource.TestCheckResourceAttr("clickup_chat_channel.test", "description", "updated"),
 				),
+			},
+			{
+				Config: providerConfig + `resource "clickup_chat_channel" "test" {
+  workspace_id = "123"
+  name         = "updated-channel"
+  description  = "updated"
+  user_ids     = ["u1", "u2"]
+}`,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("clickup_chat_channel.test", plancheck.ResourceActionReplace),
+					},
+				},
+				Check: resource.TestCheckResourceAttr("clickup_chat_channel.test", "user_ids.1", "u2"),
 			},
 		},
 	})
