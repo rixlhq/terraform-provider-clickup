@@ -62,7 +62,8 @@ func WebhooksDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed: true,
 						},
 						"secret": schema.StringAttribute{
-							Computed: true,
+							Computed:  true,
+							Sensitive: true,
 						},
 						"space_id": schema.StringAttribute{
 							Computed: true,

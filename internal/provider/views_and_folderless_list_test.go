@@ -184,8 +184,7 @@ func runScopedViewTest(t *testing.T, resType, parentAttr, parentID, createPath s
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config:             stepConfig("board-view"),
-				ExpectNonEmptyPlan: true, // generated resource_view lacks UseStateForUnknown on computed attributes
+				Config: stepConfig("board-view"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(addr, "view_id", "v-1"),
 					resource.TestCheckResourceAttr(addr, parentAttr, parentID),
@@ -194,8 +193,7 @@ func runScopedViewTest(t *testing.T, resType, parentAttr, parentID, createPath s
 				),
 			},
 			{
-				Config:             stepConfig("board-renamed"),
-				ExpectNonEmptyPlan: true, // generated resource_view lacks UseStateForUnknown on computed attributes
+				Config: stepConfig("board-renamed"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(addr, "view_id", "v-1"),
 					resource.TestCheckResourceAttr(addr, "name", "board-renamed"),

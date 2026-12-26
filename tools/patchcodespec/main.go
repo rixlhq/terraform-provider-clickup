@@ -40,6 +40,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	patchTaskCustomFields(spec)
+	patchSensitiveFields(spec)
 
 	out, err := json.MarshalIndent(spec, "", "  ")
 	if err != nil {
@@ -106,4 +107,58 @@ func rewriteCustomFieldAttrs(raw any) []any {
 		}
 	}
 	return out
+}
+
+type sensitiveFieldTarget struct {
+	section string
+	name    string
+	path    []string
+}
+
+var sensitiveFieldTargets = []sensitiveFieldTarget{
+	{section: "datasources", name: "webhooks", path: []string{"webhooks", "secret"}},
+	{section: "datasources", name: "tasks", path: []string{"tasks", "sharing", "token"}},
+}
+
+func patchSensitiveFields(spec map[string]any) {
+	for _, target := range sensitiveFieldTargets {
+		items, _ := spec[target.section].([]any)
+		for _, item := range items {
+			entry, ok := item.(map[string]any)
+			if !ok || entry["name"] != target.name {
+				continue
+			}
+			schema, _ := entry["schema"].(map[string]any)
+			attrs, _ := schema["attributes"].([]any)
+			markSensitive(attrs, target.path)
+		}
+	}
+}
+
+func markSensitive(attrs []any, path []string) {
+	if len(path) == 0 {
+		return
+	}
+	for _, item := range attrs {
+		attr, ok := item.(map[string]any)
+		if !ok || attr["name"] != path[0] {
+			continue
+		}
+		if len(path) == 1 {
+			if strDef, ok := attr["string"].(map[string]any); ok {
+				strDef["sensitive"] = true
+			}
+			return
+		}
+		if ln, ok := attr["list_nested"].(map[string]any); ok {
+			if no, ok := ln["nested_object"].(map[string]any); ok {
+				subAttrs, _ := no["attributes"].([]any)
+				markSensitive(subAttrs, path[1:])
+			}
+		} else if sn, ok := attr["single_nested"].(map[string]any); ok {
+			subAttrs, _ := sn["attributes"].([]any)
+			markSensitive(subAttrs, path[1:])
+		}
+		return
+	}
 }

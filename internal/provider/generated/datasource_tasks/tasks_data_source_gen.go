@@ -428,7 +428,8 @@ func TasksDataSourceSchema(ctx context.Context) schema.Schema {
 									Computed: true,
 								},
 								"token": schema.StringAttribute{
-									Computed: true,
+									Computed:  true,
+									Sensitive: true,
 								},
 							},
 							CustomType: SharingType{
