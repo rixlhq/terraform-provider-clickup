@@ -61,6 +61,22 @@ func (r *genericResource) findInList(jv any, id string) (any, error) {
 		if !ok {
 			continue
 		}
+		if r.readListNestedField != "" {
+			nested, ok := obj[r.readListNestedField].([]any)
+			if !ok {
+				continue
+			}
+			for _, n := range nested {
+				nObj, ok := n.(map[string]any)
+				if !ok {
+					continue
+				}
+				if v, ok := nObj[r.readListIDField]; ok && valueToIDString(v) == id {
+					return nObj, nil
+				}
+			}
+			continue
+		}
 		v, ok := obj[r.readListIDField]
 		if !ok {
 			continue

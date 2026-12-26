@@ -112,24 +112,26 @@ func keyResultSchema(_ context.Context) schema.Schema {
 
 // --- task_time (tracked time interval on a task) ---
 // POST /v2/task/{task_id}/time (create)
+// GET  /v2/task/{task_id}/time (read — traverses data[].intervals[])
 // PUT  /v2/task/{task_id}/time/{interval_id} (update)
 // DELETE /v2/task/{task_id}/time/{interval_id} (delete)
-// The GET response nests intervals inside data[].intervals[], which the
-// generic list reader cannot traverse. Read returns state as-is; drift
-// is detected on the next plan when the task is refreshed.
 // newTaskTimeResource returns a resource instance for managing tracked task time intervals.
 func newTaskTimeResource() resource.Resource {
 	return &genericResource{
-		name:             "task_time",
-		createPath:       "/v2/task/{task_id}/time",
-		readPath:         "/v2/task/{task_id}/time",
-		updatePath:       "/v2/task/{task_id}/time/{interval_id}",
-		deletePath:       "/v2/task/{task_id}/time/{interval_id}",
-		updateMethod:     "put",
-		createBodyFields: []string{"start", "end", "time"},
-		updateBodyFields: []string{"start", "end", "time"},
-		idField:          "interval_id",
-		schemaFunc:       taskTimeSchema,
+		name:                "task_time",
+		createPath:          "/v2/task/{task_id}/time",
+		readPath:            "/v2/task/{task_id}/time",
+		updatePath:          "/v2/task/{task_id}/time/{interval_id}",
+		deletePath:          "/v2/task/{task_id}/time/{interval_id}",
+		updateMethod:        "put",
+		createBodyFields:    []string{"start", "end", "time"},
+		updateBodyFields:    []string{"start", "end", "time"},
+		idField:             "interval_id",
+		readFromList:        true,
+		readListRoot:        "data",
+		readListNestedField: "intervals",
+		readListIDField:     "id",
+		schemaFunc:          taskTimeSchema,
 	}
 }
 

@@ -38,9 +38,10 @@ type genericResource struct {
 	// readFromList is set when the API has no single-GET endpoint. The resource
 	// reads the collection at readPath and filters the item whose
 	// readListIDField equals the resource ID.
-	readFromList    bool
-	readListRoot    string
-	readListIDField string
+	readFromList        bool
+	readListRoot        string
+	readListNestedField string
+	readListIDField     string
 	// createResponseRoot is the JSON key that wraps the created object in the
 	// response (e.g. "view", "key_result"). Empty means the object is top-level.
 	createResponseRoot string
