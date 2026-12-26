@@ -54,18 +54,15 @@ func (r *chatChannelResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	ch, ok := res.(*clickupv3.ChatPublicApiChatChannelsControllerCreateChatChannel201Response)
-	if !ok {
-		if ch200, ok2 := res.(*clickupv3.ChatPublicApiChatChannelsControllerCreateChatChannel200Response); ok2 {
-			ch.Data = ch200.Data
-		} else {
-			resp.Diagnostics.AddError("Create Chat Channel Error", fmt.Sprintf("unexpected response type %T", res))
-			return
-		}
+	switch v := res.(type) {
+	case *clickupv3.ChatPublicApiChatChannelsControllerCreateChatChannel201Response:
+		r.applyChannelToModel(&plan, v.Data)
+		resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	case *clickupv3.ChatPublicApiErrorResponseStatusCode:
+		resp.Diagnostics.AddError("ClickUp V3 API Error", formatChatAPIError(v.StatusCode, v.Response))
+	default:
+		resp.Diagnostics.AddError("Create Chat Channel Error", fmt.Sprintf("unexpected response type %T", res))
 	}
-
-	r.applyChannelToModel(&plan, ch.Data)
-	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
 // Read refreshes the chat channel state from the ClickUp V3 API.
@@ -100,12 +97,15 @@ func (r *chatChannelResource) Read(ctx context.Context, req resource.ReadRequest
 	case *clickupv3.ChatPublicApiChatChannelsControllerGetChatChannel200Response:
 		r.applyChannelToModel(&state, v.Data)
 		resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+	case *clickupv3.ChatPublicApiErrorResponse:
+		resp.State.RemoveResource(ctx)
+		return
 	case *clickupv3.ChatPublicApiErrorResponseStatusCode:
 		if v.StatusCode == http.StatusNotFound {
 			resp.State.RemoveResource(ctx)
 			return
 		}
-		resp.Diagnostics.AddError("ClickUp V3 API Error", fmt.Sprintf("status %d: %s", v.StatusCode, v.Response.Message))
+		resp.Diagnostics.AddError("ClickUp V3 API Error", formatChatAPIError(v.StatusCode, v.Response))
 	default:
 		resp.Diagnostics.AddError("Read Chat Channel Error", fmt.Sprintf("unexpected response type %T", res))
 	}
@@ -163,8 +163,12 @@ func (r *chatChannelResource) Update(ctx context.Context, req resource.UpdateReq
 	case *clickupv3.ChatPublicApiChatChannelsControllerUpdateChatChannel200Response:
 		r.applyChannelToModel(&plan, v.Data)
 		resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	case *clickupv3.UpdateChatChannelBadRequest:
+		resp.Diagnostics.AddError("ClickUp V3 API Error", formatChatAPIError(http.StatusBadRequest, clickupv3.ChatPublicApiErrorResponse(*v)))
+	case *clickupv3.UpdateChatChannelNotFound:
+		resp.Diagnostics.AddError("ClickUp V3 API Error", formatChatAPIError(http.StatusNotFound, clickupv3.ChatPublicApiErrorResponse(*v)))
 	case *clickupv3.ChatPublicApiErrorResponseStatusCode:
-		resp.Diagnostics.AddError("ClickUp V3 API Error", fmt.Sprintf("status %d: %s", v.StatusCode, v.Response.Message))
+		resp.Diagnostics.AddError("ClickUp V3 API Error", formatChatAPIError(v.StatusCode, v.Response))
 	default:
 		resp.Diagnostics.AddError("Update Chat Channel Error", fmt.Sprintf("unexpected response type %T", res))
 	}
@@ -198,13 +202,18 @@ func (r *chatChannelResource) Delete(ctx context.Context, req resource.DeleteReq
 		return
 	}
 
-	if v, ok := res.(*clickupv3.ChatPublicApiErrorResponseStatusCode); ok {
+	switch v := res.(type) {
+	case *clickupv3.DeleteChatChannelNoContentApplicationJSON, *clickupv3.ChatPublicApiErrorResponse:
+		return
+	case *clickupv3.ChatPublicApiErrorResponseStatusCode:
 		if v.StatusCode == http.StatusNotFound {
 			return
 		}
 		resp.Diagnostics.AddError("ClickUp V3 API Error",
-			fmt.Sprintf("delete chat channel failed with status %d", v.StatusCode))
+			"delete chat channel failed: "+formatChatAPIError(v.StatusCode, v.Response))
 		return
+	default:
+		resp.Diagnostics.AddError("Delete Chat Channel Error", fmt.Sprintf("unexpected response type %T", res))
 	}
 }
 
@@ -219,4 +228,11 @@ func (r *chatChannelResource) ImportState(ctx context.Context, req resource.Impo
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("workspace_id"), parts[0])...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("channel_id"), parts[1])...)
+}
+
+func formatChatAPIError(statusCode int, e clickupv3.ChatPublicApiErrorResponse) string {
+	if !e.TraceID.IsNull() && e.TraceID.Value != "" {
+		return fmt.Sprintf("status %d: %s (trace_id: %s)", statusCode, e.Message, e.TraceID.Value)
+	}
+	return fmt.Sprintf("status %d: %s", statusCode, e.Message)
 }
