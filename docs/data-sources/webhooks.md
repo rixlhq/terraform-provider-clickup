@@ -41,7 +41,7 @@ Read-Only:
 - `health` (Attributes) (see [below for nested schema](#nestedatt--webhooks--health))
 - `id` (String)
 - `list_id` (String)
-- `secret` (String)
+- `secret` (String, Sensitive)
 - `space_id` (String)
 - `task_id` (String)
 - `team_id` (Number)

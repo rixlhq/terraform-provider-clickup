@@ -25,13 +25,15 @@ resource "clickup_comment_reply" "ack" {
 
 ### Required
 
-- `comment_text` (String)
 - `parent_comment_id` (String)
 
 ### Optional
 
 - `assignee` (Number)
+- `comment_markdown` (String) The Markdown content of the reply, converted to rich text formatting. Provide either `comment_text` or `comment_markdown`, not both. Changing this recreates the reply.
+- `comment_text` (String) The plain-text content of the reply. Provide either `comment_text` or `comment_markdown`, not both.
 - `group_assignee` (Number)
+- `notify_all` (Boolean)
 - `resolved` (Boolean)
 
 ### Read-Only

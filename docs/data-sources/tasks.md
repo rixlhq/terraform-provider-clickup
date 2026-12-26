@@ -225,7 +225,7 @@ Read-Only:
 - `public_fields` (List of String)
 - `public_share_expires_on` (String)
 - `seo_optimized` (Boolean)
-- `token` (String)
+- `token` (String, Sensitive)
 
 
 <a id="nestedatt--tasks--space"></a>
