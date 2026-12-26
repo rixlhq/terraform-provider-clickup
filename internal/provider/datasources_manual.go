@@ -24,7 +24,7 @@ var manualDataSourceFactories = []func() datasource.DataSource{
 		rawQueryParam{name: "custom_task_ids"},
 		rawQueryParam{name: "team_id"},
 	),
-	newRawJSONDataSource("bulk_time_in_status", "/v2/task/bulk_time_in_status", nil,
+	newRawJSONDataSource("bulk_time_in_status", "/v2/task/bulk_time_in_status/task_ids", nil,
 		rawQueryParam{name: "task_ids", list: true, required: true, brackets: false},
 		rawQueryParam{name: "custom_task_ids"},
 		rawQueryParam{name: "team_id"},

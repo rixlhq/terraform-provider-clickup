@@ -53,9 +53,8 @@ func (d *rawJSONDataSource) Metadata(_ context.Context, req datasource.MetadataR
 	resp.TypeName = req.ProviderTypeName + "_" + d.name
 }
 
-// Schema defines the dynamic schema based on path and query parameters.
-// Schema defines the dynamic schema based on path and query parameters.
-func (d *rawJSONDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+// buildSchema constructs the dynamic schema based on path and query parameters.
+func (d *rawJSONDataSource) buildSchema() datasource_schema.Schema {
 	attrs := make(map[string]datasource_schema.Attribute, len(d.params)+len(d.queryParams)+1)
 	for _, p := range d.params {
 		attrs[p] = datasource_schema.StringAttribute{
@@ -83,10 +82,15 @@ func (d *rawJSONDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 		Computed:            true,
 		MarkdownDescription: "The raw JSON response from the ClickUp API. Use jsondecode() to parse it.",
 	}
-	d.schema = datasource_schema.Schema{
+	return datasource_schema.Schema{
 		MarkdownDescription: dataSourceDescription(d.name),
 		Attributes:          attrs,
 	}
+}
+
+// Schema defines the dynamic schema based on path and query parameters.
+func (d *rawJSONDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+	d.schema = d.buildSchema()
 	resp.Schema = d.schema
 }
 
@@ -126,7 +130,12 @@ func (d *rawJSONDataSource) Read(ctx context.Context, req datasource.ReadRequest
 		return
 	}
 
-	tfType := d.schema.Type().TerraformType(ctx)
+	s := d.schema
+	if s.Attributes == nil {
+		s = d.buildSchema()
+		d.schema = s
+	}
+	tfType := s.Type().TerraformType(ctx)
 	objType, ok := tfType.(tftypes.Object)
 	if !ok {
 		resp.Diagnostics.AddError("Schema Error", "raw JSON data source schema is not an object")
