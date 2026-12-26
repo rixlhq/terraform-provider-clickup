@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.4.0](https://github.com/rixlhq/terraform-provider-clickup/compare/v1.3.0...v1.4.0) (2026-12-26)
+
+
+### Features
+
+* fix PR [#55](https://github.com/rixlhq/terraform-provider-clickup/issues/55) parity gaps and add auto-discovered OpenAPI parity suites ([3c464ef](https://github.com/rixlhq/terraform-provider-clickup/commit/3c464ef57c0c278bb46fecfce380fdad685456d9))
+* **tools:** add pure-Go auditcoverage CLI with exact V2 and V3 matching ([014eb00](https://github.com/rixlhq/terraform-provider-clickup/commit/014eb00be429cd53735d1493d57b970a0e687b47))
+* **tools:** add pure-Go codegen CLIs replacing Python scripts ([a0364a1](https://github.com/rixlhq/terraform-provider-clickup/commit/a0364a179b51705e37f3ef6f1d1e15f805d7033a))
+
+
+### Bug Fixes
+
+* **audit-logs:** validate applicability enum values ([5844211](https://github.com/rixlhq/terraform-provider-clickup/commit/5844211eaf38aaca317816240ca1792e84d6f058))
+* **bulk-time-in-status:** use task_ids path and ensure raw data source schema is initialized on Read ([28cf7db](https://github.com/rixlhq/terraform-provider-clickup/commit/28cf7db1a38510dccd015e9d023de723f351fdf1))
+* **checklist-item:** add skipRead to avoid bogus GET requests ([f079ace](https://github.com/rixlhq/terraform-provider-clickup/commit/f079ace99189fc64fb13aa47cccecdf70d5ac124))
+* **codegen:** mark generated secrets sensitive and add view UseStateForUnknown ([108f481](https://github.com/rixlhq/terraform-provider-clickup/commit/108f4812057df9d9dfe3cde41c129dd383f06724))
+* **comments:** add missing request-body fields and clean parity allowlist ([ab88a17](https://github.com/rixlhq/terraform-provider-clickup/commit/ab88a17e6336478963d9d4abf43dd21cecfbf17a))
+* **comments:** support assignee updates and preserve comment_id state ([6d659cb](https://github.com/rixlhq/terraform-provider-clickup/commit/6d659cb3ef8203d5ec98178456423e50e575f3fd))
+* **folder:** move folder via /position on parent_folder_id change and clear when unnested ([9e49273](https://github.com/rixlhq/terraform-provider-clickup/commit/9e49273a10b405410c64e7605886ff66b5dc4600))
+* **provider:** fix remaining update/collection bugs and test all 33 resources ([d4742de](https://github.com/rixlhq/terraform-provider-clickup/commit/d4742deb15887cea09c039a610b9456d87348e0b))
+* **provider:** require replace on create-only key_result and chat_channel fields ([6a8e840](https://github.com/rixlhq/terraform-provider-clickup/commit/6a8e840dd50dd842578eaf1baa7dc9d72c5930be))
+* **provider:** require replace on space_tag.space_id and user_group.team_id ([fde423b](https://github.com/rixlhq/terraform-provider-clickup/commit/fde423b18561cb198b1e0705405a1802828e2974))
+* **provider:** resolve nested unknown values inside collections ([05b993a](https://github.com/rixlhq/terraform-provider-clickup/commit/05b993a971cb0f016e6dbe90d9136056b5c8f19e))
+* **task-time:** support nested interval lookup in GET /v2/task/{task_id}/time ([b3e7f02](https://github.com/rixlhq/terraform-provider-clickup/commit/b3e7f024e34e8c2aa589b002136de7a2b69ea21c))
+* **team-access:** implement Read, email-matched ID extraction, and optional username update ([a146630](https://github.com/rixlhq/terraform-provider-clickup/commit/a146630dd037ade35f7f325d67e60d2a32189a55))
+
 ## [1.3.0](https://github.com/rixlhq/terraform-provider-clickup/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 
