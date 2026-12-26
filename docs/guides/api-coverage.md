@@ -46,12 +46,13 @@ python3 tools/audit_coverage.py ClickUp_PUBLIC_API_V2.prepared.json generator_co
 
 | Provider object | Type | Endpoint(s) |
 | :--- | :--- | :--- |
-| `clickup_folder` | Resource | `POST /v2/space/{space_id}/folder`, `GET`/`PUT`/`DELETE /v2/folder/{folder_id}` |
+| `clickup_folder` | Resource | `POST /v2/space/{space_id}/folder`, `GET`/`PUT`/`DELETE /v2/folder/{folder_id}`, `PUT /v2/folder/{folder_id}/position` |
 | `clickup_list` | Resource | `POST /v2/folder/{folder_id}/list`, `GET`/`PUT`/`DELETE /v2/list/{list_id}` |
 | `clickup_folderless_list` | Resource | `POST /v2/space/{space_id}/list`, `GET`/`PUT`/`DELETE /v2/list/{list_id}` |
 | `clickup_list_task` | Resource | `POST`/`DELETE /v2/list/{list_id}/task/{task_id}` |
 | `clickup_folder` | Data source | `GET /v2/folder/{folder_id}` |
 | `clickup_folders` | Data source | `GET /v2/space/{space_id}/folder` |
+| `clickup_folder_available_fields` | Data source | `GET /v2/folder/{folder_id}/field` |
 | `clickup_folder_templates` | Data source | `GET /v2/team/{team_id}/folder_template` |
 | `clickup_folderless_lists` | Data source | `GET /v2/space/{space_id}/list` |
 | `clickup_list` | Data source | `GET /v2/list/{list_id}` |
@@ -133,7 +134,7 @@ python3 tools/audit_coverage.py ClickUp_PUBLIC_API_V2.prepared.json generator_co
 | `clickup_time_entry_tags` | Data source | `GET /v2/team/{team_id}/time_entries/tags` |
 | `clickup_time_entry_history` | Data source | `GET /v2/team/{team_id}/time_entries/{timer_id}/history` |
 | `clickup_tracked_time` | Data source | `GET /v2/task/{task_id}/time` |
-| `clickup_bulk_time_in_status` | Data source | `GET /v2/task/bulk_time_in_status` |
+| `clickup_bulk_time_in_status` | Data source | `GET /v2/task/bulk_time_in_status/task_ids` |
 | `clickup_task_time_in_status` | Data source | `GET /v2/task/{task_id}/time_in_status` |
 
 ## Access & Governance
