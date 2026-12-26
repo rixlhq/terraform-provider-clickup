@@ -84,12 +84,16 @@ func (r *chatChannelResource) Schema(_ context.Context, _ resource.SchemaRequest
 				MarkdownDescription: "Timestamp of when the channel was created.",
 				Computed:            true,
 			},
+			"room_updated_at": schema.StringAttribute{
+				MarkdownDescription: "Timestamp of the last channel metadata update.",
+				Computed:            true,
+			},
 			"archived": schema.BoolAttribute{
 				MarkdownDescription: "Whether the channel is archived.",
 				Computed:            true,
 			},
 			"type": schema.StringAttribute{
-				MarkdownDescription: "The type of the channel (CHANNEL, DM, GROUP_DM).",
+				MarkdownDescription: "The type of the channel (`CHANNEL`, `DM`, `GROUP_DM`, `ASK_AI`).",
 				Computed:            true,
 			},
 		},
@@ -110,17 +114,18 @@ func (r *chatChannelResource) Configure(_ context.Context, req resource.Configur
 }
 
 type chatChannelModel struct {
-	WorkspaceID types.String   `tfsdk:"workspace_id"`
-	ChannelID   types.String   `tfsdk:"channel_id"`
-	Name        types.String   `tfsdk:"name"`
-	Description types.String   `tfsdk:"description"`
-	Topic       types.String   `tfsdk:"topic"`
-	Visibility  types.String   `tfsdk:"visibility"`
-	UserIDs     []types.String `tfsdk:"user_ids"`
-	Creator     types.String   `tfsdk:"creator"`
-	CreatedAt   types.String   `tfsdk:"created_at"`
-	Archived    types.Bool     `tfsdk:"archived"`
-	Type        types.String   `tfsdk:"type"`
+	WorkspaceID   types.String   `tfsdk:"workspace_id"`
+	ChannelID     types.String   `tfsdk:"channel_id"`
+	Name          types.String   `tfsdk:"name"`
+	Description   types.String   `tfsdk:"description"`
+	Topic         types.String   `tfsdk:"topic"`
+	Visibility    types.String   `tfsdk:"visibility"`
+	UserIDs       []types.String `tfsdk:"user_ids"`
+	Creator       types.String   `tfsdk:"creator"`
+	CreatedAt     types.String   `tfsdk:"created_at"`
+	RoomUpdatedAt types.String   `tfsdk:"room_updated_at"`
+	Archived      types.Bool     `tfsdk:"archived"`
+	Type          types.String   `tfsdk:"type"`
 }
 
 // applyChannelToModel copies OpenAPI chat channel fields into the Terraform model.
@@ -140,6 +145,11 @@ func (r *chatChannelResource) applyChannelToModel(m *chatChannelModel, ch clicku
 	m.Visibility = types.StringValue(string(ch.Visibility))
 	m.Creator = types.StringValue(ch.Creator)
 	m.CreatedAt = types.StringValue(ch.CreatedAt)
+	if ch.RoomUpdatedAt.IsSet() {
+		m.RoomUpdatedAt = types.StringValue(ch.RoomUpdatedAt.Value)
+	} else {
+		m.RoomUpdatedAt = types.StringNull()
+	}
 	m.Archived = types.BoolValue(ch.Archived)
 	m.Type = types.StringValue(string(ch.Type))
 }

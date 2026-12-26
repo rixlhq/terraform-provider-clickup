@@ -219,7 +219,7 @@ type CreateChatReactionParams struct {
 	// The ID of the Workspace.
 	WorkspaceID CommentPublicApiChatMessagesControllerCreateChatReactionWorkspaceIdPath
 	// The ID of the specified message.
-	MessageID string
+	MessageID CommentPublicApiChatMessagesControllerCreateChatReactionMessageIdPath
 }
 
 func unpackCreateChatReactionParams(packed middleware.Parameters) (params CreateChatReactionParams) {
@@ -235,7 +235,7 @@ func unpackCreateChatReactionParams(packed middleware.Parameters) (params Create
 			Name: "message_id",
 			In:   "path",
 		}
-		params.MessageID = packed[key].(string)
+		params.MessageID = packed[key].(CommentPublicApiChatMessagesControllerCreateChatReactionMessageIdPath)
 	}
 	return params
 }
@@ -312,17 +312,24 @@ func decodeCreateChatReactionParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMessageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.MessageID = c
+				params.MessageID = CommentPublicApiChatMessagesControllerCreateChatReactionMessageIdPath(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -572,8 +579,8 @@ func decodeCreateLocationChatChannelParams(args [1]string, argsEscaped bool, r *
 type CreatePagePublicParams struct {
 	// The ID of the Workspace.
 	WorkspaceID PublicDocsCreatePagePublicWorkspaceIdPath
-	// The ID of the doc.
-	DocID string
+	// The ID of the Doc.
+	DocID PublicDocsCreatePagePublicDocIdPath
 }
 
 func unpackCreatePagePublicParams(packed middleware.Parameters) (params CreatePagePublicParams) {
@@ -589,7 +596,7 @@ func unpackCreatePagePublicParams(packed middleware.Parameters) (params CreatePa
 			Name: "doc_id",
 			In:   "path",
 		}
-		params.DocID = packed[key].(string)
+		params.DocID = packed[key].(PublicDocsCreatePagePublicDocIdPath)
 	}
 	return params
 }
@@ -674,17 +681,24 @@ func decodeCreatePagePublicParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotDocIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDocIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.DocID = c
+				params.DocID = PublicDocsCreatePagePublicDocIdPath(paramsDotDocIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -708,7 +722,7 @@ type CreateReplyMessageParams struct {
 	// The ID of the Workspace.
 	WorkspaceID CommentPublicApiChatMessagesControllerCreateReplyMessageWorkspaceIdPath
 	// The ID of the specified message.
-	MessageID string
+	MessageID CommentPublicApiChatMessagesControllerCreateReplyMessageMessageIdPath
 }
 
 func unpackCreateReplyMessageParams(packed middleware.Parameters) (params CreateReplyMessageParams) {
@@ -724,7 +738,7 @@ func unpackCreateReplyMessageParams(packed middleware.Parameters) (params Create
 			Name: "message_id",
 			In:   "path",
 		}
-		params.MessageID = packed[key].(string)
+		params.MessageID = packed[key].(CommentPublicApiChatMessagesControllerCreateReplyMessageMessageIdPath)
 	}
 	return params
 }
@@ -801,17 +815,24 @@ func decodeCreateReplyMessageParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMessageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.MessageID = c
+				params.MessageID = CommentPublicApiChatMessagesControllerCreateReplyMessageMessageIdPath(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -823,6 +844,340 @@ func decodeCreateReplyMessageParams(args [2]string, argsEscaped bool, r *http.Re
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "message_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// CreateScheduledChatMessageParams is parameters of createScheduledChatMessage operation.
+type CreateScheduledChatMessageParams struct {
+	// The ID of the Workspace.
+	WorkspaceID CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessageWorkspaceIdPath
+	// The ID of the Channel where the messages live.
+	ChannelID string
+}
+
+func unpackCreateScheduledChatMessageParams(packed middleware.Parameters) (params CreateScheduledChatMessageParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessageWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "channel_id",
+			In:   "path",
+		}
+		params.ChannelID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeCreateScheduledChatMessageParams(args [2]string, argsEscaped bool, r *http.Request) (params CreateScheduledChatMessageParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = CommentPublicApiChatScheduledMessagesControllerCreateScheduledChatMessageWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: channel_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "channel_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ChannelID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "channel_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// CreateSkillParams is parameters of createSkill operation.
+type CreateSkillParams struct {
+	// The ID of the Workspace.
+	WorkspaceID AiCreateSkillWorkspaceIdPath
+}
+
+func unpackCreateSkillParams(packed middleware.Parameters) (params CreateSkillParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(AiCreateSkillWorkspaceIdPath)
+	}
+	return params
+}
+
+func decodeCreateSkillParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateSkillParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = AiCreateSkillWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteAttachmentParams is parameters of deleteAttachment operation.
+type DeleteAttachmentParams struct {
+	// The ID of the Workspace.
+	WorkspaceID AttachmentsPublicApiAttachmentsControllerDeleteAttachmentWorkspaceIdPath
+	// The ID of the attachment.
+	AttachmentID AttachmentsPublicApiAttachmentsControllerDeleteAttachmentAttachmentIdPath
+}
+
+func unpackDeleteAttachmentParams(packed middleware.Parameters) (params DeleteAttachmentParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(AttachmentsPublicApiAttachmentsControllerDeleteAttachmentWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "attachment_id",
+			In:   "path",
+		}
+		params.AttachmentID = packed[key].(AttachmentsPublicApiAttachmentsControllerDeleteAttachmentAttachmentIdPath)
+	}
+	return params
+}
+
+func decodeDeleteAttachmentParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteAttachmentParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = AttachmentsPublicApiAttachmentsControllerDeleteAttachmentWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: attachment_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "attachment_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotAttachmentIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotAttachmentIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.AttachmentID = AttachmentsPublicApiAttachmentsControllerDeleteAttachmentAttachmentIdPath(paramsDotAttachmentIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "attachment_id",
 			In:   "path",
 			Err:  err,
 		}
@@ -962,7 +1317,7 @@ type DeleteChatMessageParams struct {
 	// The ID of the Workspace.
 	WorkspaceID CommentPublicApiChatMessagesControllerDeleteChatMessageWorkspaceIdPath
 	// The ID of the specified message.
-	MessageID string
+	MessageID CommentPublicApiChatMessagesControllerDeleteChatMessageMessageIdPath
 }
 
 func unpackDeleteChatMessageParams(packed middleware.Parameters) (params DeleteChatMessageParams) {
@@ -978,7 +1333,7 @@ func unpackDeleteChatMessageParams(packed middleware.Parameters) (params DeleteC
 			Name: "message_id",
 			In:   "path",
 		}
-		params.MessageID = packed[key].(string)
+		params.MessageID = packed[key].(CommentPublicApiChatMessagesControllerDeleteChatMessageMessageIdPath)
 	}
 	return params
 }
@@ -1055,17 +1410,24 @@ func decodeDeleteChatMessageParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMessageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.MessageID = c
+				params.MessageID = CommentPublicApiChatMessagesControllerDeleteChatMessageMessageIdPath(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -1089,7 +1451,7 @@ type DeleteChatReactionParams struct {
 	// The ID of the Workspace.
 	WorkspaceID CommentPublicApiChatMessagesControllerDeleteChatReactionWorkspaceIdPath
 	// The ID of the specified message.
-	MessageID string
+	MessageID CommentPublicApiChatMessagesControllerDeleteChatReactionMessageIdPath
 	// The name of the reaction to be deleted.
 	Reaction string
 }
@@ -1107,7 +1469,7 @@ func unpackDeleteChatReactionParams(packed middleware.Parameters) (params Delete
 			Name: "message_id",
 			In:   "path",
 		}
-		params.MessageID = packed[key].(string)
+		params.MessageID = packed[key].(CommentPublicApiChatMessagesControllerDeleteChatReactionMessageIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1191,17 +1553,24 @@ func decodeDeleteChatReactionParams(args [3]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMessageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.MessageID = c
+				params.MessageID = CommentPublicApiChatMessagesControllerDeleteChatReactionMessageIdPath(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -1265,14 +1634,485 @@ func decodeDeleteChatReactionParams(args [3]string, argsEscaped bool, r *http.Re
 	return params, nil
 }
 
+// DeletePagePublicParams is parameters of deletePagePublic operation.
+type DeletePagePublicParams struct {
+	// The ID of the Workspace.
+	WorkspaceID PublicDocsDeletePagePublicWorkspaceIdPath
+	// The ID of the Doc.
+	DocID PublicDocsDeletePagePublicDocIdPath
+	// The ID of the Page. The Page must belong to the Doc named by `docId`.
+	PageID PublicDocsDeletePagePublicPageIdPath
+}
+
+func unpackDeletePagePublicParams(packed middleware.Parameters) (params DeletePagePublicParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(PublicDocsDeletePagePublicWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "doc_id",
+			In:   "path",
+		}
+		params.DocID = packed[key].(PublicDocsDeletePagePublicDocIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "page_id",
+			In:   "path",
+		}
+		params.PageID = packed[key].(PublicDocsDeletePagePublicPageIdPath)
+	}
+	return params
+}
+
+func decodeDeletePagePublicParams(args [3]string, argsEscaped bool, r *http.Request) (params DeletePagePublicParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal float64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToFloat64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = PublicDocsDeletePagePublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: doc_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "doc_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotDocIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDocIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.DocID = PublicDocsDeletePagePublicDocIdPath(paramsDotDocIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "doc_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: page_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "page_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotPageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageID = PublicDocsDeletePagePublicPageIdPath(paramsDotPageIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteScheduledChatMessageParams is parameters of deleteScheduledChatMessage operation.
+type DeleteScheduledChatMessageParams struct {
+	// The ID of the Workspace.
+	WorkspaceID CommentPublicApiChatScheduledMessagesControllerDeleteScheduledChatMessageWorkspaceIdPath
+	// The ID of the scheduled message.
+	ScheduledMessageID CommentPublicApiChatScheduledMessagesControllerDeleteScheduledChatMessageScheduledMessageIdPath
+}
+
+func unpackDeleteScheduledChatMessageParams(packed middleware.Parameters) (params DeleteScheduledChatMessageParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(CommentPublicApiChatScheduledMessagesControllerDeleteScheduledChatMessageWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "scheduled_message_id",
+			In:   "path",
+		}
+		params.ScheduledMessageID = packed[key].(CommentPublicApiChatScheduledMessagesControllerDeleteScheduledChatMessageScheduledMessageIdPath)
+	}
+	return params
+}
+
+func decodeDeleteScheduledChatMessageParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteScheduledChatMessageParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = CommentPublicApiChatScheduledMessagesControllerDeleteScheduledChatMessageWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: scheduled_message_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "scheduled_message_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotScheduledMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotScheduledMessageIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ScheduledMessageID = CommentPublicApiChatScheduledMessagesControllerDeleteScheduledChatMessageScheduledMessageIdPath(paramsDotScheduledMessageIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "scheduled_message_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// DeleteSkillParams is parameters of deleteSkill operation.
+type DeleteSkillParams struct {
+	// The ID of the Workspace.
+	WorkspaceID AiDeleteSkillWorkspaceIdPath
+	// The ID of the Skill.
+	SkillID AiDeleteSkillSkillIdPath
+}
+
+func unpackDeleteSkillParams(packed middleware.Parameters) (params DeleteSkillParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(AiDeleteSkillWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "skill_id",
+			In:   "path",
+		}
+		params.SkillID = packed[key].(AiDeleteSkillSkillIdPath)
+	}
+	return params
+}
+
+func decodeDeleteSkillParams(args [2]string, argsEscaped bool, r *http.Request) (params DeleteSkillParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = AiDeleteSkillWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: skill_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "skill_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotSkillIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSkillIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.SkillID = AiDeleteSkillSkillIdPath(paramsDotSkillIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "skill_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // EditPagePublicParams is parameters of editPagePublic operation.
 type EditPagePublicParams struct {
 	// The ID of the Workspace.
 	WorkspaceID PublicDocsEditPagePublicWorkspaceIdPath
-	// The ID of the doc.
-	DocID string
-	// The ID of the page.
-	PageID string
+	// The ID of the Doc.
+	DocID PublicDocsEditPagePublicDocIdPath
+	// The ID of the Page. The Page must belong to the Doc named by `docId`.
+	PageID PublicDocsEditPagePublicPageIdPath
 }
 
 func unpackEditPagePublicParams(packed middleware.Parameters) (params EditPagePublicParams) {
@@ -1288,14 +2128,14 @@ func unpackEditPagePublicParams(packed middleware.Parameters) (params EditPagePu
 			Name: "doc_id",
 			In:   "path",
 		}
-		params.DocID = packed[key].(string)
+		params.DocID = packed[key].(PublicDocsEditPagePublicDocIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "page_id",
 			In:   "path",
 		}
-		params.PageID = packed[key].(string)
+		params.PageID = packed[key].(PublicDocsEditPagePublicPageIdPath)
 	}
 	return params
 }
@@ -1380,17 +2220,24 @@ func decodeEditPagePublicParams(args [3]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotDocIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDocIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.DocID = c
+				params.DocID = PublicDocsEditPagePublicDocIdPath(paramsDotDocIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -1425,17 +2272,24 @@ func decodeEditPagePublicParams(args [3]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotPageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.PageID = c
+				params.PageID = PublicDocsEditPagePublicPageIdPath(paramsDotPageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -1454,13 +2308,945 @@ func decodeEditPagePublicParams(args [3]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
+// FollowChatChannelParams is parameters of followChatChannel operation.
+type FollowChatChannelParams struct {
+	// The ID of the Workspace.
+	WorkspaceID ChatPublicApiChatChannelsControllerFollowChatChannelWorkspaceIdPath
+	// The ID of the specified Channel.
+	ChannelID string
+	// The ID of the user to add to or remove from the Channel followers.
+	UserID ChatPublicApiChatChannelsControllerFollowChatChannelUserIdPath
+}
+
+func unpackFollowChatChannelParams(packed middleware.Parameters) (params FollowChatChannelParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(ChatPublicApiChatChannelsControllerFollowChatChannelWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "channel_id",
+			In:   "path",
+		}
+		params.ChannelID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "path",
+		}
+		params.UserID = packed[key].(ChatPublicApiChatChannelsControllerFollowChatChannelUserIdPath)
+	}
+	return params
+}
+
+func decodeFollowChatChannelParams(args [3]string, argsEscaped bool, r *http.Request) (params FollowChatChannelParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = ChatPublicApiChatChannelsControllerFollowChatChannelWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: channel_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "channel_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ChannelID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "channel_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: user_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "user_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotUserIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID = ChatPublicApiChatChannelsControllerFollowChatChannelUserIdPath(paramsDotUserIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetAiCreditUsagePublicParams is parameters of getAiCreditUsagePublic operation.
+type GetAiCreditUsagePublicParams struct {
+	// The ID of the Workspace.
+	WorkspaceID string
+	// The calendar month to report, in YYYY-MM format (UTC). Defaults to the current month.
+	Month OptBillingUsageGetAiCreditUsagePublicMonthQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetAiCreditUsagePublicParams(packed middleware.Parameters) (params GetAiCreditUsagePublicParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "month",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Month = v.(OptBillingUsageGetAiCreditUsagePublicMonthQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetAiCreditUsagePublicParams(args [1]string, argsEscaped bool, r *http.Request) (params GetAiCreditUsagePublicParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.WorkspaceID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: month.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "month",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotMonthVal BillingUsageGetAiCreditUsagePublicMonthQuery
+				if err := func() error {
+					var paramsDotMonthValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotMonthValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotMonthVal = BillingUsageGetAiCreditUsagePublicMonthQuery(paramsDotMonthValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Month.SetTo(paramsDotMonthVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Month.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "month",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetAiCreditUsageRowsPublicParams is parameters of getAiCreditUsageRowsPublic operation.
+type GetAiCreditUsageRowsPublicParams struct {
+	// The ID of the Workspace.
+	WorkspaceID string
+	// The calendar month to report, in YYYY-MM format (UTC). Defaults to the current month.
+	Month OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery `json:",omitempty,omitzero"`
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetAiCreditUsageRowsPublicParams(packed middleware.Parameters) (params GetAiCreditUsageRowsPublicParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "month",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Month = v.(OptBillingUsageGetAiCreditUsageRowsPublicMonthQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptBillingUsageGetAiCreditUsageRowsPublicLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetAiCreditUsageRowsPublicParams(args [1]string, argsEscaped bool, r *http.Request) (params GetAiCreditUsageRowsPublicParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.WorkspaceID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: month.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "month",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotMonthVal BillingUsageGetAiCreditUsageRowsPublicMonthQuery
+				if err := func() error {
+					var paramsDotMonthValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotMonthValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotMonthVal = BillingUsageGetAiCreditUsageRowsPublicMonthQuery(paramsDotMonthValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Month.SetTo(paramsDotMonthVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Month.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "month",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(BillingUsageGetAiCreditUsageRowsPublicLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal BillingUsageGetAiCreditUsageRowsPublicLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = BillingUsageGetAiCreditUsageRowsPublicLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetChannelScheduledChatMessagesParams is parameters of getChannelScheduledChatMessages operation.
+type GetChannelScheduledChatMessagesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesWorkspaceIdPath
+	// The ID of the Channel where the messages live.
+	ChannelID string
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery `json:",omitempty,omitzero"`
+	// The format of content field values (Default: text/md).
+	ContentFormat OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetChannelScheduledChatMessagesParams(packed middleware.Parameters) (params GetChannelScheduledChatMessagesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "channel_id",
+			In:   "path",
+		}
+		params.ChannelID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "content_format",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ContentFormat = v.(OptCommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetChannelScheduledChatMessagesParams(args [2]string, argsEscaped bool, r *http.Request) (params GetChannelScheduledChatMessagesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: channel_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "channel_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ChannelID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "channel_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: content_format.
+	{
+		val := CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery("text/md")
+		params.ContentFormat.SetTo(val)
+	}
+	// Decode query: content_format.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "content_format",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotContentFormatVal CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotContentFormatVal = CommentPublicApiChatScheduledMessagesControllerGetChannelScheduledChatMessagesContentFormatQuery(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ContentFormat.SetTo(paramsDotContentFormatVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.ContentFormat.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "content_format",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // GetChatChannelParams is parameters of getChatChannel operation.
 type GetChatChannelParams struct {
 	// The ID of the Workspace.
 	WorkspaceID ChatPublicApiChatChannelsControllerGetChatChannelWorkspaceIdPath
 	// The ID of the specified Channel.
 	ChannelID string
-	// Format of the Channel description (Default: text/md).
+	// The format of content field values (Default: text/md).
 	DescriptionFormat OptChatTextFormat `json:",omitempty,omitzero"`
 }
 
@@ -2171,7 +3957,7 @@ func decodeGetChatChannelMembersParams(args [2]string, argsEscaped bool, r *http
 type GetChatChannelsParams struct {
 	// The ID of the Workspace.
 	WorkspaceID ChatPublicApiChatChannelsControllerGetChatChannelsWorkspaceIdPath
-	// Format of the Channel description (Default: text/md).
+	// The format of content field values (Default: text/md).
 	DescriptionFormat OptChatTextFormat `json:",omitempty,omitzero"`
 	// Used to request the next page of results.
 	Cursor OptString `json:",omitempty,omitzero"`
@@ -2183,7 +3969,12 @@ type GetChatChannelsParams struct {
 	IncludeClosed OptChatPublicApiChatChannelsControllerGetChatChannelsIncludeClosedQuery `json:",omitempty,omitzero"`
 	// Only return Channels with at least one message since the given timestamp.
 	WithMessageSince OptChatPublicApiChatChannelsControllerGetChatChannelsWithMessageSinceQuery `json:",omitempty,omitzero"`
-	// Specify the types of Channels to return from the request.
+	// Specify the types of Channels to return from the request. Supported values are `CHANNEL`, `DM` (a
+	// direct message between two people, or a person and themself) and `GROUP_DM` (a direct message among
+	// three or more people), and they are case-sensitive. To request several types, repeat the parameter
+	// (`channel_types=CHANNEL&channel_types=DM`) or use the bracket form
+	// (`channel_types[]=CHANNEL&channel_types[]=DM`). A comma-separated list such as
+	// `channel_types=CHANNEL,DM` is not supported and returns a 400 error.
 	ChannelTypes ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQuery
 }
 
@@ -2659,20 +4450,44 @@ func decodeGetChatChannelsParams(args [1]string, argsEscaped bool, r *http.Reque
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotChannelTypesVal any
+				var paramsDotChannelTypesVal []ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem
 				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-					paramsDotChannelTypesVal = val
-					return nil
+					paramsDotChannelTypesVal = nil
+					return d.DecodeArray(func(d uri.Decoder) error {
+						var paramsDotChannelTypesValVal ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							paramsDotChannelTypesValVal = ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem(c)
+							return nil
+						}(); err != nil {
+							return err
+						}
+						paramsDotChannelTypesVal = append(paramsDotChannelTypesVal, paramsDotChannelTypesValVal)
+						return nil
+					})
 				}(); err != nil {
 					return err
 				}
 				params.ChannelTypes = ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQuery(paramsDotChannelTypesVal)
 				return nil
 			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ChannelTypes.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
 				return err
 			}
 		}
@@ -2692,7 +4507,7 @@ type GetChatMessageReactionsParams struct {
 	// The ID of the Workspace.
 	WorkspaceID CommentPublicApiChatMessagesControllerGetChatMessageReactionsWorkspaceIdPath
 	// The ID of the specified message.
-	MessageID string
+	MessageID CommentPublicApiChatMessagesControllerGetChatMessageReactionsMessageIdPath
 	// The cursor to use to fetch the next page of results.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// The maximum number of results to fetch for this page.
@@ -2712,7 +4527,7 @@ func unpackGetChatMessageReactionsParams(packed middleware.Parameters) (params G
 			Name: "message_id",
 			In:   "path",
 		}
-		params.MessageID = packed[key].(string)
+		params.MessageID = packed[key].(CommentPublicApiChatMessagesControllerGetChatMessageReactionsMessageIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -2808,17 +4623,24 @@ func decodeGetChatMessageReactionsParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMessageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.MessageID = c
+				params.MessageID = CommentPublicApiChatMessagesControllerGetChatMessageReactionsMessageIdPath(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -2951,12 +4773,12 @@ type GetChatMessageRepliesParams struct {
 	// The ID of the Workspace.
 	WorkspaceID CommentPublicApiChatMessagesControllerGetChatMessageRepliesWorkspaceIdPath
 	// The ID of the specified message.
-	MessageID string
+	MessageID CommentPublicApiChatMessagesControllerGetChatMessageRepliesMessageIdPath
 	// The cursor to use to fetch the next page of results.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// The maximum number of results to fetch for this page.
 	Limit OptCommentPublicApiChatMessagesControllerGetChatMessageRepliesLimitQuery `json:",omitempty,omitzero"`
-	// Format of the message content (Default: text/md).
+	// The format of content field values (Default: text/md).
 	ContentFormat OptCommentPublicApiChatMessagesControllerGetChatMessageRepliesContentFormatQuery `json:",omitempty,omitzero"`
 }
 
@@ -2973,7 +4795,7 @@ func unpackGetChatMessageRepliesParams(packed middleware.Parameters) (params Get
 			Name: "message_id",
 			In:   "path",
 		}
-		params.MessageID = packed[key].(string)
+		params.MessageID = packed[key].(CommentPublicApiChatMessagesControllerGetChatMessageRepliesMessageIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -3078,17 +4900,24 @@ func decodeGetChatMessageRepliesParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMessageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.MessageID = c
+				params.MessageID = CommentPublicApiChatMessagesControllerGetChatMessageRepliesMessageIdPath(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -3282,7 +5111,7 @@ type GetChatMessageTaggedUsersParams struct {
 	// The ID of the Workspace.
 	WorkspaceID CommentPublicApiChatMessagesControllerGetChatMessageTaggedUsersWorkspaceIdPath
 	// The ID of the specified message.
-	MessageID string
+	MessageID CommentPublicApiChatMessagesControllerGetChatMessageTaggedUsersMessageIdPath
 	// The cursor to use to fetch the next page of results.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// The maximum number of results to fetch for this page.
@@ -3302,7 +5131,7 @@ func unpackGetChatMessageTaggedUsersParams(packed middleware.Parameters) (params
 			Name: "message_id",
 			In:   "path",
 		}
-		params.MessageID = packed[key].(string)
+		params.MessageID = packed[key].(CommentPublicApiChatMessagesControllerGetChatMessageTaggedUsersMessageIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -3398,17 +5227,24 @@ func decodeGetChatMessageTaggedUsersParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMessageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.MessageID = c
+				params.MessageID = CommentPublicApiChatMessagesControllerGetChatMessageTaggedUsersMessageIdPath(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -3546,7 +5382,7 @@ type GetChatMessagesParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// The maximum number of results to fetch for this page.
 	Limit OptCommentPublicApiChatMessagesControllerGetChatMessagesLimitQuery `json:",omitempty,omitzero"`
-	// Format of the message content (Default: text/md).
+	// The format of content field values (Default: text/md).
 	ContentFormat OptCommentPublicApiChatMessagesControllerGetChatMessagesContentFormatQuery `json:",omitempty,omitzero"`
 }
 
@@ -3871,11 +5707,13 @@ func decodeGetChatMessagesParams(args [2]string, argsEscaped bool, r *http.Reque
 type GetDocPageListingPublicParams struct {
 	// The ID of the Workspace.
 	WorkspaceID PublicDocsGetDocPageListingPublicWorkspaceIdPath
-	// The ID of the doc.
-	DocID string
-	// The maximum depth to retrieve pages and subpages. Use `-1` to return pages and subpages with no
-	// depth limit.
+	// The ID of the Doc.
+	DocID PublicDocsGetDocPageListingPublicDocIdPath
+	// The maximum depth of pages and subpages to return. Use `-1`, or any negative value, to return pages
+	// and subpages with no depth limit.
 	MaxPageDepth OptPublicDocsGetDocPageListingPublicMaxPageDepthQuery `json:",omitempty,omitzero"`
+	// The ID of a Page. Returns only that Page and its subpages; omit it to return the full Doc tree.
+	TargetPageID OptPublicDocsGetDocPageListingPublicTargetPageIdQuery `json:",omitempty,omitzero"`
 }
 
 func unpackGetDocPageListingPublicParams(packed middleware.Parameters) (params GetDocPageListingPublicParams) {
@@ -3891,7 +5729,7 @@ func unpackGetDocPageListingPublicParams(packed middleware.Parameters) (params G
 			Name: "doc_id",
 			In:   "path",
 		}
-		params.DocID = packed[key].(string)
+		params.DocID = packed[key].(PublicDocsGetDocPageListingPublicDocIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -3900,6 +5738,15 @@ func unpackGetDocPageListingPublicParams(packed middleware.Parameters) (params G
 		}
 		if v, ok := packed[key]; ok {
 			params.MaxPageDepth = v.(OptPublicDocsGetDocPageListingPublicMaxPageDepthQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "target_page_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.TargetPageID = v.(OptPublicDocsGetDocPageListingPublicTargetPageIdQuery)
 		}
 	}
 	return params
@@ -3986,17 +5833,24 @@ func decodeGetDocPageListingPublicParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotDocIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDocIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.DocID = c
+				params.DocID = PublicDocsGetDocPageListingPublicDocIdPath(paramsDotDocIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -4014,7 +5868,7 @@ func decodeGetDocPageListingPublicParams(args [2]string, argsEscaped bool, r *ht
 	}
 	// Set default value for query: max_page_depth.
 	{
-		val := float64(-1)
+		val := int(-1)
 		params.MaxPageDepth.SetTo(PublicDocsGetDocPageListingPublicMaxPageDepthQuery(val))
 	}
 	// Decode query: max_page_depth.
@@ -4029,14 +5883,14 @@ func decodeGetDocPageListingPublicParams(args [2]string, argsEscaped bool, r *ht
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
 				var paramsDotMaxPageDepthVal PublicDocsGetDocPageListingPublicMaxPageDepthQuery
 				if err := func() error {
-					var paramsDotMaxPageDepthValVal float64
+					var paramsDotMaxPageDepthValVal int
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
 							return err
 						}
 
-						c, err := conv.ToFloat64(val)
+						c, err := conv.ToInt(val)
 						if err != nil {
 							return err
 						}
@@ -4056,26 +5910,59 @@ func decodeGetDocPageListingPublicParams(args [2]string, argsEscaped bool, r *ht
 			}); err != nil {
 				return err
 			}
-			if err := func() error {
-				if value, ok := params.MaxPageDepth.Get(); ok {
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "max_page_depth",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: target_page_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "target_page_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotTargetPageIDVal PublicDocsGetDocPageListingPublicTargetPageIdQuery
+				if err := func() error {
+					var paramsDotTargetPageIDValVal string
 					if err := func() error {
-						if err := value.Validate(); err != nil {
+						val, err := d.DecodeValue()
+						if err != nil {
 							return err
 						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotTargetPageIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
+					paramsDotTargetPageIDVal = PublicDocsGetDocPageListingPublicTargetPageIdQuery(paramsDotTargetPageIDValVal)
+					return nil
+				}(); err != nil {
+					return err
 				}
+				params.TargetPageID.SetTo(paramsDotTargetPageIDVal)
 				return nil
-			}(); err != nil {
+			}); err != nil {
 				return err
 			}
 		}
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "max_page_depth",
+			Name: "target_page_id",
 			In:   "query",
 			Err:  err,
 		}
@@ -4087,13 +5974,12 @@ func decodeGetDocPageListingPublicParams(args [2]string, argsEscaped bool, r *ht
 type GetDocPagesPublicParams struct {
 	// The ID of the Workspace.
 	WorkspaceID PublicDocsGetDocPagesPublicWorkspaceIdPath
-	// The ID of the doc.
-	DocID string
-	// The maximum depth to retrieve pages and subpages. Use `-1` to return pages and subpages with no
-	// depth limit.
+	// The ID of the Doc.
+	DocID PublicDocsGetDocPagesPublicDocIdPath
+	// The maximum depth of pages and subpages to return. Use `-1`, or any negative value, to return pages
+	// and subpages with no depth limit.
 	MaxPageDepth OptPublicDocsGetDocPagesPublicMaxPageDepthQuery `json:",omitempty,omitzero"`
-	// The format to return the page content in. For example, `text/md` for markdown or `text/plain` for
-	// plain text.
+	// The format to return the page content in: `text/md` for Markdown or `text/plain` for plain text.
 	ContentFormat OptPublicDocsGetDocPagesPublicContentFormatQuery `json:",omitempty,omitzero"`
 }
 
@@ -4110,7 +5996,7 @@ func unpackGetDocPagesPublicParams(packed middleware.Parameters) (params GetDocP
 			Name: "doc_id",
 			In:   "path",
 		}
-		params.DocID = packed[key].(string)
+		params.DocID = packed[key].(PublicDocsGetDocPagesPublicDocIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -4214,17 +6100,24 @@ func decodeGetDocPagesPublicParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotDocIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDocIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.DocID = c
+				params.DocID = PublicDocsGetDocPagesPublicDocIdPath(paramsDotDocIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -4242,7 +6135,7 @@ func decodeGetDocPagesPublicParams(args [2]string, argsEscaped bool, r *http.Req
 	}
 	// Set default value for query: max_page_depth.
 	{
-		val := float64(-1)
+		val := int(-1)
 		params.MaxPageDepth.SetTo(PublicDocsGetDocPagesPublicMaxPageDepthQuery(val))
 	}
 	// Decode query: max_page_depth.
@@ -4257,14 +6150,14 @@ func decodeGetDocPagesPublicParams(args [2]string, argsEscaped bool, r *http.Req
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
 				var paramsDotMaxPageDepthVal PublicDocsGetDocPagesPublicMaxPageDepthQuery
 				if err := func() error {
-					var paramsDotMaxPageDepthValVal float64
+					var paramsDotMaxPageDepthValVal int
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
 							return err
 						}
 
-						c, err := conv.ToFloat64(val)
+						c, err := conv.ToInt(val)
 						if err != nil {
 							return err
 						}
@@ -4282,21 +6175,6 @@ func decodeGetDocPagesPublicParams(args [2]string, argsEscaped bool, r *http.Req
 				params.MaxPageDepth.SetTo(paramsDotMaxPageDepthVal)
 				return nil
 			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.MaxPageDepth.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
 				return err
 			}
 		}
@@ -4376,8 +6254,8 @@ func decodeGetDocPagesPublicParams(args [2]string, argsEscaped bool, r *http.Req
 type GetDocPublicParams struct {
 	// The ID of the Workspace.
 	WorkspaceID PublicDocsGetDocPublicWorkspaceIdPath
-	// The ID of the doc.
-	DocID string
+	// The ID of the Doc.
+	DocID PublicDocsGetDocPublicDocIdPath
 }
 
 func unpackGetDocPublicParams(packed middleware.Parameters) (params GetDocPublicParams) {
@@ -4393,7 +6271,7 @@ func unpackGetDocPublicParams(packed middleware.Parameters) (params GetDocPublic
 			Name: "doc_id",
 			In:   "path",
 		}
-		params.DocID = packed[key].(string)
+		params.DocID = packed[key].(PublicDocsGetDocPublicDocIdPath)
 	}
 	return params
 }
@@ -4478,17 +6356,24 @@ func decodeGetDocPublicParams(args [2]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotDocIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDocIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.DocID = c
+				params.DocID = PublicDocsGetDocPublicDocIdPath(paramsDotDocIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -4511,12 +6396,11 @@ func decodeGetDocPublicParams(args [2]string, argsEscaped bool, r *http.Request)
 type GetPagePublicParams struct {
 	// The ID of the Workspace.
 	WorkspaceID PublicDocsGetPagePublicWorkspaceIdPath
-	// The ID of the doc.
-	DocID string
-	// The ID of the page.
-	PageID string
-	// The format to return the page content in. For example, `text/md` for markdown or `text/plain` for
-	// plain text.
+	// The ID of the Doc.
+	DocID PublicDocsGetPagePublicDocIdPath
+	// The ID of the Page. The Page must belong to the Doc named by `docId`.
+	PageID PublicDocsGetPagePublicPageIdPath
+	// The format to return the page content in: `text/md` for Markdown or `text/plain` for plain text.
 	ContentFormat OptPublicDocsGetPagePublicContentFormatQuery `json:",omitempty,omitzero"`
 }
 
@@ -4533,14 +6417,14 @@ func unpackGetPagePublicParams(packed middleware.Parameters) (params GetPagePubl
 			Name: "doc_id",
 			In:   "path",
 		}
-		params.DocID = packed[key].(string)
+		params.DocID = packed[key].(PublicDocsGetPagePublicDocIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "page_id",
 			In:   "path",
 		}
-		params.PageID = packed[key].(string)
+		params.PageID = packed[key].(PublicDocsGetPagePublicPageIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -4635,17 +6519,24 @@ func decodeGetPagePublicParams(args [3]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotDocIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDocIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.DocID = c
+				params.DocID = PublicDocsGetPagePublicDocIdPath(paramsDotDocIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -4680,17 +6571,24 @@ func decodeGetPagePublicParams(args [3]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotPageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.PageID = c
+				params.PageID = PublicDocsGetPagePublicPageIdPath(paramsDotPageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -4774,11 +6672,13 @@ func decodeGetPagePublicParams(args [3]string, argsEscaped bool, r *http.Request
 type GetParentEntityAttachmentsParams struct {
 	// The ID of the Workspace.
 	WorkspaceID AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsWorkspaceIdPath
-	// The entity type. Options include `attachments` for tasks and `custom_fields` for a File type Custom
-	// Field.
+	// The type of entity whose attachments to return. Use `tasks` for a task, `custom_fields` for a File
+	// Custom Field, `chat_channels` for a Channel, `comments` for a comment, and `attachments` for an
+	// attachment, to return the files attached to it. The other accepted values are `docs`, `posts`,
+	// `reminders`, `views` and `widgets`.
 	EntityType AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityTypePath
-	// The ID of the task or Custom Field.
-	EntityID string
+	// The ID of the entity of type {entity_type}, such as a task ID or a Custom Field ID.
+	EntityID AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityIdPath
 	// The cursor to use to fetch the next page of results.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// The maximum number of results to fetch for this page.
@@ -4805,7 +6705,7 @@ func unpackGetParentEntityAttachmentsParams(packed middleware.Parameters) (param
 			Name: "entity_id",
 			In:   "path",
 		}
-		params.EntityID = packed[key].(string)
+		params.EntityID = packed[key].(AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -4954,17 +6854,24 @@ func decodeGetParentEntityAttachmentsParams(args [3]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotEntityIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotEntityIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.EntityID = c
+				params.EntityID = AttachmentsPublicApiAttachmentsControllerGetParentEntityAttachmentsEntityIdPath(paramsDotEntityIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -5092,32 +6999,56 @@ func decodeGetParentEntityAttachmentsParams(args [3]string, argsEscaped bool, r 
 	return params, nil
 }
 
-// GetSubtypesParams is parameters of getSubtypes operation.
-type GetSubtypesParams struct {
-	// ID of the logged-in user's Workspace.
-	WorkspaceID CommentPublicApiCommentsControllerGetSubtypesWorkspaceIdPath
-	CommentType CommentPublicApiCommentsControllerGetSubtypesCommentTypePath
+// GetPersonalPrioritiesParams is parameters of getPersonalPriorities operation.
+type GetPersonalPrioritiesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesWorkspaceIdPath
+	// The ID of the user whose Personal Priorities to use.
+	UserID TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesUserIdPath
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery `json:",omitempty,omitzero"`
 }
 
-func unpackGetSubtypesParams(packed middleware.Parameters) (params GetSubtypesParams) {
+func unpackGetPersonalPrioritiesParams(packed middleware.Parameters) (params GetPersonalPrioritiesParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspace_id",
 			In:   "path",
 		}
-		params.WorkspaceID = packed[key].(CommentPublicApiCommentsControllerGetSubtypesWorkspaceIdPath)
+		params.WorkspaceID = packed[key].(TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesWorkspaceIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "comment_type",
+			Name: "user_id",
 			In:   "path",
 		}
-		params.CommentType = packed[key].(CommentPublicApiCommentsControllerGetSubtypesCommentTypePath)
+		params.UserID = packed[key].(TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesUserIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptTaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery)
+		}
 	}
 	return params
 }
 
-func decodeGetSubtypesParams(args [2]string, argsEscaped bool, r *http.Request) (params GetSubtypesParams, _ error) {
+func decodeGetPersonalPrioritiesParams(args [2]string, argsEscaped bool, r *http.Request) (params GetPersonalPrioritiesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspace_id.
 	if err := func() error {
 		param := args[0]
@@ -5154,7 +7085,1025 @@ func decodeGetSubtypesParams(args [2]string, argsEscaped bool, r *http.Request) 
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceID = CommentPublicApiCommentsControllerGetSubtypesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				params.WorkspaceID = TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: user_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "user_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotUserIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID = TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesUserIdPath(paramsDotUserIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = TaskPublicApiPersonalPrioritiesControllerGetPersonalPrioritiesLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetPointEstimatesParams is parameters of getPointEstimates operation.
+type GetPointEstimatesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskPublicApiTaskControllerGetPointEstimatesWorkspaceIdPath
+	// The ID of the task. Supports both standard task IDs and custom task IDs.
+	TaskID TaskPublicApiTaskControllerGetPointEstimatesTaskIdPath
+}
+
+func unpackGetPointEstimatesParams(packed middleware.Parameters) (params GetPointEstimatesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(TaskPublicApiTaskControllerGetPointEstimatesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "task_id",
+			In:   "path",
+		}
+		params.TaskID = packed[key].(TaskPublicApiTaskControllerGetPointEstimatesTaskIdPath)
+	}
+	return params
+}
+
+func decodeGetPointEstimatesParams(args [2]string, argsEscaped bool, r *http.Request) (params GetPointEstimatesParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = TaskPublicApiTaskControllerGetPointEstimatesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "task_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotTaskIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotTaskIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.TaskID = TaskPublicApiTaskControllerGetPointEstimatesTaskIdPath(paramsDotTaskIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "task_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetScheduledChatMessageParams is parameters of getScheduledChatMessage operation.
+type GetScheduledChatMessageParams struct {
+	// The ID of the Workspace.
+	WorkspaceID CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageWorkspaceIdPath
+	// The ID of the scheduled message.
+	ScheduledMessageID CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageScheduledMessageIdPath
+	// The format of content field values (Default: text/md).
+	ContentFormat OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetScheduledChatMessageParams(packed middleware.Parameters) (params GetScheduledChatMessageParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "scheduled_message_id",
+			In:   "path",
+		}
+		params.ScheduledMessageID = packed[key].(CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageScheduledMessageIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "content_format",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ContentFormat = v.(OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetScheduledChatMessageParams(args [2]string, argsEscaped bool, r *http.Request) (params GetScheduledChatMessageParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: scheduled_message_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "scheduled_message_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotScheduledMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotScheduledMessageIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ScheduledMessageID = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageScheduledMessageIdPath(paramsDotScheduledMessageIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "scheduled_message_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Set default value for query: content_format.
+	{
+		val := CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery("text/md")
+		params.ContentFormat.SetTo(val)
+	}
+	// Decode query: content_format.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "content_format",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotContentFormatVal CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotContentFormatVal = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessageContentFormatQuery(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ContentFormat.SetTo(paramsDotContentFormatVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.ContentFormat.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "content_format",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetScheduledChatMessagesParams is parameters of getScheduledChatMessages operation.
+type GetScheduledChatMessagesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesWorkspaceIdPath
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery `json:",omitempty,omitzero"`
+	// The format of content field values (Default: text/md).
+	ContentFormat OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetScheduledChatMessagesParams(packed middleware.Parameters) (params GetScheduledChatMessagesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "content_format",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ContentFormat = v.(OptCommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetScheduledChatMessagesParams(args [1]string, argsEscaped bool, r *http.Request) (params GetScheduledChatMessagesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: content_format.
+	{
+		val := CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery("text/md")
+		params.ContentFormat.SetTo(val)
+	}
+	// Decode query: content_format.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "content_format",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotContentFormatVal CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotContentFormatVal = CommentPublicApiChatScheduledMessagesControllerGetScheduledChatMessagesContentFormatQuery(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ContentFormat.SetTo(paramsDotContentFormatVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.ContentFormat.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "content_format",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetSkillParams is parameters of getSkill operation.
+type GetSkillParams struct {
+	// The ID of the Workspace.
+	WorkspaceID AiGetSkillWorkspaceIdPath
+	// The ID of the Skill.
+	SkillID AiGetSkillSkillIdPath
+}
+
+func unpackGetSkillParams(packed middleware.Parameters) (params GetSkillParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(AiGetSkillWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "skill_id",
+			In:   "path",
+		}
+		params.SkillID = packed[key].(AiGetSkillSkillIdPath)
+	}
+	return params
+}
+
+func decodeGetSkillParams(args [2]string, argsEscaped bool, r *http.Request) (params GetSkillParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = AiGetSkillWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: skill_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "skill_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotSkillIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSkillIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.SkillID = AiGetSkillSkillIdPath(paramsDotSkillIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "skill_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetSubtypesParams is parameters of getSubtypes operation.
+type GetSubtypesParams struct {
+	// The ID of the logged-in user's Workspace.
+	WorkspaceID CommentPublicApiChatMessagesControllerGetSubtypesWorkspaceIdPath
+	// The type of message whose subtypes to return. Only `post` messages have subtypes.
+	CommentType CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetSubtypesParams(packed middleware.Parameters) (params GetSubtypesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(CommentPublicApiChatMessagesControllerGetSubtypesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "comment_type",
+			In:   "path",
+		}
+		params.CommentType = packed[key].(CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptCommentPublicApiChatMessagesControllerGetSubtypesLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetSubtypesParams(args [2]string, argsEscaped bool, r *http.Request) (params GetSubtypesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = CommentPublicApiChatMessagesControllerGetSubtypesWorkspaceIdPath(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -5199,7 +8148,7 @@ func decodeGetSubtypesParams(args [2]string, argsEscaped bool, r *http.Request) 
 					return err
 				}
 
-				params.CommentType = CommentPublicApiCommentsControllerGetSubtypesCommentTypePath(c)
+				params.CommentType = CommentPublicApiChatMessagesControllerGetSubtypesCommentTypePath(c)
 				return nil
 			}(); err != nil {
 				return err
@@ -5223,6 +8172,1709 @@ func decodeGetSubtypesParams(args [2]string, argsEscaped bool, r *http.Request) 
 			Err:  err,
 		}
 	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = CommentPublicApiChatMessagesControllerGetSubtypesLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetTaskGroupWatchersParams is parameters of getTaskGroupWatchers operation.
+type GetTaskGroupWatchersParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskPublicApiTaskControllerGetTaskGroupWatchersWorkspaceIdPath
+	// The ID of the requested task.
+	TaskID string
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetTaskGroupWatchersParams(packed middleware.Parameters) (params GetTaskGroupWatchersParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(TaskPublicApiTaskControllerGetTaskGroupWatchersWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "task_id",
+			In:   "path",
+		}
+		params.TaskID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptTaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetTaskGroupWatchersParams(args [2]string, argsEscaped bool, r *http.Request) (params GetTaskGroupWatchersParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = TaskPublicApiTaskControllerGetTaskGroupWatchersWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "task_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.TaskID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "task_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = TaskPublicApiTaskControllerGetTaskGroupWatchersLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetTaskListsParams is parameters of getTaskLists operation.
+type GetTaskListsParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskPublicApiTaskControllerGetTaskListsWorkspaceIdPath
+	// The ID of the requested task.
+	TaskID string
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptTaskPublicApiTaskControllerGetTaskListsLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetTaskListsParams(packed middleware.Parameters) (params GetTaskListsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(TaskPublicApiTaskControllerGetTaskListsWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "task_id",
+			In:   "path",
+		}
+		params.TaskID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptTaskPublicApiTaskControllerGetTaskListsLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetTaskListsParams(args [2]string, argsEscaped bool, r *http.Request) (params GetTaskListsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = TaskPublicApiTaskControllerGetTaskListsWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "task_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.TaskID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "task_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(TaskPublicApiTaskControllerGetTaskListsLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal TaskPublicApiTaskControllerGetTaskListsLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = TaskPublicApiTaskControllerGetTaskListsLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetTaskTagsPublicParams is parameters of getTaskTagsPublic operation.
+type GetTaskTagsPublicParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskGetTaskTagsPublicWorkspaceIdPath
+	// The ID of the requested task.
+	TaskID string
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptTaskGetTaskTagsPublicLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackGetTaskTagsPublicParams(packed middleware.Parameters) (params GetTaskTagsPublicParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(TaskGetTaskTagsPublicWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "task_id",
+			In:   "path",
+		}
+		params.TaskID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptTaskGetTaskTagsPublicLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodeGetTaskTagsPublicParams(args [2]string, argsEscaped bool, r *http.Request) (params GetTaskTagsPublicParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = TaskGetTaskTagsPublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "task_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.TaskID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "task_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(TaskGetTaskTagsPublicLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal TaskGetTaskTagsPublicLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = TaskGetTaskTagsPublicLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// GetTimeEstimatesByUserParams is parameters of getTimeEstimatesByUser operation.
+type GetTimeEstimatesByUserParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskPublicApiTaskControllerGetTimeEstimatesByUserWorkspaceIdPath
+	// The ID of the task. Supports both standard task IDs and custom task IDs.
+	TaskID TaskPublicApiTaskControllerGetTimeEstimatesByUserTaskIdPath
+}
+
+func unpackGetTimeEstimatesByUserParams(packed middleware.Parameters) (params GetTimeEstimatesByUserParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(TaskPublicApiTaskControllerGetTimeEstimatesByUserWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "task_id",
+			In:   "path",
+		}
+		params.TaskID = packed[key].(TaskPublicApiTaskControllerGetTimeEstimatesByUserTaskIdPath)
+	}
+	return params
+}
+
+func decodeGetTimeEstimatesByUserParams(args [2]string, argsEscaped bool, r *http.Request) (params GetTimeEstimatesByUserParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = TaskPublicApiTaskControllerGetTimeEstimatesByUserWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "task_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotTaskIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotTaskIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.TaskID = TaskPublicApiTaskControllerGetTimeEstimatesByUserTaskIdPath(paramsDotTaskIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "task_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ListSkillsParams is parameters of listSkills operation.
+type ListSkillsParams struct {
+	// The ID of the Workspace.
+	WorkspaceID AiListSkillsWorkspaceIdPath
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptAiListSkillsLimitQuery `json:",omitempty,omitzero"`
+	// Only Skills in this status, one value per request. Drafts are only ever your own.
+	Status OptAiListSkillsStatusQuery `json:",omitempty,omitzero"`
+	// Only Skills in this category, matched case-insensitively against the Category option name without
+	// its leading emoji.
+	Category OptAiListSkillsCategoryQuery `json:",omitempty,omitzero"`
+	// The ID of a user. Returns only the Skills that user created.
+	CreatorID OptAiListSkillsCreatorIdQuery `json:",omitempty,omitzero"`
+	// Only Skills whose name or summary contains this text, case-insensitive.
+	Query OptAiListSkillsQueryQuery `json:",omitempty,omitzero"`
+}
+
+func unpackListSkillsParams(packed middleware.Parameters) (params ListSkillsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(AiListSkillsWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptAiListSkillsLimitQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "status",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Status = v.(OptAiListSkillsStatusQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "category",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Category = v.(OptAiListSkillsCategoryQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "creator_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.CreatorID = v.(OptAiListSkillsCreatorIdQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "query",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Query = v.(OptAiListSkillsQueryQuery)
+		}
+	}
+	return params
+}
+
+func decodeListSkillsParams(args [1]string, argsEscaped bool, r *http.Request) (params ListSkillsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = AiListSkillsWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(AiListSkillsLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal AiListSkillsLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = AiListSkillsLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: status.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "status",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotStatusVal AiListSkillsStatusQuery
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotStatusVal = AiListSkillsStatusQuery(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Status.SetTo(paramsDotStatusVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Status.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "status",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: category.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "category",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCategoryVal AiListSkillsCategoryQuery
+				if err := func() error {
+					var paramsDotCategoryValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotCategoryValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotCategoryVal = AiListSkillsCategoryQuery(paramsDotCategoryValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Category.SetTo(paramsDotCategoryVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Category.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "category",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: creator_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "creator_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCreatorIDVal AiListSkillsCreatorIdQuery
+				if err := func() error {
+					var paramsDotCreatorIDValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotCreatorIDValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotCreatorIDVal = AiListSkillsCreatorIdQuery(paramsDotCreatorIDValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.CreatorID.SetTo(paramsDotCreatorIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.CreatorID.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "creator_id",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: query.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "query",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotQueryVal AiListSkillsQueryQuery
+				if err := func() error {
+					var paramsDotQueryValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotQueryValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotQueryVal = AiListSkillsQueryQuery(paramsDotQueryValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Query.SetTo(paramsDotQueryVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Query.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "query",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// MovePersonalPriorityParams is parameters of movePersonalPriority operation.
+type MovePersonalPriorityParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskPublicApiPersonalPrioritiesControllerMovePersonalPriorityWorkspaceIdPath
+	// The ID of the user whose Personal Priorities to use.
+	UserID TaskPublicApiPersonalPrioritiesControllerMovePersonalPriorityUserIdPath
+	// The ID of the task.
+	TaskID string
+}
+
+func unpackMovePersonalPriorityParams(packed middleware.Parameters) (params MovePersonalPriorityParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(TaskPublicApiPersonalPrioritiesControllerMovePersonalPriorityWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "path",
+		}
+		params.UserID = packed[key].(TaskPublicApiPersonalPrioritiesControllerMovePersonalPriorityUserIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "task_id",
+			In:   "path",
+		}
+		params.TaskID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeMovePersonalPriorityParams(args [3]string, argsEscaped bool, r *http.Request) (params MovePersonalPriorityParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = TaskPublicApiPersonalPrioritiesControllerMovePersonalPriorityWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: user_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "user_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotUserIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID = TaskPublicApiPersonalPrioritiesControllerMovePersonalPriorityUserIdPath(paramsDotUserIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "task_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.TaskID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "task_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -5230,7 +9882,7 @@ func decodeGetSubtypesParams(args [2]string, argsEscaped bool, r *http.Request) 
 type MoveTaskParams struct {
 	// The ID of the Workspace.
 	WorkspaceID TaskPublicApiTaskControllerMoveTaskWorkspaceIdPath
-	// The ID of the requested Task.
+	// The ID of the task to move. Supports both task IDs and custom task IDs.
 	TaskID string
 	// The ID of the List to move the task to.
 	ListID string
@@ -5412,7 +10064,7 @@ type PatchChatMessageParams struct {
 	// The ID of the Workspace.
 	WorkspaceID CommentPublicApiChatMessagesControllerPatchChatMessageWorkspaceIdPath
 	// The ID of the specified message.
-	MessageID string
+	MessageID CommentPublicApiChatMessagesControllerPatchChatMessageMessageIdPath
 }
 
 func unpackPatchChatMessageParams(packed middleware.Parameters) (params PatchChatMessageParams) {
@@ -5428,7 +10080,7 @@ func unpackPatchChatMessageParams(packed middleware.Parameters) (params PatchCha
 			Name: "message_id",
 			In:   "path",
 		}
-		params.MessageID = packed[key].(string)
+		params.MessageID = packed[key].(CommentPublicApiChatMessagesControllerPatchChatMessageMessageIdPath)
 	}
 	return params
 }
@@ -5505,17 +10157,24 @@ func decodePatchChatMessageParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMessageIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.MessageID = c
+				params.MessageID = CommentPublicApiChatMessagesControllerPatchChatMessageMessageIdPath(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -5534,15 +10193,151 @@ func decodePatchChatMessageParams(args [2]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
+// PatchScheduledChatMessageParams is parameters of patchScheduledChatMessage operation.
+type PatchScheduledChatMessageParams struct {
+	// The ID of the Workspace.
+	WorkspaceID CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessageWorkspaceIdPath
+	// The ID of the scheduled message.
+	ScheduledMessageID CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessageScheduledMessageIdPath
+}
+
+func unpackPatchScheduledChatMessageParams(packed middleware.Parameters) (params PatchScheduledChatMessageParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessageWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "scheduled_message_id",
+			In:   "path",
+		}
+		params.ScheduledMessageID = packed[key].(CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessageScheduledMessageIdPath)
+	}
+	return params
+}
+
+func decodePatchScheduledChatMessageParams(args [2]string, argsEscaped bool, r *http.Request) (params PatchScheduledChatMessageParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessageWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: scheduled_message_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "scheduled_message_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotScheduledMessageIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotScheduledMessageIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ScheduledMessageID = CommentPublicApiChatScheduledMessagesControllerPatchScheduledChatMessageScheduledMessageIdPath(paramsDotScheduledMessageIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "scheduled_message_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // PostEntityAttachmentParams is parameters of postEntityAttachment operation.
 type PostEntityAttachmentParams struct {
 	// The ID of the Workspace.
 	WorkspaceID AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentWorkspaceIdPath
-	// The entity type. Options include `attachments` for tasks or `custom_fields` for a Files Custom
-	// Field.
+	// The type of entity to attach the file to. Use `tasks` for a task, `custom_fields` for a File Custom
+	// Field, `chat_channels` for a new chat message or post in a Channel, and `comments` for a reply in a
+	// chat thread. A `chat_channels` or `comments` upload stays hidden until a chat message or reply
+	// references it; an upload to a task or Doc comment is created but never shown on that comment.
 	EntityType AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityTypePath
-	// The ID of the task or Custom Field.
-	EntityID string
+	// The ID of the entity of type {entity_type}, such as a task ID or a Custom Field ID.
+	EntityID AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityIdPath
 }
 
 func unpackPostEntityAttachmentParams(packed middleware.Parameters) (params PostEntityAttachmentParams) {
@@ -5565,7 +10360,7 @@ func unpackPostEntityAttachmentParams(packed middleware.Parameters) (params Post
 			Name: "entity_id",
 			In:   "path",
 		}
-		params.EntityID = packed[key].(string)
+		params.EntityID = packed[key].(AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityIdPath)
 	}
 	return params
 }
@@ -5695,6 +10490,210 @@ func decodePostEntityAttachmentParams(args [3]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
+				var paramsDotEntityIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotEntityIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.EntityID = AttachmentsPublicApiAttachmentsControllerPostEntityAttachmentEntityIdPath(paramsDotEntityIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "entity_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PublicGetAclParams is parameters of publicGetAcl operation.
+type PublicGetAclParams struct {
+	// The ID of the Workspace.
+	WorkspaceID UserAclPublicControllerPublicGetAclWorkspaceIdPath
+	// The type of the object or location.
+	EntityType UserAclObjectType
+	// The ID of the object or location.
+	EntityID string
+}
+
+func unpackPublicGetAclParams(packed middleware.Parameters) (params PublicGetAclParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(UserAclPublicControllerPublicGetAclWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "entity_type",
+			In:   "path",
+		}
+		params.EntityType = packed[key].(UserAclObjectType)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "entity_id",
+			In:   "path",
+		}
+		params.EntityID = packed[key].(string)
+	}
+	return params
+}
+
+func decodePublicGetAclParams(args [3]string, argsEscaped bool, r *http.Request) (params PublicGetAclParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal float64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToFloat64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = UserAclPublicControllerPublicGetAclWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: entity_type.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "entity_type",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.EntityType = UserAclObjectType(c)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.EntityType.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "entity_type",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: entity_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "entity_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
 				val, err := d.DecodeValue()
 				if err != nil {
 					return err
@@ -5724,13 +10723,1399 @@ func decodePostEntityAttachmentParams(args [3]string, argsEscaped bool, r *http.
 	return params, nil
 }
 
+// PublicGetAclEntriesParams is parameters of publicGetAclEntries operation.
+type PublicGetAclEntriesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID UserAclPublicControllerPublicGetAclEntriesWorkspaceIdPath
+	// The type of the object or location.
+	EntityType UserAclObjectType
+	// The ID of the object or location.
+	EntityID string
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptUserAclPublicControllerPublicGetAclEntriesLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackPublicGetAclEntriesParams(packed middleware.Parameters) (params PublicGetAclEntriesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(UserAclPublicControllerPublicGetAclEntriesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "entity_type",
+			In:   "path",
+		}
+		params.EntityType = packed[key].(UserAclObjectType)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "entity_id",
+			In:   "path",
+		}
+		params.EntityID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptUserAclPublicControllerPublicGetAclEntriesLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodePublicGetAclEntriesParams(args [3]string, argsEscaped bool, r *http.Request) (params PublicGetAclEntriesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal float64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToFloat64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = UserAclPublicControllerPublicGetAclEntriesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: entity_type.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "entity_type",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.EntityType = UserAclObjectType(c)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.EntityType.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "entity_type",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: entity_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "entity_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.EntityID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "entity_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(UserAclPublicControllerPublicGetAclEntriesLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal UserAclPublicControllerPublicGetAclEntriesLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = UserAclPublicControllerPublicGetAclEntriesLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PublicGetEffectiveAclParams is parameters of publicGetEffectiveAcl operation.
+type PublicGetEffectiveAclParams struct {
+	// The ID of the Workspace.
+	WorkspaceID UserAclPublicControllerPublicGetEffectiveAclWorkspaceIdPath
+	// The type of the object or location.
+	EntityType UserAclObjectType
+	// The ID of the object or location.
+	EntityID string
+}
+
+func unpackPublicGetEffectiveAclParams(packed middleware.Parameters) (params PublicGetEffectiveAclParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(UserAclPublicControllerPublicGetEffectiveAclWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "entity_type",
+			In:   "path",
+		}
+		params.EntityType = packed[key].(UserAclObjectType)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "entity_id",
+			In:   "path",
+		}
+		params.EntityID = packed[key].(string)
+	}
+	return params
+}
+
+func decodePublicGetEffectiveAclParams(args [3]string, argsEscaped bool, r *http.Request) (params PublicGetEffectiveAclParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal float64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToFloat64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = UserAclPublicControllerPublicGetEffectiveAclWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: entity_type.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "entity_type",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.EntityType = UserAclObjectType(c)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.EntityType.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "entity_type",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: entity_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "entity_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.EntityID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "entity_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PublicGetEffectiveAclEntriesParams is parameters of publicGetEffectiveAclEntries operation.
+type PublicGetEffectiveAclEntriesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID UserAclPublicControllerPublicGetEffectiveAclEntriesWorkspaceIdPath
+	// The type of the object or location.
+	EntityType UserAclObjectType
+	// The ID of the object or location.
+	EntityID string
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackPublicGetEffectiveAclEntriesParams(packed middleware.Parameters) (params PublicGetEffectiveAclEntriesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(UserAclPublicControllerPublicGetEffectiveAclEntriesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "entity_type",
+			In:   "path",
+		}
+		params.EntityType = packed[key].(UserAclObjectType)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "entity_id",
+			In:   "path",
+		}
+		params.EntityID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptUserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodePublicGetEffectiveAclEntriesParams(args [3]string, argsEscaped bool, r *http.Request) (params PublicGetEffectiveAclEntriesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal float64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToFloat64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = UserAclPublicControllerPublicGetEffectiveAclEntriesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: entity_type.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "entity_type",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.EntityType = UserAclObjectType(c)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.EntityType.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "entity_type",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: entity_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "entity_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.EntityID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "entity_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PublicListPeopleFieldValuesParams is parameters of publicListPeopleFieldValues operation.
+type PublicListPeopleFieldValuesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID UserPeopleFieldPublicControllerPublicListPeopleFieldValuesWorkspaceIdPath
+	// The ID of the user.
+	UserID UserPeopleFieldPublicControllerPublicListPeopleFieldValuesUserIdPath
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery `json:",omitempty,omitzero"`
+	// Also return a row, without a value, for every visible field the user has not set.
+	IncludeEmptyValues OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery `json:",omitempty,omitzero"`
+}
+
+func unpackPublicListPeopleFieldValuesParams(packed middleware.Parameters) (params PublicListPeopleFieldValuesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(UserPeopleFieldPublicControllerPublicListPeopleFieldValuesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "path",
+		}
+		params.UserID = packed[key].(UserPeopleFieldPublicControllerPublicListPeopleFieldValuesUserIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "include_empty_values",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.IncludeEmptyValues = v.(OptUserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery)
+		}
+	}
+	return params
+}
+
+func decodePublicListPeopleFieldValuesParams(args [2]string, argsEscaped bool, r *http.Request) (params PublicListPeopleFieldValuesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = UserPeopleFieldPublicControllerPublicListPeopleFieldValuesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: user_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "user_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotUserIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID = UserPeopleFieldPublicControllerPublicListPeopleFieldValuesUserIdPath(paramsDotUserIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = UserPeopleFieldPublicControllerPublicListPeopleFieldValuesLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: include_empty_values.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "include_empty_values",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIncludeEmptyValuesVal UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery
+				if err := func() error {
+					var paramsDotIncludeEmptyValuesValVal bool
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToBool(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotIncludeEmptyValuesValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotIncludeEmptyValuesVal = UserPeopleFieldPublicControllerPublicListPeopleFieldValuesIncludeEmptyValuesQuery(paramsDotIncludeEmptyValuesValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IncludeEmptyValues.SetTo(paramsDotIncludeEmptyValuesVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "include_empty_values",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PublicListPeopleFieldsParams is parameters of publicListPeopleFields operation.
+type PublicListPeopleFieldsParams struct {
+	// The ID of the Workspace.
+	WorkspaceID UserPeopleFieldPublicControllerPublicListPeopleFieldsWorkspaceIdPath
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackPublicListPeopleFieldsParams(packed middleware.Parameters) (params PublicListPeopleFieldsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(UserPeopleFieldPublicControllerPublicListPeopleFieldsWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptUserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodePublicListPeopleFieldsParams(args [1]string, argsEscaped bool, r *http.Request) (params PublicListPeopleFieldsParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = UserPeopleFieldPublicControllerPublicListPeopleFieldsWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = UserPeopleFieldPublicControllerPublicListPeopleFieldsLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // PublicPatchAclParams is parameters of publicPatchAcl operation.
 type PublicPatchAclParams struct {
+	// The ID of the Workspace.
 	WorkspaceID UserAclPublicControllerPublicPatchAclWorkspaceIdPath
-	// ObjectType.
-	ObjectType ObjectType
-	// The ID of the object to share.
-	ObjectID string
+	// The type of the object or location.
+	EntityType UserAclObjectType
+	// The ID of the object or location.
+	EntityID string
 }
 
 func unpackPublicPatchAclParams(packed middleware.Parameters) (params PublicPatchAclParams) {
@@ -5743,17 +12128,17 @@ func unpackPublicPatchAclParams(packed middleware.Parameters) (params PublicPatc
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "object_type",
+			Name: "entity_type",
 			In:   "path",
 		}
-		params.ObjectType = packed[key].(ObjectType)
+		params.EntityType = packed[key].(UserAclObjectType)
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "object_id",
+			Name: "entity_id",
 			In:   "path",
 		}
-		params.ObjectID = packed[key].(string)
+		params.EntityID = packed[key].(string)
 	}
 	return params
 }
@@ -5819,7 +12204,7 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 			Err:  err,
 		}
 	}
-	// Decode path: object_type.
+	// Decode path: entity_type.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -5831,7 +12216,7 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "object_type",
+				Param:   "entity_type",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -5848,13 +12233,13 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				params.ObjectType = ObjectType(c)
+				params.EntityType = UserAclObjectType(c)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ObjectType.Validate(); err != nil {
+				if err := params.EntityType.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5867,12 +12252,12 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "object_type",
+			Name: "entity_type",
 			In:   "path",
 			Err:  err,
 		}
 	}
-	// Decode path: object_id.
+	// Decode path: entity_id.
 	if err := func() error {
 		param := args[2]
 		if argsEscaped {
@@ -5884,7 +12269,7 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "object_id",
+				Param:   "entity_id",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
@@ -5901,7 +12286,7 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				params.ObjectID = c
+				params.EntityID = c
 				return nil
 			}(); err != nil {
 				return err
@@ -5912,7 +12297,534 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "object_id",
+			Name: "entity_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PublicSearchPeopleFieldValuesParams is parameters of publicSearchPeopleFieldValues operation.
+type PublicSearchPeopleFieldValuesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesWorkspaceIdPath
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page.
+	Limit OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery `json:",omitempty,omitzero"`
+}
+
+func unpackPublicSearchPeopleFieldValuesParams(packed middleware.Parameters) (params PublicSearchPeopleFieldValuesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptUserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery)
+		}
+	}
+	return params
+}
+
+func decodePublicSearchPeopleFieldValuesParams(args [1]string, argsEscaped bool, r *http.Request) (params PublicSearchPeopleFieldValuesParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(50)
+		params.Limit.SetTo(UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = UserPeopleFieldPublicControllerPublicSearchPeopleFieldValuesLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PublicSetPeopleFieldValuesParams is parameters of publicSetPeopleFieldValues operation.
+type PublicSetPeopleFieldValuesParams struct {
+	// The ID of the Workspace.
+	WorkspaceID UserPeopleFieldPublicControllerPublicSetPeopleFieldValuesWorkspaceIdPath
+	// The ID of the user.
+	UserID UserPeopleFieldPublicControllerPublicSetPeopleFieldValuesUserIdPath
+}
+
+func unpackPublicSetPeopleFieldValuesParams(packed middleware.Parameters) (params PublicSetPeopleFieldValuesParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(UserPeopleFieldPublicControllerPublicSetPeopleFieldValuesWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "path",
+		}
+		params.UserID = packed[key].(UserPeopleFieldPublicControllerPublicSetPeopleFieldValuesUserIdPath)
+	}
+	return params
+}
+
+func decodePublicSetPeopleFieldValuesParams(args [2]string, argsEscaped bool, r *http.Request) (params PublicSetPeopleFieldValuesParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = UserPeopleFieldPublicControllerPublicSetPeopleFieldValuesWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: user_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "user_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotUserIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID = UserPeopleFieldPublicControllerPublicSetPeopleFieldValuesUserIdPath(paramsDotUserIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// PutPersonalPriorityParams is parameters of putPersonalPriority operation.
+type PutPersonalPriorityParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskPublicApiPersonalPrioritiesControllerPutPersonalPriorityWorkspaceIdPath
+	// The ID of the user whose Personal Priorities to use.
+	UserID TaskPublicApiPersonalPrioritiesControllerPutPersonalPriorityUserIdPath
+	// The ID of the task.
+	TaskID string
+}
+
+func unpackPutPersonalPriorityParams(packed middleware.Parameters) (params PutPersonalPriorityParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(TaskPublicApiPersonalPrioritiesControllerPutPersonalPriorityWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "path",
+		}
+		params.UserID = packed[key].(TaskPublicApiPersonalPrioritiesControllerPutPersonalPriorityUserIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "task_id",
+			In:   "path",
+		}
+		params.TaskID = packed[key].(string)
+	}
+	return params
+}
+
+func decodePutPersonalPriorityParams(args [3]string, argsEscaped bool, r *http.Request) (params PutPersonalPriorityParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = TaskPublicApiPersonalPrioritiesControllerPutPersonalPriorityWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: user_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "user_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotUserIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID = TaskPublicApiPersonalPrioritiesControllerPutPersonalPriorityUserIdPath(paramsDotUserIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "task_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.TaskID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "task_id",
 			In:   "path",
 			Err:  err,
 		}
@@ -5922,7 +12834,12 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 
 // QueryAuditLogParams is parameters of queryAuditLog operation.
 type QueryAuditLogParams struct {
+	// The ID of the Workspace.
 	WorkspaceID AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogWorkspaceIdPath
+	// The cursor to use to fetch the next page of results.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// The maximum number of results to fetch for this page. Default: 100, Max: 100.
+	Limit OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery `json:",omitempty,omitzero"`
 }
 
 func unpackQueryAuditLogParams(packed middleware.Parameters) (params QueryAuditLogParams) {
@@ -5933,10 +12850,29 @@ func unpackQueryAuditLogParams(packed middleware.Parameters) (params QueryAuditL
 		}
 		params.WorkspaceID = packed[key].(AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogWorkspaceIdPath)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "cursor",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Cursor = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "limit",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Limit = v.(OptAutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery)
+		}
+	}
 	return params
 }
 
 func decodeQueryAuditLogParams(args [1]string, argsEscaped bool, r *http.Request) (params QueryAuditLogParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspace_id.
 	if err := func() error {
 		param := args[0]
@@ -5997,24 +12933,142 @@ func decodeQueryAuditLogParams(args [1]string, argsEscaped bool, r *http.Request
 			Err:  err,
 		}
 	}
+	// Decode query: cursor.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCursorVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotCursorVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Cursor.SetTo(paramsDotCursorVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "cursor",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: limit.
+	{
+		val := int(100)
+		params.Limit.SetTo(AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery(val))
+	}
+	// Decode query: limit.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotLimitVal AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery
+				if err := func() error {
+					var paramsDotLimitValVal int
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToInt(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotLimitValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotLimitVal = AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery(paramsDotLimitValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Limit.SetTo(paramsDotLimitVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Limit.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "limit",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
-// ReplaceTimeEstimatesByUserParams is parameters of replaceTimeEstimatesByUser operation.
-type ReplaceTimeEstimatesByUserParams struct {
+// RemovePersonalPriorityParams is parameters of removePersonalPriority operation.
+type RemovePersonalPriorityParams struct {
 	// The ID of the Workspace.
-	WorkspaceID string
-	// The ID of the task. This parameter supports task IDs and Custom task IDs.
+	WorkspaceID TaskPublicApiPersonalPrioritiesControllerRemovePersonalPriorityWorkspaceIdPath
+	// The ID of the user whose Personal Priorities to use.
+	UserID TaskPublicApiPersonalPrioritiesControllerRemovePersonalPriorityUserIdPath
+	// The ID of the task.
 	TaskID string
 }
 
-func unpackReplaceTimeEstimatesByUserParams(packed middleware.Parameters) (params ReplaceTimeEstimatesByUserParams) {
+func unpackRemovePersonalPriorityParams(packed middleware.Parameters) (params RemovePersonalPriorityParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspace_id",
 			In:   "path",
 		}
-		params.WorkspaceID = packed[key].(string)
+		params.WorkspaceID = packed[key].(TaskPublicApiPersonalPrioritiesControllerRemovePersonalPriorityWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "path",
+		}
+		params.UserID = packed[key].(TaskPublicApiPersonalPrioritiesControllerRemovePersonalPriorityUserIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -6026,7 +13080,7 @@ func unpackReplaceTimeEstimatesByUserParams(packed middleware.Parameters) (param
 	return params
 }
 
-func decodeReplaceTimeEstimatesByUserParams(args [2]string, argsEscaped bool, r *http.Request) (params ReplaceTimeEstimatesByUserParams, _ error) {
+func decodeRemovePersonalPriorityParams(args [3]string, argsEscaped bool, r *http.Request) (params RemovePersonalPriorityParams, _ error) {
 	// Decode path: workspace_id.
 	if err := func() error {
 		param := args[0]
@@ -6046,17 +13100,24 @@ func decodeReplaceTimeEstimatesByUserParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.WorkspaceID = c
+				params.WorkspaceID = TaskPublicApiPersonalPrioritiesControllerRemovePersonalPriorityWorkspaceIdPath(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -6072,11 +13133,63 @@ func decodeReplaceTimeEstimatesByUserParams(args [2]string, argsEscaped bool, r 
 			Err:  err,
 		}
 	}
-	// Decode path: task_id.
+	// Decode path: user_id.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
 			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "user_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotUserIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID = TaskPublicApiPersonalPrioritiesControllerRemovePersonalPriorityUserIdPath(paramsDotUserIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
 			if err != nil {
 				return errors.Wrap(err, "unescape path")
 			}
@@ -6120,31 +13233,171 @@ func decodeReplaceTimeEstimatesByUserParams(args [2]string, argsEscaped bool, r 
 	return params, nil
 }
 
+// ReplaceTimeEstimatesByUserParams is parameters of replaceTimeEstimatesByUser operation.
+type ReplaceTimeEstimatesByUserParams struct {
+	// The ID of the Workspace.
+	WorkspaceID TaskPublicApiTaskControllerReplaceTimeEstimatesByUserWorkspaceIdPath
+	// The ID of the task. Supports both standard task IDs and custom task IDs.
+	TaskID TaskPublicApiTaskControllerReplaceTimeEstimatesByUserTaskIdPath
+}
+
+func unpackReplaceTimeEstimatesByUserParams(packed middleware.Parameters) (params ReplaceTimeEstimatesByUserParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(TaskPublicApiTaskControllerReplaceTimeEstimatesByUserWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "task_id",
+			In:   "path",
+		}
+		params.TaskID = packed[key].(TaskPublicApiTaskControllerReplaceTimeEstimatesByUserTaskIdPath)
+	}
+	return params
+}
+
+func decodeReplaceTimeEstimatesByUserParams(args [2]string, argsEscaped bool, r *http.Request) (params ReplaceTimeEstimatesByUserParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = TaskPublicApiTaskControllerReplaceTimeEstimatesByUserWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: task_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "task_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotTaskIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotTaskIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.TaskID = TaskPublicApiTaskControllerReplaceTimeEstimatesByUserTaskIdPath(paramsDotTaskIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "task_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SearchDocsPublicParams is parameters of searchDocsPublic operation.
 type SearchDocsPublicParams struct {
 	// The ID of the Workspace.
 	WorkspaceID PublicDocsSearchDocsPublicWorkspaceIdPath
-	// Filter results to Docs created by the user with the given Doc ID.
-	ID OptString `json:",omitempty,omitzero"`
+	// The ID of a Doc. Returns only that Doc.
+	ID OptPublicDocsSearchDocsPublicIdQuery `json:",omitempty,omitzero"`
 	// Filter results to Docs created by the user with the given user ID.
 	Creator OptPublicDocsSearchDocsPublicCreatorQuery `json:",omitempty,omitzero"`
-	// Filter results to return deleted Docs.
+	// Filter results to deleted Docs.
 	Deleted OptPublicDocsSearchDocsPublicDeletedQuery `json:",omitempty,omitzero"`
-	// Filter results to return archived Docs.
+	// Filter results to archived Docs.
 	Archived OptPublicDocsSearchDocsPublicArchivedQuery `json:",omitempty,omitzero"`
-	// Filter results to children of a parent Doc with the given parent Doc ID.
-	ParentID OptString `json:",omitempty,omitzero"`
-	// Filter results to children of the given parent Doc type. For example, `SPACE`, `FOLDER`, `LIST`,
-	// `EVERYTHING`, `WORKSPACE`.
+	// The ID of a parent. Returns only the Docs under that parent.
+	ParentID OptPublicDocsSearchDocsPublicParentIdQuery `json:",omitempty,omitzero"`
+	// Filter results to Docs whose parent is of the given type, such as `SPACE`, `FOLDER`, `LIST`,
+	// `EVERYTHING` or `WORKSPACE`.
 	ParentType OptPublicDocsSearchDocsPublicParentTypeQuery `json:",omitempty,omitzero"`
+	// The ID of a Page. Returns only the Doc that contains that Page.
+	PageID OptPublicDocsSearchDocsPublicPageIdQuery `json:",omitempty,omitzero"`
 	// The maximum number of results to fetch for this page.
 	Limit OptPublicDocsSearchDocsPublicLimitQuery `json:",omitempty,omitzero"`
 	// The cursor to use to fetch the next page of results.
-	Cursor OptString `json:",omitempty,omitzero"`
+	Cursor OptPublicDocsSearchDocsPublicCursorQuery `json:",omitempty,omitzero"`
 	// The cursor to use to fetch the next page of results. [deprecated].
 	//
 	// Deprecated: schema marks this parameter as deprecated.
-	NextCursor OptString `json:",omitempty,omitzero"`
+	NextCursor OptPublicDocsSearchDocsPublicNextCursorQuery `json:",omitempty,omitzero"`
+	// Filter results to Docs created before this timestamp (Unix timestamp in milliseconds).
+	CreatedBefore OptPublicDocsSearchDocsPublicCreatedBeforeQuery `json:",omitempty,omitzero"`
+	// Filter results to Docs created after this timestamp (Unix timestamp in milliseconds).
+	CreatedAfter OptPublicDocsSearchDocsPublicCreatedAfterQuery `json:",omitempty,omitzero"`
 }
 
 func unpackSearchDocsPublicParams(packed middleware.Parameters) (params SearchDocsPublicParams) {
@@ -6161,7 +13414,7 @@ func unpackSearchDocsPublicParams(packed middleware.Parameters) (params SearchDo
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ID = v.(OptString)
+			params.ID = v.(OptPublicDocsSearchDocsPublicIdQuery)
 		}
 	}
 	{
@@ -6197,7 +13450,7 @@ func unpackSearchDocsPublicParams(packed middleware.Parameters) (params SearchDo
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ParentID = v.(OptString)
+			params.ParentID = v.(OptPublicDocsSearchDocsPublicParentIdQuery)
 		}
 	}
 	{
@@ -6207,6 +13460,15 @@ func unpackSearchDocsPublicParams(packed middleware.Parameters) (params SearchDo
 		}
 		if v, ok := packed[key]; ok {
 			params.ParentType = v.(OptPublicDocsSearchDocsPublicParentTypeQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "page_id",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.PageID = v.(OptPublicDocsSearchDocsPublicPageIdQuery)
 		}
 	}
 	{
@@ -6224,7 +13486,7 @@ func unpackSearchDocsPublicParams(packed middleware.Parameters) (params SearchDo
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
+			params.Cursor = v.(OptPublicDocsSearchDocsPublicCursorQuery)
 		}
 	}
 	{
@@ -6233,7 +13495,25 @@ func unpackSearchDocsPublicParams(packed middleware.Parameters) (params SearchDo
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.NextCursor = v.(OptString)
+			params.NextCursor = v.(OptPublicDocsSearchDocsPublicNextCursorQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "created_before",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.CreatedBefore = v.(OptPublicDocsSearchDocsPublicCreatedBeforeQuery)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "created_after",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.CreatedAfter = v.(OptPublicDocsSearchDocsPublicCreatedAfterQuery)
 		}
 	}
 	return params
@@ -6311,19 +13591,26 @@ func decodeSearchDocsPublicParams(args [1]string, argsEscaped bool, r *http.Requ
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotIDVal string
+				var paramsDotIDVal PublicDocsSearchDocsPublicIdQuery
 				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
+					var paramsDotIDValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotIDValVal = c
+						return nil
+					}(); err != nil {
 						return err
 					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIDVal = c
+					paramsDotIDVal = PublicDocsSearchDocsPublicIdQuery(paramsDotIDValVal)
 					return nil
 				}(); err != nil {
 					return err
@@ -6521,19 +13808,26 @@ func decodeSearchDocsPublicParams(args [1]string, argsEscaped bool, r *http.Requ
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotParentIDVal string
+				var paramsDotParentIDVal PublicDocsSearchDocsPublicParentIdQuery
 				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
+					var paramsDotParentIDValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotParentIDValVal = c
+						return nil
+					}(); err != nil {
 						return err
 					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotParentIDVal = c
+					paramsDotParentIDVal = PublicDocsSearchDocsPublicParentIdQuery(paramsDotParentIDValVal)
 					return nil
 				}(); err != nil {
 					return err
@@ -6604,6 +13898,54 @@ func decodeSearchDocsPublicParams(args [1]string, argsEscaped bool, r *http.Requ
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "parent_type",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: page_id.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "page_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageIDVal PublicDocsSearchDocsPublicPageIdQuery
+				if err := func() error {
+					var paramsDotPageIDValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotPageIDValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotPageIDVal = PublicDocsSearchDocsPublicPageIdQuery(paramsDotPageIDValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageID.SetTo(paramsDotPageIDVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page_id",
 			In:   "query",
 			Err:  err,
 		}
@@ -6686,19 +14028,26 @@ func decodeSearchDocsPublicParams(args [1]string, argsEscaped bool, r *http.Requ
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
+				var paramsDotCursorVal PublicDocsSearchDocsPublicCursorQuery
 				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
+					var paramsDotCursorValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotCursorValVal = c
+						return nil
+					}(); err != nil {
 						return err
 					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCursorVal = c
+					paramsDotCursorVal = PublicDocsSearchDocsPublicCursorQuery(paramsDotCursorValVal)
 					return nil
 				}(); err != nil {
 					return err
@@ -6727,19 +14076,26 @@ func decodeSearchDocsPublicParams(args [1]string, argsEscaped bool, r *http.Requ
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotNextCursorVal string
+				var paramsDotNextCursorVal PublicDocsSearchDocsPublicNextCursorQuery
 				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
+					var paramsDotNextCursorValVal string
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotNextCursorValVal = c
+						return nil
+					}(); err != nil {
 						return err
 					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotNextCursorVal = c
+					paramsDotNextCursorVal = PublicDocsSearchDocsPublicNextCursorQuery(paramsDotNextCursorValVal)
 					return nil
 				}(); err != nil {
 					return err
@@ -6755,6 +14111,320 @@ func decodeSearchDocsPublicParams(args [1]string, argsEscaped bool, r *http.Requ
 		return params, &ogenerrors.DecodeParamError{
 			Name: "next_cursor",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: created_before.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "created_before",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCreatedBeforeVal PublicDocsSearchDocsPublicCreatedBeforeQuery
+				if err := func() error {
+					var paramsDotCreatedBeforeValVal float64
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToFloat64(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotCreatedBeforeValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotCreatedBeforeVal = PublicDocsSearchDocsPublicCreatedBeforeQuery(paramsDotCreatedBeforeValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.CreatedBefore.SetTo(paramsDotCreatedBeforeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.CreatedBefore.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "created_before",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: created_after.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "created_after",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotCreatedAfterVal PublicDocsSearchDocsPublicCreatedAfterQuery
+				if err := func() error {
+					var paramsDotCreatedAfterValVal float64
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToFloat64(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotCreatedAfterValVal = c
+						return nil
+					}(); err != nil {
+						return err
+					}
+					paramsDotCreatedAfterVal = PublicDocsSearchDocsPublicCreatedAfterQuery(paramsDotCreatedAfterValVal)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.CreatedAfter.SetTo(paramsDotCreatedAfterVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.CreatedAfter.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "created_after",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// UnfollowChatChannelParams is parameters of unfollowChatChannel operation.
+type UnfollowChatChannelParams struct {
+	// The ID of the Workspace.
+	WorkspaceID ChatPublicApiChatChannelsControllerUnfollowChatChannelWorkspaceIdPath
+	// The ID of the specified Channel.
+	ChannelID string
+	// The ID of the user to add to or remove from the Channel followers.
+	UserID ChatPublicApiChatChannelsControllerUnfollowChatChannelUserIdPath
+}
+
+func unpackUnfollowChatChannelParams(packed middleware.Parameters) (params UnfollowChatChannelParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(ChatPublicApiChatChannelsControllerUnfollowChatChannelWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "channel_id",
+			In:   "path",
+		}
+		params.ChannelID = packed[key].(string)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "user_id",
+			In:   "path",
+		}
+		params.UserID = packed[key].(ChatPublicApiChatChannelsControllerUnfollowChatChannelUserIdPath)
+	}
+	return params
+}
+
+func decodeUnfollowChatChannelParams(args [3]string, argsEscaped bool, r *http.Request) (params UnfollowChatChannelParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal int
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = ChatPublicApiChatChannelsControllerUnfollowChatChannelWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: channel_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "channel_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.ChannelID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "channel_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: user_id.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "user_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotUserIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotUserIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.UserID = ChatPublicApiChatChannelsControllerUnfollowChatChannelUserIdPath(paramsDotUserIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "user_id",
+			In:   "path",
 			Err:  err,
 		}
 	}
@@ -6888,12 +14558,146 @@ func decodeUpdateChatChannelParams(args [2]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
+// UpdateSkillParams is parameters of updateSkill operation.
+type UpdateSkillParams struct {
+	// The ID of the Workspace.
+	WorkspaceID AiUpdateSkillWorkspaceIdPath
+	// The ID of the Skill.
+	SkillID AiUpdateSkillSkillIdPath
+}
+
+func unpackUpdateSkillParams(packed middleware.Parameters) (params UpdateSkillParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspace_id",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(AiUpdateSkillWorkspaceIdPath)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "skill_id",
+			In:   "path",
+		}
+		params.SkillID = packed[key].(AiUpdateSkillSkillIdPath)
+	}
+	return params
+}
+
+func decodeUpdateSkillParams(args [2]string, argsEscaped bool, r *http.Request) (params UpdateSkillParams, _ error) {
+	// Decode path: workspace_id.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspace_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = AiUpdateSkillWorkspaceIdPath(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspace_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: skill_id.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "skill_id",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotSkillIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSkillIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.SkillID = AiUpdateSkillSkillIdPath(paramsDotSkillIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "skill_id",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // UpdateTimeEstimatesByUserParams is parameters of updateTimeEstimatesByUser operation.
 type UpdateTimeEstimatesByUserParams struct {
 	// The ID of the Workspace.
-	WorkspaceID string
-	// The ID of the task. This parameter supports task IDs and Custom task IDs.
-	TaskID string
+	WorkspaceID TaskPublicApiTaskControllerUpdateTimeEstimatesByUserWorkspaceIdPath
+	// The ID of the task. Supports both standard task IDs and custom task IDs.
+	TaskID TaskPublicApiTaskControllerUpdateTimeEstimatesByUserTaskIdPath
 }
 
 func unpackUpdateTimeEstimatesByUserParams(packed middleware.Parameters) (params UpdateTimeEstimatesByUserParams) {
@@ -6902,14 +14706,14 @@ func unpackUpdateTimeEstimatesByUserParams(packed middleware.Parameters) (params
 			Name: "workspace_id",
 			In:   "path",
 		}
-		params.WorkspaceID = packed[key].(string)
+		params.WorkspaceID = packed[key].(TaskPublicApiTaskControllerUpdateTimeEstimatesByUserWorkspaceIdPath)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "task_id",
 			In:   "path",
 		}
-		params.TaskID = packed[key].(string)
+		params.TaskID = packed[key].(TaskPublicApiTaskControllerUpdateTimeEstimatesByUserTaskIdPath)
 	}
 	return params
 }
@@ -6934,17 +14738,24 @@ func decodeUpdateTimeEstimatesByUserParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.WorkspaceID = c
+				params.WorkspaceID = TaskPublicApiTaskControllerUpdateTimeEstimatesByUserWorkspaceIdPath(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
@@ -6979,17 +14790,24 @@ func decodeUpdateTimeEstimatesByUserParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				val, err := d.DecodeValue()
-				if err != nil {
+				var paramsDotTaskIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotTaskIDVal = c
+					return nil
+				}(); err != nil {
 					return err
 				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.TaskID = c
+				params.TaskID = TaskPublicApiTaskControllerUpdateTimeEstimatesByUserTaskIdPath(paramsDotTaskIDVal)
 				return nil
 			}(); err != nil {
 				return err

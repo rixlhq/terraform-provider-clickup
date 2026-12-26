@@ -16,8 +16,8 @@ var _ Handler = UnimplementedHandler{}
 
 // CreateChatChannel implements createChatChannel operation.
 //
-// This endpoint creates a new Channel not tied to a Space, Folder, or List. If a Channel with the
-// specified name already exists it returns it.
+// This endpoint creates a new Channel not tied to a Space, Folder, or List. Channel names must be
+// unique within a Workspace.
 //
 // POST /api/v3/workspaces/{workspace_id}/chat/channels
 func (UnimplementedHandler) CreateChatChannel(ctx context.Context, req *ChatCreateChatChannel, params CreateChatChannelParams) (r CreateChatChannelRes, _ error) {
@@ -26,7 +26,7 @@ func (UnimplementedHandler) CreateChatChannel(ctx context.Context, req *ChatCrea
 
 // CreateChatMessage implements createChatMessage operation.
 //
-// This endpoint creates a top level message.
+// Sends a top-level message to a Channel.
 //
 // POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/messages
 func (UnimplementedHandler) CreateChatMessage(ctx context.Context, req *CommentCreateChatMessage, params CreateChatMessageParams) (r CreateChatMessageRes, _ error) {
@@ -54,10 +54,10 @@ func (UnimplementedHandler) CreateDirectMessageChatChannel(ctx context.Context, 
 
 // CreateDocPublic implements createDocPublic operation.
 //
-// Create a new Doc.
+// Creates a Doc in a Workspace.
 //
 // POST /api/v3/workspaces/{workspace_id}/docs
-func (UnimplementedHandler) CreateDocPublic(ctx context.Context, req *PublicDocsCreateDocOptionsDto, params CreateDocPublicParams) (r *PublicDocsDocDto, _ error) {
+func (UnimplementedHandler) CreateDocPublic(ctx context.Context, req *PublicDocsPublicCreateDocOptionsDto, params CreateDocPublicParams) (r *PublicDocsDocDto, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -73,10 +73,10 @@ func (UnimplementedHandler) CreateLocationChatChannel(ctx context.Context, req *
 
 // CreatePagePublic implements createPagePublic operation.
 //
-// Create a page in a Doc.
+// Creates a page in a Doc.
 //
 // POST /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages
-func (UnimplementedHandler) CreatePagePublic(ctx context.Context, req *PublicDocsPublicCreatePageOptionsDto, params CreatePagePublicParams) (r *PublicDocsPageV3Dto, _ error) {
+func (UnimplementedHandler) CreatePagePublic(ctx context.Context, req *PublicDocsPublicCreatePageOptionsDto, params CreatePagePublicParams) (r CreatePagePublicRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -85,7 +85,38 @@ func (UnimplementedHandler) CreatePagePublic(ctx context.Context, req *PublicDoc
 // This endpoint creates a reply message.
 //
 // POST /api/v3/workspaces/{workspace_id}/chat/messages/{message_id}/replies
-func (UnimplementedHandler) CreateReplyMessage(ctx context.Context, req *CommentCreateChatMessage, params CreateReplyMessageParams) (r CreateReplyMessageRes, _ error) {
+func (UnimplementedHandler) CreateReplyMessage(ctx context.Context, req *CommentCreateReplyMessage, params CreateReplyMessageParams) (r CreateReplyMessageRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateScheduledChatMessage implements createScheduledChatMessage operation.
+//
+// This endpoint schedules a top level message to be sent to a Channel later, as the authenticated
+// user. Each user can have up to 100 scheduled messages per Workspace, including scheduled task
+// comments.
+//
+// POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/scheduled_messages
+func (UnimplementedHandler) CreateScheduledChatMessage(ctx context.Context, req *CommentCreateScheduledChatMessage, params CreateScheduledChatMessageParams) (r CreateScheduledChatMessageRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateSkill implements createSkill operation.
+//
+// Creates an AI Skill from Markdown instructions, as a private draft you own unless you set it active.
+// With parent_id it is created as a direct sub-skill of that AI Skill instead. The AI Skills list of
+// the Workspace is created on first use.
+//
+// POST /api/v3/workspaces/{workspace_id}/ai/skills
+func (UnimplementedHandler) CreateSkill(ctx context.Context, req *AiCreateSkillRequest, params CreateSkillParams) (r CreateSkillRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// DeleteAttachment implements deleteAttachment operation.
+//
+// This endpoint moves the attachment {attachment_id} to the trash.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/attachments/{attachment_id}
+func (UnimplementedHandler) DeleteAttachment(ctx context.Context, params DeleteAttachmentParams) (r DeleteAttachmentRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -117,12 +148,88 @@ func (UnimplementedHandler) DeleteChatReaction(ctx context.Context, params Delet
 	return r, ht.ErrNotImplemented
 }
 
+// DeletePagePublic implements deletePagePublic operation.
+//
+// Delete a Page.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
+func (UnimplementedHandler) DeletePagePublic(ctx context.Context, params DeletePagePublicParams) (r jx.Raw, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// DeleteScheduledChatMessage implements deleteScheduledChatMessage operation.
+//
+// This endpoint cancels one of the authenticated user's scheduled messages so it is never sent.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+func (UnimplementedHandler) DeleteScheduledChatMessage(ctx context.Context, params DeleteScheduledChatMessageParams) (r DeleteScheduledChatMessageRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// DeleteSkill implements deleteSkill operation.
+//
+// Moves an AI Skill and every sub-skill under it to Trash, where they can be restored from the app.
+// Deleting a sub-skill leaves its parent untouched.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+func (UnimplementedHandler) DeleteSkill(ctx context.Context, params DeleteSkillParams) (r DeleteSkillRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // EditPagePublic implements editPagePublic operation.
 //
-// Edit a page in a Doc.
+// Edits a page in a Doc.
 //
 // PUT /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
-func (UnimplementedHandler) EditPagePublic(ctx context.Context, req *PublicDocsPublicEditPageOptionsDto, params EditPagePublicParams) (r jx.Raw, _ error) {
+func (UnimplementedHandler) EditPagePublic(ctx context.Context, req *PublicDocsPublicEditPageOptionsDto, params EditPagePublicParams) (r EditPagePublicRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// FollowChatChannel implements followChatChannel operation.
+//
+// This endpoint adds a user to the followers of a Channel. To follow the Channel as the authenticated
+// user, pass that user's own ID. Adding another user requires permission to add followers to the
+// Channel, and that user must have access to it.
+//
+// POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/followers/{user_id}
+func (UnimplementedHandler) FollowChatChannel(ctx context.Context, params FollowChatChannelParams) (r FollowChatChannelRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetAiCreditUsagePublic implements getAiCreditUsagePublic operation.
+//
+// Reports the AI credits the Workspace consumed in one calendar month (UTC), with each figure also in
+// US dollars at 1,000 AI credits per dollar. The breakdown per AI feature, user and AI agent is served
+// from `links.rows`. Only the features the Workspace AI Analytics dashboard shows are reported. The
+// figures are read from the monthly usage counters, so manual adjustments can make them differ from
+// the dashboard Usage Trend chart. Features the Workspace counts over a window other than the calendar
+// month are listed in `scope.unreported_features` and left out of the figures. Requires the permission
+// to view Workspace usage.
+//
+// GET /api/v3/workspaces/{workspace_id}/ai_credit_usage
+func (UnimplementedHandler) GetAiCreditUsagePublic(ctx context.Context, params GetAiCreditUsagePublicParams) (r GetAiCreditUsagePublicRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetAiCreditUsageRowsPublic implements getAiCreditUsageRowsPublic operation.
+//
+// Lists the AI credits the Workspace consumed in one calendar month (UTC), one row per AI feature,
+// user and AI agent with credits, in a stable order. For a completed month, the rows add up to the
+// totals of Retrieve AI credit usage. Figures for the current month are live and can change between
+// calls. Requires the permission to view Workspace usage.
+//
+// GET /api/v3/workspaces/{workspace_id}/ai_credit_usage/rows
+func (UnimplementedHandler) GetAiCreditUsageRowsPublic(ctx context.Context, params GetAiCreditUsageRowsPublicParams) (r GetAiCreditUsageRowsPublicRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetChannelScheduledChatMessages implements getChannelScheduledChatMessages operation.
+//
+// This endpoint retrieves the authenticated user's scheduled messages for a Channel that have not been
+// sent yet, the soonest first.
+//
+// GET /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/scheduled_messages
+func (UnimplementedHandler) GetChannelScheduledChatMessages(ctx context.Context, params GetChannelScheduledChatMessagesParams) (r GetChannelScheduledChatMessagesRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -200,7 +307,8 @@ func (UnimplementedHandler) GetChatMessages(ctx context.Context, params GetChatM
 
 // GetDocPageListingPublic implements getDocPageListingPublic operation.
 //
-// View the PageListing for a Doc.
+// Returns the page tree of a Doc: the ID, name and parent of each Page, nested by subpage, without
+// Page content.
 //
 // GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/page_listing
 func (UnimplementedHandler) GetDocPageListingPublic(ctx context.Context, params GetDocPageListingPublicParams) (r GetDocPageListingPublicRes, _ error) {
@@ -209,126 +317,409 @@ func (UnimplementedHandler) GetDocPageListingPublic(ctx context.Context, params 
 
 // GetDocPagesPublic implements getDocPagesPublic operation.
 //
-// View the pages belonging to a Doc.
+// Returns the pages of a Doc, including their content.
 //
 // GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages
-func (UnimplementedHandler) GetDocPagesPublic(ctx context.Context, params GetDocPagesPublicParams) (r PublicDocsGetDocPagesPublic200Response, _ error) {
+func (UnimplementedHandler) GetDocPagesPublic(ctx context.Context, params GetDocPagesPublicParams) (r GetDocPagesPublicRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // GetDocPublic implements getDocPublic operation.
 //
-// View information about a Doc.
+// Returns the details of a Doc.
 //
 // GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}
 func (UnimplementedHandler) GetDocPublic(ctx context.Context, params GetDocPublicParams) (r GetDocPublicRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
+// GetOidcJwks implements getOidcJwks operation.
+//
+// Returns the public keys relying parties use to verify id_tokens issued by the ClickUp OAuth flow
+// (RFC 7517). Unauthenticated and cacheable.
+//
+// GET /api/v3/utils/oidc/jwks
+func (UnimplementedHandler) GetOidcJwks(ctx context.Context) (r *AuthenticationOidcJwksResponseDto, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetOidcUserinfo implements getOidcUserinfo operation.
+//
+// Returns the standard OpenID Connect claims of the user an OAuth access token belongs to. The token
+// must have been granted the `openid` scope; `profile` adds the name and picture claims and `email`
+// adds the email claims. Personal API keys are not accepted.
+//
+// GET /api/v3/users/userinfo
+func (UnimplementedHandler) GetOidcUserinfo(ctx context.Context) (r GetOidcUserinfoRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetPagePublic implements getPagePublic operation.
 //
-// View the information about a page in a Doc. Due to markdown format limitations, some content
-// elements [will not be displayed exactly as they appear in ClickUp].
-//
-// [will not be displayed exactly as they appear in ClickUp]: doc:docsimportexportlimitations/
+// Returns a page in a Doc. Due to Markdown format limitations, some content elements
+// [are not displayed exactly as they appear in ClickUp].
 //
 // GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
+//
+// [are not displayed exactly as they appear in ClickUp]: https://developer.clickup.com/docs/docsimportexportlimitations
 func (UnimplementedHandler) GetPagePublic(ctx context.Context, params GetPagePublicParams) (r GetPagePublicRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // GetParentEntityAttachments implements getParentEntityAttachments operation.
 //
-// Return a list of attachments for the specified entity, including a task or File type Custom Field.
+// Returns the attachments of the entity {entity_id} of type {entity_type}, such as a task or a File
+// Custom Field.
 //
 // GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/attachments
 func (UnimplementedHandler) GetParentEntityAttachments(ctx context.Context, params GetParentEntityAttachmentsParams) (r GetParentEntityAttachmentsRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
+// GetPersonalPriorities implements getPersonalPriorities operation.
+//
+// This endpoint retrieves a user's Personal Priorities, the ordered list of tasks the user is focusing
+// on, top priority first. Tasks the authenticated user cannot view keep their position and are marked
+// as not accessible. To use the authenticated user's own Personal Priorities, pass that user's ID.
+// Another user's Personal Priorities need permission to view them.
+//
+// GET /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities
+func (UnimplementedHandler) GetPersonalPriorities(ctx context.Context, params GetPersonalPrioritiesParams) (r GetPersonalPrioritiesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetPointEstimates implements getPointEstimates operation.
+//
+// Retrieves the per-assignee point estimate breakdown for a task, including both user and group
+// assignees. Returns the total point estimate, individual estimates per user assignee, and estimates
+// per group assignee. When no assignees (user or group) have points allocated, the total is attributed
+// to "unassigned". Requires the "Sprint Points" ClickApp to be enabled and the Workspace to be on
+// Business plan or higher.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/point_estimates
+func (UnimplementedHandler) GetPointEstimates(ctx context.Context, params GetPointEstimatesParams) (r GetPointEstimatesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetScheduledChatMessage implements getScheduledChatMessage operation.
+//
+// This endpoint retrieves one of the authenticated user's scheduled messages.
+//
+// GET /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+func (UnimplementedHandler) GetScheduledChatMessage(ctx context.Context, params GetScheduledChatMessageParams) (r GetScheduledChatMessageRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetScheduledChatMessages implements getScheduledChatMessages operation.
+//
+// This endpoint retrieves the authenticated user's scheduled messages across all Channels that have
+// not been sent yet, the soonest first.
+//
+// GET /api/v3/workspaces/{workspace_id}/chat/scheduled_messages
+func (UnimplementedHandler) GetScheduledChatMessages(ctx context.Context, params GetScheduledChatMessagesParams) (r GetScheduledChatMessagesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetSkill implements getSkill operation.
+//
+// Reads one AI Skill or sub-skill: its instructions as Markdown, links to its direct sub-skills, links
+// to its files, and its version. Walk an AI Skill tree by reading each sub-skill ID. An AI Skill you
+// cannot read answers 404, the same as an unknown ID.
+//
+// GET /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+func (UnimplementedHandler) GetSkill(ctx context.Context, params GetSkillParams) (r GetSkillRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // GetSubtypes implements getSubtypes operation.
 //
-// Get the ID of each post subtype (Announcement, Discussion, Idea, and Update) for your Workspace, to
-// use when [sending a message] with `type: post`. Subtype IDs are unique to each Workspace.
+// Returns the ID of each post subtype in a Workspace (Announcement, Discussion, Idea, and Update by
+// default), to use as `post_data.subtype.id` when [sending a message] with `type: post`.
+//
+// Subtype IDs are unique to each Workspace.
 //
 // GET /api/v3/workspaces/{workspace_id}/comments/types/{comment_type}/subtypes
 //
 // [sending a message]: https://developer.clickup.com/reference/createchatmessage
-func (UnimplementedHandler) GetSubtypes(ctx context.Context, params GetSubtypesParams) (r jx.Raw, _ error) {
+func (UnimplementedHandler) GetSubtypes(ctx context.Context, params GetSubtypesParams) (r GetSubtypesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetTaskGroupWatchers implements getTaskGroupWatchers operation.
+//
+// This endpoint retrieves the list of group watchers for a specific task.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/group_watchers
+func (UnimplementedHandler) GetTaskGroupWatchers(ctx context.Context, params GetTaskGroupWatchersParams) (r GetTaskGroupWatchersRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetTaskLists implements getTaskLists operation.
+//
+// This endpoint retrieves the task's home list and TIML (Task In Multiple Lists) lists.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/lists
+func (UnimplementedHandler) GetTaskLists(ctx context.Context, params GetTaskListsParams) (r GetTaskListsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetTaskTagsPublic implements getTaskTagsPublic operation.
+//
+// This endpoint retrieves the list of tags for the task.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/tags
+func (UnimplementedHandler) GetTaskTagsPublic(ctx context.Context, params GetTaskTagsPublicParams) (r GetTaskTagsPublicRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetTimeEstimatesByUser implements getTimeEstimatesByUser operation.
+//
+// Retrieves the per-assignee time estimate breakdown for a task. Returns the total time estimate and
+// individual estimates per assignee. The key "unassigned" represents time not assigned to any specific
+// user. Requires the Workspace to be on Business plan or higher.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
+func (UnimplementedHandler) GetTimeEstimatesByUser(ctx context.Context, params GetTimeEstimatesByUserParams) (r GetTimeEstimatesByUserRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ListSkills implements listSkills operation.
+//
+// Lists the top-level AI Skills of the Workspace that you can read, newest first. Sub-skills are not
+// listed; read an AI Skill to find its sub-skills. Drafts are listed only for their creator. Page with
+// limit and next_cursor: send next_cursor back as cursor exactly as received, and stop when it is an
+// empty string. Filters combine with AND and status takes one value per request.
+//
+// GET /api/v3/workspaces/{workspace_id}/ai/skills
+func (UnimplementedHandler) ListSkills(ctx context.Context, params ListSkillsParams) (r ListSkillsRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MovePersonalPriority implements movePersonalPriority operation.
+//
+// This endpoint moves a task to a new position in a user's Personal Priorities. To use the
+// authenticated user's own Personal Priorities, pass that user's ID. Another user's Personal
+// Priorities need permission to view them.
+//
+// PATCH /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+func (UnimplementedHandler) MovePersonalPriority(ctx context.Context, req *TaskMovePersonalPriorityBody, params MovePersonalPriorityParams) (r MovePersonalPriorityRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // MoveTask implements moveTask operation.
 //
-// Move a task to a new List. For Tasks in Multiple Lists, this endpoint only moves the task to a new
-// home List.
+// Moves a task to a new home List. For a task in multiple Lists, only the home List changes. Subtasks
+// cannot be moved.
 //
 // [Learn more] about the options available when moving a task to a new List.
 //
-// [Learn more]: doc:move-a-task-to-a-new-list
-//
 // PUT /api/v3/workspaces/{workspace_id}/tasks/{task_id}/home_list/{list_id}
+//
+// [Learn more]: https://developer.clickup.com/docs/move-a-task-to-a-new-list
 func (UnimplementedHandler) MoveTask(ctx context.Context, req *TaskMoveTaskBodyParamsDto, params MoveTaskParams) (r MoveTaskRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // PatchChatMessage implements patchChatMessage operation.
 //
-// This endpoint updates a message.
+// This endpoint updates a message. `content` replaces the whole message. In `text/md`, a file link or
+// image read from this message (including a short-lived download link) keeps its file, except a file
+// inside a table made in the ClickUp app. A file left out of `content` is removed from the message,
+// and deleted if it was uploaded to this message. `text/plain` content removes every file. Add a new
+// file with `[title](#attachment#<attachment_id>)` or `![title](#attachment#<attachment_id>)`. Leave
+// out `content` to change only `resolved`, the assignee or the post data; the message body is then
+// untouched. A read right after an edit can briefly return the previous content.
 //
 // PATCH /api/v3/workspaces/{workspace_id}/chat/messages/{message_id}
 func (UnimplementedHandler) PatchChatMessage(ctx context.Context, req *CommentPatchChatMessage, params PatchChatMessageParams) (r PatchChatMessageRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
+// PatchScheduledChatMessage implements patchScheduledChatMessage operation.
+//
+// This endpoint changes the content or the send time of one of the authenticated user's scheduled
+// messages.
+//
+// PATCH /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+func (UnimplementedHandler) PatchScheduledChatMessage(ctx context.Context, req *CommentPatchScheduledChatMessage, params PatchScheduledChatMessageParams) (r PatchScheduledChatMessageRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // PostEntityAttachment implements postEntityAttachment operation.
 //
-// Upload an attachment to a task or to a file type Custom Field. Once a file has been uploaded to a
-// `custom_fields` entity, use [Set Custom Field Value] to associate the uploaded file with a task. To
-// retrieve the ID of a Custom Field, you can use [Get List Custom Fields] or [Get task].
+// Uploads a file as an attachment to the entity {entity_id} of type {entity_type}: a task, a File
+// Custom Field, a Channel or a chat thread.
 //
-// [Set Custom Field Value]: ref:SetCustomFieldValue
-// [Get List Custom Fields]: red:GetAccessibleCustomFields
-// [Get task]: ref:GetTask
+// Once a file has been uploaded to a `custom_fields` entity, use [Set Custom Field Value] to associate
+// the uploaded file with a task.
+//
+// To retrieve the ID of a Custom Field, use [Get List Custom Fields] or [Get task].
 //
 // POST /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/attachments
+//
+// [Set Custom Field Value]: https://developer.clickup.com/reference/setcustomfieldvalue
+// [Get List Custom Fields]: https://developer.clickup.com/reference/getaccessiblecustomfields
+// [Get task]: https://developer.clickup.com/reference/gettask
 func (UnimplementedHandler) PostEntityAttachment(ctx context.Context, req *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart, params PostEntityAttachmentParams) (r PostEntityAttachmentRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PostOidcUserinfo implements postOidcUserinfo operation.
+//
+// Same as GET; OpenID Connect Core 5.3 requires both methods. The access token travels in the
+// Authorization header for both.
+//
+// POST /api/v3/users/userinfo
+func (UnimplementedHandler) PostOidcUserinfo(ctx context.Context) (r PostOidcUserinfoRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PublicGetAcl implements publicGetAcl operation.
+//
+// Returns the privacy, owner and sharing settings of an object or location in a Workspace.
+//
+// This endpoint doesn't list who the object is shared with. Use the URL in `links.entries` to get the
+// users and user groups (Teams) it's shared with.
+//
+// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls
+func (UnimplementedHandler) PublicGetAcl(ctx context.Context, params PublicGetAclParams) (r PublicGetAclRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PublicGetAclEntries implements publicGetAclEntries operation.
+//
+// Returns the users and user groups (Teams) an object or location is shared with directly, and their
+// permission levels. Access inherited from a parent location isn't included.
+//
+// Results are paginated. To get the next page, pass the `next_cursor` from the response as `cursor`.
+//
+// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/entries
+func (UnimplementedHandler) PublicGetAclEntries(ctx context.Context, params PublicGetAclEntriesParams) (r PublicGetAclEntriesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PublicGetEffectiveAcl implements publicGetEffectiveAcl operation.
+//
+// Returns whether the object is private, itself or through its parents, and the level a Workspace
+// member other than a guest gets on it without an effective entry. The users with an entry on the
+// object or its parents, and the level each one resolves to, are served from links.entries.
+//
+// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/effective
+func (UnimplementedHandler) PublicGetEffectiveAcl(ctx context.Context, params PublicGetEffectiveAclParams) (r PublicGetEffectiveAclRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PublicGetEffectiveAclEntries implements publicGetEffectiveAclEntries operation.
+//
+// Returns one entry per user with an entry on the object or its parents, with the level the user
+// resolves to and where it comes from: a group, a parent, or a default permission level. A direct
+// entry on the object decides over inherited ones, even when it is lower. Workspace members without an
+// entry are not listed; the effective access of the object describes them.
+//
+// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/effective/entries
+func (UnimplementedHandler) PublicGetEffectiveAclEntries(ctx context.Context, params PublicGetEffectiveAclEntriesParams) (r PublicGetEffectiveAclEntriesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PublicListPeopleFieldValues implements publicListPeopleFieldValues operation.
+//
+// Returns one user's people field values that the calling user can see.
+//
+// GET /api/v3/workspaces/{workspace_id}/users/{user_id}/people_field_values
+func (UnimplementedHandler) PublicListPeopleFieldValues(ctx context.Context, params PublicListPeopleFieldValuesParams) (r PublicListPeopleFieldValuesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PublicListPeopleFields implements publicListPeopleFields operation.
+//
+// Returns the people fields in the Workspace that the calling user can see.
+//
+// GET /api/v3/workspaces/{workspace_id}/people_fields
+func (UnimplementedHandler) PublicListPeopleFields(ctx context.Context, params PublicListPeopleFieldsParams) (r PublicListPeopleFieldsRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // PublicPatchAcl implements publicPatchAcl operation.
 //
-// Update the privacy and access settings of an object or location in the Workspace. Note that sharing
-// an item may incur charges.
+// Updates the privacy of an object or location in a Workspace, and gives, changes or removes the
+// access of users and user groups (Teams). Sharing an object may incur charges.
 //
-// PATCH /api/v3/workspaces/{workspace_id}/{object_type}/{object_id}/acls
-func (UnimplementedHandler) PublicPatchAcl(ctx context.Context, req *UserPatchAclApiRequest, params PublicPatchAclParams) (r jx.Raw, _ error) {
+// PATCH /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls
+func (UnimplementedHandler) PublicPatchAcl(ctx context.Context, req *UserPatchAclApiRequest, params PublicPatchAclParams) (r PublicPatchAclRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PublicSearchPeopleFieldValues implements publicSearchPeopleFieldValues operation.
+//
+// Returns people field values for several users at once. Users the calling user may not view are left
+// out.
+//
+// POST /api/v3/workspaces/{workspace_id}/users/people_field_values/search
+func (UnimplementedHandler) PublicSearchPeopleFieldValues(ctx context.Context, req *UserPublicSearchPeopleFieldValuesRequest, params PublicSearchPeopleFieldValuesParams) (r PublicSearchPeopleFieldValuesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PublicSetPeopleFieldValues implements publicSetPeopleFieldValues operation.
+//
+// Sets people field values for one user. Each field is written on its own: fields that cannot be
+// written are listed in fields_failed with the reason, and the others are still written.
+//
+// PATCH /api/v3/workspaces/{workspace_id}/users/{user_id}/people_field_values
+func (UnimplementedHandler) PublicSetPeopleFieldValues(ctx context.Context, req *UserPublicSetPeopleFieldValuesRequest, params PublicSetPeopleFieldValuesParams) (r PublicSetPeopleFieldValuesRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// PutPersonalPriority implements putPersonalPriority operation.
+//
+// This endpoint puts a task in a user's Personal Priorities. A task that is not there yet is added at
+// the given position or at the bottom. A task that is already there is moved to the given position, or
+// left where it is when no position is given, so repeating the call is safe. Adding a task to another
+// user's Personal Priorities makes that user a watcher of the task and may notify them. Guests can
+// only add tasks to their own Personal Priorities. To use the authenticated user's own Personal
+// Priorities, pass that user's ID. Another user's Personal Priorities need permission to view them.
+//
+// PUT /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+func (UnimplementedHandler) PutPersonalPriority(ctx context.Context, req *TaskPutPersonalPriorityBody, params PutPersonalPriorityParams) (r PutPersonalPriorityRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // QueryAuditLog implements queryAuditLog operation.
 //
-// Create Workspace-level audit logs. Only the Workspace owner can create audit logs. Note: This
-// endpoint is only available to Workspaces on our [Enterprise Plan].
+// Returns the audit log events of a Workspace that match the filter, newest first. Only the Workspace
+// owner, and users given the permission to view audit logs, can query audit logs.
+//
+// Results are paginated with the `cursor` and `limit` query parameters. To get the next page, pass the
+// `next_cursor` from the response as `cursor` and keep the request body unchanged.
+//
+// This endpoint is only available to Workspaces on the [Enterprise Plan] or above.
 //
 // POST /api/v3/workspaces/{workspace_id}/auditlogs
 //
 // [Enterprise Plan]: https://clickup.com/pricing
-func (UnimplementedHandler) QueryAuditLog(ctx context.Context, req *AutoAuditlogAuditLogQueryRequest, params QueryAuditLogParams) (r jx.Raw, _ error) {
+func (UnimplementedHandler) QueryAuditLog(ctx context.Context, req *AutoAuditlogAuditLogQueryRequest, params QueryAuditLogParams) (r *AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// RemovePersonalPriority implements removePersonalPriority operation.
+//
+// This endpoint removes a task from a user's Personal Priorities. Removing a task that is not in the
+// Personal Priorities succeeds and changes nothing. To use the authenticated user's own Personal
+// Priorities, pass that user's ID. Another user's Personal Priorities need permission to view them.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+func (UnimplementedHandler) RemovePersonalPriority(ctx context.Context, params RemovePersonalPriorityParams) (r RemovePersonalPriorityRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // ReplaceTimeEstimatesByUser implements replaceTimeEstimatesByUser operation.
 //
-// Replaces all time estimates for a task with the provided time estimates. Any existing time estimates
-// not included in the request will be removed.
+// Replaces all time estimates for a task with the provided values. Any existing time estimates not
+// included in the request are removed, so an empty array removes them all.
 //
-// Assignees must be currently assigned to the task, or use `assignee: unassigned` to set a time
-// estimates for unassigned work.
+// Each assignee must be currently assigned to the task, or use `unassigned` to set time that is not
+// assigned to anyone. Each assignee can appear once, with up to 10 estimates per request.
 //
-// You can set up to 10 estimates per request.
-//
-// Note: This endpoint is only available on our Business Plan or above.
+// Requires the Workspace to be on Business plan or higher.
 //
 // PUT /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
 func (UnimplementedHandler) ReplaceTimeEstimatesByUser(ctx context.Context, req TaskPublicApiTaskControllerReplaceTimeEstimatesByUserRequest, params ReplaceTimeEstimatesByUserParams) (r ReplaceTimeEstimatesByUserRes, _ error) {
@@ -337,10 +728,21 @@ func (UnimplementedHandler) ReplaceTimeEstimatesByUser(ctx context.Context, req 
 
 // SearchDocsPublic implements searchDocsPublic operation.
 //
-// View the Docs in your Workspace. You can only view information of Docs you can access.
+// Returns the Docs in a Workspace. Only Docs the user can access are returned.
 //
 // GET /api/v3/workspaces/{workspace_id}/docs
 func (UnimplementedHandler) SearchDocsPublic(ctx context.Context, params SearchDocsPublicParams) (r *PublicDocsDocsSearchResultDto, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// UnfollowChatChannel implements unfollowChatChannel operation.
+//
+// This endpoint removes a user from the followers of a Channel. To unfollow the Channel as the
+// authenticated user, pass that user's own ID. Removing another user requires permission to remove
+// followers from the Channel.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/followers/{user_id}
+func (UnimplementedHandler) UnfollowChatChannel(ctx context.Context, params UnfollowChatChannelParams) (r UnfollowChatChannelRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -353,16 +755,26 @@ func (UnimplementedHandler) UpdateChatChannel(ctx context.Context, req *ChatUpda
 	return r, ht.ErrNotImplemented
 }
 
+// UpdateSkill implements updateSkill operation.
+//
+// Changes the name, instructions, summary, category or status of an AI Skill or sub-skill. Each field
+// sent replaces its current value; an empty summary or category clears it. Moving a sub-skill to
+// another parent is not supported.
+//
+// PATCH /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+func (UnimplementedHandler) UpdateSkill(ctx context.Context, req *AiUpdateSkillRequest, params UpdateSkillParams) (r UpdateSkillRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // UpdateTimeEstimatesByUser implements updateTimeEstimatesByUser operation.
 //
-// Replace the time estimates on a task for specified assignees.
+// Updates the time estimates for the provided assignees on a task and leaves the estimates of other
+// assignees unchanged.
 //
-// Assignees must be currently assigned to the task, or use `assignee: unassigned` to set a time
-// estimates for unassigned work.
+// Each assignee must be currently assigned to the task, or use `unassigned` to set time that is not
+// assigned to anyone. Each assignee can appear once, with up to 10 estimates per request.
 //
-// You can set up to 10 estimates per request.
-//
-// Note: This endpoint is only available on our Business Plan or above.
+// Requires the Workspace to be on Business plan or higher.
 //
 // PATCH /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
 func (UnimplementedHandler) UpdateTimeEstimatesByUser(ctx context.Context, req TaskPublicApiTaskControllerUpdateTimeEstimatesByUserRequest, params UpdateTimeEstimatesByUserParams) (r UpdateTimeEstimatesByUserRes, _ error) {

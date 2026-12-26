@@ -3,6 +3,14 @@
 package clickupv3
 
 // setDefaults set default value of fields.
+func (s *AiCreateSkillRequest) setDefaults() {
+	{
+		val := AiCreateSkillRequestStatus("draft")
+		s.Status.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *ChatUpdateChatChannel) setDefaults() {
 	{
 		val := ChatUpdateChatChannelContentFormat("text/md")
@@ -19,6 +27,26 @@ func (s *CommentCreateChatMessage) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *CommentCreateReplyMessage) setDefaults() {
+	{
+		val := CommentCreateReplyMessageContentFormat("text/md")
+		s.ContentFormat.SetTo(val)
+	}
+	{
+		val := bool(false)
+		s.SendReplyToChannel.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CommentCreateScheduledChatMessage) setDefaults() {
+	{
+		val := CommentCreateScheduledChatMessageContentFormat("text/md")
+		s.ContentFormat.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *CommentPatchChatMessage) setDefaults() {
 	{
 		val := CommentPatchChatMessageContentFormat("text/md")
@@ -27,7 +55,19 @@ func (s *CommentPatchChatMessage) setDefaults() {
 }
 
 // setDefaults set default value of fields.
-func (s *PublicDocsCreateDocOptionsDto) setDefaults() {
+func (s *CommentPatchScheduledChatMessage) setDefaults() {
+	{
+		val := CommentPatchScheduledChatMessageContentFormat("text/md")
+		s.ContentFormat.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *PublicDocsPublicCreateDocOptionsDto) setDefaults() {
+	{
+		val := bool(true)
+		s.CreatePage.SetTo(val)
+	}
 	{
 		val := string("")
 		s.Name.SetTo(val)
@@ -35,17 +75,13 @@ func (s *PublicDocsCreateDocOptionsDto) setDefaults() {
 	{
 	}
 	{
-		val := bool(true)
-		s.CreatePage.SetTo(val)
+		val := bool(false)
+		s.SidebarView.SetTo(val)
 	}
 }
 
 // setDefaults set default value of fields.
 func (s *PublicDocsPublicCreatePageOptionsDto) setDefaults() {
-	{
-		val := string("")
-		s.Name.SetTo(val)
-	}
 	{
 		val := string("")
 		s.Content.SetTo(val)
@@ -54,14 +90,14 @@ func (s *PublicDocsPublicCreatePageOptionsDto) setDefaults() {
 		val := PublicDocsPublicCreatePageOptionsDtoContentFormat("text/md")
 		s.ContentFormat.SetTo(val)
 	}
-}
-
-// setDefaults set default value of fields.
-func (s *PublicDocsPublicEditPageOptionsDto) setDefaults() {
 	{
 		val := string("")
 		s.Name.SetTo(val)
 	}
+}
+
+// setDefaults set default value of fields.
+func (s *PublicDocsPublicEditPageOptionsDto) setDefaults() {
 	{
 		val := string("")
 		s.Content.SetTo(val)
@@ -73,5 +109,9 @@ func (s *PublicDocsPublicEditPageOptionsDto) setDefaults() {
 	{
 		val := PublicDocsPublicEditPageOptionsDtoContentFormat("text/md")
 		s.ContentFormat.SetTo(val)
+	}
+	{
+		val := string("")
+		s.Name.SetTo(val)
 	}
 }

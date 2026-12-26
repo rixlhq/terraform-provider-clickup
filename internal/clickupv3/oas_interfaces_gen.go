@@ -21,8 +21,24 @@ type CreateLocationChatChannelRes interface {
 	createLocationChatChannelRes()
 }
 
+type CreatePagePublicRes interface {
+	createPagePublicRes()
+}
+
 type CreateReplyMessageRes interface {
 	createReplyMessageRes()
+}
+
+type CreateScheduledChatMessageRes interface {
+	createScheduledChatMessageRes()
+}
+
+type CreateSkillRes interface {
+	createSkillRes()
+}
+
+type DeleteAttachmentRes interface {
+	deleteAttachmentRes()
 }
 
 type DeleteChatChannelRes interface {
@@ -35,6 +51,34 @@ type DeleteChatMessageRes interface {
 
 type DeleteChatReactionRes interface {
 	deleteChatReactionRes()
+}
+
+type DeleteScheduledChatMessageRes interface {
+	deleteScheduledChatMessageRes()
+}
+
+type DeleteSkillRes interface {
+	deleteSkillRes()
+}
+
+type EditPagePublicRes interface {
+	editPagePublicRes()
+}
+
+type FollowChatChannelRes interface {
+	followChatChannelRes()
+}
+
+type GetAiCreditUsagePublicRes interface {
+	getAiCreditUsagePublicRes()
+}
+
+type GetAiCreditUsageRowsPublicRes interface {
+	getAiCreditUsageRowsPublicRes()
+}
+
+type GetChannelScheduledChatMessagesRes interface {
+	getChannelScheduledChatMessagesRes()
 }
 
 type GetChatChannelFollowersRes interface {
@@ -73,8 +117,16 @@ type GetDocPageListingPublicRes interface {
 	getDocPageListingPublicRes()
 }
 
+type GetDocPagesPublicRes interface {
+	getDocPagesPublicRes()
+}
+
 type GetDocPublicRes interface {
 	getDocPublicRes()
+}
+
+type GetOidcUserinfoRes interface {
+	getOidcUserinfoRes()
 }
 
 type GetPagePublicRes interface {
@@ -85,6 +137,54 @@ type GetParentEntityAttachmentsRes interface {
 	getParentEntityAttachmentsRes()
 }
 
+type GetPersonalPrioritiesRes interface {
+	getPersonalPrioritiesRes()
+}
+
+type GetPointEstimatesRes interface {
+	getPointEstimatesRes()
+}
+
+type GetScheduledChatMessageRes interface {
+	getScheduledChatMessageRes()
+}
+
+type GetScheduledChatMessagesRes interface {
+	getScheduledChatMessagesRes()
+}
+
+type GetSkillRes interface {
+	getSkillRes()
+}
+
+type GetSubtypesRes interface {
+	getSubtypesRes()
+}
+
+type GetTaskGroupWatchersRes interface {
+	getTaskGroupWatchersRes()
+}
+
+type GetTaskListsRes interface {
+	getTaskListsRes()
+}
+
+type GetTaskTagsPublicRes interface {
+	getTaskTagsPublicRes()
+}
+
+type GetTimeEstimatesByUserRes interface {
+	getTimeEstimatesByUserRes()
+}
+
+type ListSkillsRes interface {
+	listSkillsRes()
+}
+
+type MovePersonalPriorityRes interface {
+	movePersonalPriorityRes()
+}
+
 type MoveTaskRes interface {
 	moveTaskRes()
 }
@@ -93,16 +193,76 @@ type PatchChatMessageRes interface {
 	patchChatMessageRes()
 }
 
+type PatchScheduledChatMessageRes interface {
+	patchScheduledChatMessageRes()
+}
+
 type PostEntityAttachmentRes interface {
 	postEntityAttachmentRes()
+}
+
+type PostOidcUserinfoRes interface {
+	postOidcUserinfoRes()
+}
+
+type PublicGetAclEntriesRes interface {
+	publicGetAclEntriesRes()
+}
+
+type PublicGetAclRes interface {
+	publicGetAclRes()
+}
+
+type PublicGetEffectiveAclEntriesRes interface {
+	publicGetEffectiveAclEntriesRes()
+}
+
+type PublicGetEffectiveAclRes interface {
+	publicGetEffectiveAclRes()
+}
+
+type PublicListPeopleFieldValuesRes interface {
+	publicListPeopleFieldValuesRes()
+}
+
+type PublicListPeopleFieldsRes interface {
+	publicListPeopleFieldsRes()
+}
+
+type PublicPatchAclRes interface {
+	publicPatchAclRes()
+}
+
+type PublicSearchPeopleFieldValuesRes interface {
+	publicSearchPeopleFieldValuesRes()
+}
+
+type PublicSetPeopleFieldValuesRes interface {
+	publicSetPeopleFieldValuesRes()
+}
+
+type PutPersonalPriorityRes interface {
+	putPersonalPriorityRes()
+}
+
+type RemovePersonalPriorityRes interface {
+	removePersonalPriorityRes()
 }
 
 type ReplaceTimeEstimatesByUserRes interface {
 	replaceTimeEstimatesByUserRes()
 }
 
+type UnfollowChatChannelRes interface {
+	unfollowChatChannelRes()
+}
+
 type UpdateChatChannelRes interface {
 	updateChatChannelRes()
+}
+
+type UpdateSkillRes interface {
+	updateSkillRes()
 }
 
 type UpdateTimeEstimatesByUserRes interface {

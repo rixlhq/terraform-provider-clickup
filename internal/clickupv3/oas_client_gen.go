@@ -4,7 +4,6 @@ package clickupv3
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"net/url"
 	"strings"
@@ -33,14 +32,14 @@ func trimTrailingSlashes(u *url.URL) {
 type Invoker interface {
 	// CreateChatChannel invokes createChatChannel operation.
 	//
-	// This endpoint creates a new Channel not tied to a Space, Folder, or List. If a Channel with the
-	// specified name already exists it returns it.
+	// This endpoint creates a new Channel not tied to a Space, Folder, or List. Channel names must be
+	// unique within a Workspace.
 	//
 	// POST /api/v3/workspaces/{workspace_id}/chat/channels
 	CreateChatChannel(ctx context.Context, request *ChatCreateChatChannel, params CreateChatChannelParams) (CreateChatChannelRes, error)
 	// CreateChatMessage invokes createChatMessage operation.
 	//
-	// This endpoint creates a top level message.
+	// Sends a top-level message to a Channel.
 	//
 	// POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/messages
 	CreateChatMessage(ctx context.Context, request *CommentCreateChatMessage, params CreateChatMessageParams) (CreateChatMessageRes, error)
@@ -59,10 +58,10 @@ type Invoker interface {
 	CreateDirectMessageChatChannel(ctx context.Context, request *ChatCreateDirectMessageChatChannel, params CreateDirectMessageChatChannelParams) (CreateDirectMessageChatChannelRes, error)
 	// CreateDocPublic invokes createDocPublic operation.
 	//
-	// Create a new Doc.
+	// Creates a Doc in a Workspace.
 	//
 	// POST /api/v3/workspaces/{workspace_id}/docs
-	CreateDocPublic(ctx context.Context, request *PublicDocsCreateDocOptionsDto, params CreateDocPublicParams) (*PublicDocsDocDto, error)
+	CreateDocPublic(ctx context.Context, request *PublicDocsPublicCreateDocOptionsDto, params CreateDocPublicParams) (*PublicDocsDocDto, error)
 	// CreateLocationChatChannel invokes createLocationChatChannel operation.
 	//
 	// This endpoint creates a Channel on a Space, Folder, or List. When a Channel already exists on the
@@ -72,16 +71,38 @@ type Invoker interface {
 	CreateLocationChatChannel(ctx context.Context, request *ChatCreateLocationChatChannel, params CreateLocationChatChannelParams) (CreateLocationChatChannelRes, error)
 	// CreatePagePublic invokes createPagePublic operation.
 	//
-	// Create a page in a Doc.
+	// Creates a page in a Doc.
 	//
 	// POST /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages
-	CreatePagePublic(ctx context.Context, request *PublicDocsPublicCreatePageOptionsDto, params CreatePagePublicParams) (*PublicDocsPageV3Dto, error)
+	CreatePagePublic(ctx context.Context, request *PublicDocsPublicCreatePageOptionsDto, params CreatePagePublicParams) (CreatePagePublicRes, error)
 	// CreateReplyMessage invokes createReplyMessage operation.
 	//
 	// This endpoint creates a reply message.
 	//
 	// POST /api/v3/workspaces/{workspace_id}/chat/messages/{message_id}/replies
-	CreateReplyMessage(ctx context.Context, request *CommentCreateChatMessage, params CreateReplyMessageParams) (CreateReplyMessageRes, error)
+	CreateReplyMessage(ctx context.Context, request *CommentCreateReplyMessage, params CreateReplyMessageParams) (CreateReplyMessageRes, error)
+	// CreateScheduledChatMessage invokes createScheduledChatMessage operation.
+	//
+	// This endpoint schedules a top level message to be sent to a Channel later, as the authenticated
+	// user. Each user can have up to 100 scheduled messages per Workspace, including scheduled task
+	// comments.
+	//
+	// POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/scheduled_messages
+	CreateScheduledChatMessage(ctx context.Context, request *CommentCreateScheduledChatMessage, params CreateScheduledChatMessageParams) (CreateScheduledChatMessageRes, error)
+	// CreateSkill invokes createSkill operation.
+	//
+	// Creates an AI Skill from Markdown instructions, as a private draft you own unless you set it active.
+	// With parent_id it is created as a direct sub-skill of that AI Skill instead. The AI Skills list of
+	// the Workspace is created on first use.
+	//
+	// POST /api/v3/workspaces/{workspace_id}/ai/skills
+	CreateSkill(ctx context.Context, request *AiCreateSkillRequest, params CreateSkillParams) (CreateSkillRes, error)
+	// DeleteAttachment invokes deleteAttachment operation.
+	//
+	// This endpoint moves the attachment {attachment_id} to the trash.
+	//
+	// DELETE /api/v3/workspaces/{workspace_id}/attachments/{attachment_id}
+	DeleteAttachment(ctx context.Context, params DeleteAttachmentParams) (DeleteAttachmentRes, error)
 	// DeleteChatChannel invokes deleteChatChannel operation.
 	//
 	// This endpoint deletes a Channel. Applies to Channels tied to a Space, Folder, or List or not tied to
@@ -101,12 +122,67 @@ type Invoker interface {
 	//
 	// DELETE /api/v3/workspaces/{workspace_id}/chat/messages/{message_id}/reactions/{reaction}
 	DeleteChatReaction(ctx context.Context, params DeleteChatReactionParams) (DeleteChatReactionRes, error)
+	// DeletePagePublic invokes deletePagePublic operation.
+	//
+	// Delete a Page.
+	//
+	// DELETE /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
+	DeletePagePublic(ctx context.Context, params DeletePagePublicParams) (jx.Raw, error)
+	// DeleteScheduledChatMessage invokes deleteScheduledChatMessage operation.
+	//
+	// This endpoint cancels one of the authenticated user's scheduled messages so it is never sent.
+	//
+	// DELETE /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+	DeleteScheduledChatMessage(ctx context.Context, params DeleteScheduledChatMessageParams) (DeleteScheduledChatMessageRes, error)
+	// DeleteSkill invokes deleteSkill operation.
+	//
+	// Moves an AI Skill and every sub-skill under it to Trash, where they can be restored from the app.
+	// Deleting a sub-skill leaves its parent untouched.
+	//
+	// DELETE /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+	DeleteSkill(ctx context.Context, params DeleteSkillParams) (DeleteSkillRes, error)
 	// EditPagePublic invokes editPagePublic operation.
 	//
-	// Edit a page in a Doc.
+	// Edits a page in a Doc.
 	//
 	// PUT /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
-	EditPagePublic(ctx context.Context, request *PublicDocsPublicEditPageOptionsDto, params EditPagePublicParams) (jx.Raw, error)
+	EditPagePublic(ctx context.Context, request *PublicDocsPublicEditPageOptionsDto, params EditPagePublicParams) (EditPagePublicRes, error)
+	// FollowChatChannel invokes followChatChannel operation.
+	//
+	// This endpoint adds a user to the followers of a Channel. To follow the Channel as the authenticated
+	// user, pass that user's own ID. Adding another user requires permission to add followers to the
+	// Channel, and that user must have access to it.
+	//
+	// POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/followers/{user_id}
+	FollowChatChannel(ctx context.Context, params FollowChatChannelParams) (FollowChatChannelRes, error)
+	// GetAiCreditUsagePublic invokes getAiCreditUsagePublic operation.
+	//
+	// Reports the AI credits the Workspace consumed in one calendar month (UTC), with each figure also in
+	// US dollars at 1,000 AI credits per dollar. The breakdown per AI feature, user and AI agent is served
+	// from `links.rows`. Only the features the Workspace AI Analytics dashboard shows are reported. The
+	// figures are read from the monthly usage counters, so manual adjustments can make them differ from
+	// the dashboard Usage Trend chart. Features the Workspace counts over a window other than the calendar
+	// month are listed in `scope.unreported_features` and left out of the figures. Requires the permission
+	// to view Workspace usage.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/ai_credit_usage
+	GetAiCreditUsagePublic(ctx context.Context, params GetAiCreditUsagePublicParams) (GetAiCreditUsagePublicRes, error)
+	// GetAiCreditUsageRowsPublic invokes getAiCreditUsageRowsPublic operation.
+	//
+	// Lists the AI credits the Workspace consumed in one calendar month (UTC), one row per AI feature,
+	// user and AI agent with credits, in a stable order. For a completed month, the rows add up to the
+	// totals of Retrieve AI credit usage. Figures for the current month are live and can change between
+	// calls. Requires the permission to view Workspace usage.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/ai_credit_usage/rows
+	GetAiCreditUsageRowsPublic(ctx context.Context, params GetAiCreditUsageRowsPublicParams) (GetAiCreditUsageRowsPublicRes, error)
+	// GetChannelScheduledChatMessages invokes getChannelScheduledChatMessages operation.
+	//
+	// This endpoint retrieves the authenticated user's scheduled messages for a Channel that have not been
+	// sent yet, the soonest first.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/scheduled_messages
+	GetChannelScheduledChatMessages(ctx context.Context, params GetChannelScheduledChatMessagesParams) (GetChannelScheduledChatMessagesRes, error)
 	// GetChatChannel invokes getChatChannel operation.
 	//
 	// This endpoint retrieves a specific Channel given its ID.
@@ -157,127 +233,351 @@ type Invoker interface {
 	GetChatMessages(ctx context.Context, params GetChatMessagesParams) (GetChatMessagesRes, error)
 	// GetDocPageListingPublic invokes getDocPageListingPublic operation.
 	//
-	// View the PageListing for a Doc.
+	// Returns the page tree of a Doc: the ID, name and parent of each Page, nested by subpage, without
+	// Page content.
 	//
 	// GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/page_listing
 	GetDocPageListingPublic(ctx context.Context, params GetDocPageListingPublicParams) (GetDocPageListingPublicRes, error)
 	// GetDocPagesPublic invokes getDocPagesPublic operation.
 	//
-	// View the pages belonging to a Doc.
+	// Returns the pages of a Doc, including their content.
 	//
 	// GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages
-	GetDocPagesPublic(ctx context.Context, params GetDocPagesPublicParams) (PublicDocsGetDocPagesPublic200Response, error)
+	GetDocPagesPublic(ctx context.Context, params GetDocPagesPublicParams) (GetDocPagesPublicRes, error)
 	// GetDocPublic invokes getDocPublic operation.
 	//
-	// View information about a Doc.
+	// Returns the details of a Doc.
 	//
 	// GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}
 	GetDocPublic(ctx context.Context, params GetDocPublicParams) (GetDocPublicRes, error)
+	// GetOidcJwks invokes getOidcJwks operation.
+	//
+	// Returns the public keys relying parties use to verify id_tokens issued by the ClickUp OAuth flow
+	// (RFC 7517). Unauthenticated and cacheable.
+	//
+	// GET /api/v3/utils/oidc/jwks
+	GetOidcJwks(ctx context.Context) (*AuthenticationOidcJwksResponseDto, error)
+	// GetOidcUserinfo invokes getOidcUserinfo operation.
+	//
+	// Returns the standard OpenID Connect claims of the user an OAuth access token belongs to. The token
+	// must have been granted the `openid` scope; `profile` adds the name and picture claims and `email`
+	// adds the email claims. Personal API keys are not accepted.
+	//
+	// GET /api/v3/users/userinfo
+	GetOidcUserinfo(ctx context.Context) (GetOidcUserinfoRes, error)
 	// GetPagePublic invokes getPagePublic operation.
 	//
-	// View the information about a page in a Doc. Due to markdown format limitations, some content
-	// elements [will not be displayed exactly as they appear in ClickUp].
+	// Returns a page in a Doc. Due to Markdown format limitations, some content elements
+	// [are not displayed exactly as they appear in ClickUp].
 	//
-	// [will not be displayed exactly as they appear in ClickUp]: doc:docsimportexportlimitations/
+	// [are not displayed exactly as they appear in ClickUp]: https://developer.clickup.com/docs/docsimportexportlimitations
 	//
 	// GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
 	GetPagePublic(ctx context.Context, params GetPagePublicParams) (GetPagePublicRes, error)
 	// GetParentEntityAttachments invokes getParentEntityAttachments operation.
 	//
-	// Return a list of attachments for the specified entity, including a task or File type Custom Field.
+	// Returns the attachments of the entity {entity_id} of type {entity_type}, such as a task or a File
+	// Custom Field.
 	//
 	// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/attachments
 	GetParentEntityAttachments(ctx context.Context, params GetParentEntityAttachmentsParams) (GetParentEntityAttachmentsRes, error)
+	// GetPersonalPriorities invokes getPersonalPriorities operation.
+	//
+	// This endpoint retrieves a user's Personal Priorities, the ordered list of tasks the user is focusing
+	// on, top priority first. Tasks the authenticated user cannot view keep their position and are marked
+	// as not accessible. To use the authenticated user's own Personal Priorities, pass that user's ID.
+	// Another user's Personal Priorities need permission to view them.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities
+	GetPersonalPriorities(ctx context.Context, params GetPersonalPrioritiesParams) (GetPersonalPrioritiesRes, error)
+	// GetPointEstimates invokes getPointEstimates operation.
+	//
+	// Retrieves the per-assignee point estimate breakdown for a task, including both user and group
+	// assignees. Returns the total point estimate, individual estimates per user assignee, and estimates
+	// per group assignee. When no assignees (user or group) have points allocated, the total is attributed
+	// to "unassigned". Requires the "Sprint Points" ClickApp to be enabled and the Workspace to be on
+	// Business plan or higher.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/point_estimates
+	GetPointEstimates(ctx context.Context, params GetPointEstimatesParams) (GetPointEstimatesRes, error)
+	// GetScheduledChatMessage invokes getScheduledChatMessage operation.
+	//
+	// This endpoint retrieves one of the authenticated user's scheduled messages.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+	GetScheduledChatMessage(ctx context.Context, params GetScheduledChatMessageParams) (GetScheduledChatMessageRes, error)
+	// GetScheduledChatMessages invokes getScheduledChatMessages operation.
+	//
+	// This endpoint retrieves the authenticated user's scheduled messages across all Channels that have
+	// not been sent yet, the soonest first.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/chat/scheduled_messages
+	GetScheduledChatMessages(ctx context.Context, params GetScheduledChatMessagesParams) (GetScheduledChatMessagesRes, error)
+	// GetSkill invokes getSkill operation.
+	//
+	// Reads one AI Skill or sub-skill: its instructions as Markdown, links to its direct sub-skills, links
+	// to its files, and its version. Walk an AI Skill tree by reading each sub-skill ID. An AI Skill you
+	// cannot read answers 404, the same as an unknown ID.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+	GetSkill(ctx context.Context, params GetSkillParams) (GetSkillRes, error)
 	// GetSubtypes invokes getSubtypes operation.
 	//
-	// Get the ID of each post subtype (Announcement, Discussion, Idea, and Update) for your Workspace, to
-	// use when [sending a message] with `type: post`. Subtype IDs are unique to each Workspace.
+	// Returns the ID of each post subtype in a Workspace (Announcement, Discussion, Idea, and Update by
+	// default), to use as `post_data.subtype.id` when [sending a message] with `type: post`.
+	//
+	// Subtype IDs are unique to each Workspace.
 	//
 	// [sending a message]: https://developer.clickup.com/reference/createchatmessage
 	//
 	// GET /api/v3/workspaces/{workspace_id}/comments/types/{comment_type}/subtypes
-	GetSubtypes(ctx context.Context, params GetSubtypesParams) (jx.Raw, error)
+	GetSubtypes(ctx context.Context, params GetSubtypesParams) (GetSubtypesRes, error)
+	// GetTaskGroupWatchers invokes getTaskGroupWatchers operation.
+	//
+	// This endpoint retrieves the list of group watchers for a specific task.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/group_watchers
+	GetTaskGroupWatchers(ctx context.Context, params GetTaskGroupWatchersParams) (GetTaskGroupWatchersRes, error)
+	// GetTaskLists invokes getTaskLists operation.
+	//
+	// This endpoint retrieves the task's home list and TIML (Task In Multiple Lists) lists.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/lists
+	GetTaskLists(ctx context.Context, params GetTaskListsParams) (GetTaskListsRes, error)
+	// GetTaskTagsPublic invokes getTaskTagsPublic operation.
+	//
+	// This endpoint retrieves the list of tags for the task.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/tags
+	GetTaskTagsPublic(ctx context.Context, params GetTaskTagsPublicParams) (GetTaskTagsPublicRes, error)
+	// GetTimeEstimatesByUser invokes getTimeEstimatesByUser operation.
+	//
+	// Retrieves the per-assignee time estimate breakdown for a task. Returns the total time estimate and
+	// individual estimates per assignee. The key "unassigned" represents time not assigned to any specific
+	// user. Requires the Workspace to be on Business plan or higher.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
+	GetTimeEstimatesByUser(ctx context.Context, params GetTimeEstimatesByUserParams) (GetTimeEstimatesByUserRes, error)
+	// ListSkills invokes listSkills operation.
+	//
+	// Lists the top-level AI Skills of the Workspace that you can read, newest first. Sub-skills are not
+	// listed; read an AI Skill to find its sub-skills. Drafts are listed only for their creator. Page with
+	// limit and next_cursor: send next_cursor back as cursor exactly as received, and stop when it is an
+	// empty string. Filters combine with AND and status takes one value per request.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/ai/skills
+	ListSkills(ctx context.Context, params ListSkillsParams) (ListSkillsRes, error)
+	// MovePersonalPriority invokes movePersonalPriority operation.
+	//
+	// This endpoint moves a task to a new position in a user's Personal Priorities. To use the
+	// authenticated user's own Personal Priorities, pass that user's ID. Another user's Personal
+	// Priorities need permission to view them.
+	//
+	// PATCH /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+	MovePersonalPriority(ctx context.Context, request *TaskMovePersonalPriorityBody, params MovePersonalPriorityParams) (MovePersonalPriorityRes, error)
 	// MoveTask invokes moveTask operation.
 	//
-	// Move a task to a new List. For Tasks in Multiple Lists, this endpoint only moves the task to a new
-	// home List.
+	// Moves a task to a new home List. For a task in multiple Lists, only the home List changes. Subtasks
+	// cannot be moved.
 	//
 	// [Learn more] about the options available when moving a task to a new List.
 	//
-	// [Learn more]: doc:move-a-task-to-a-new-list
+	// [Learn more]: https://developer.clickup.com/docs/move-a-task-to-a-new-list
 	//
 	// PUT /api/v3/workspaces/{workspace_id}/tasks/{task_id}/home_list/{list_id}
 	MoveTask(ctx context.Context, request *TaskMoveTaskBodyParamsDto, params MoveTaskParams) (MoveTaskRes, error)
 	// PatchChatMessage invokes patchChatMessage operation.
 	//
-	// This endpoint updates a message.
+	// This endpoint updates a message. `content` replaces the whole message. In `text/md`, a file link or
+	// image read from this message (including a short-lived download link) keeps its file, except a file
+	// inside a table made in the ClickUp app. A file left out of `content` is removed from the message,
+	// and deleted if it was uploaded to this message. `text/plain` content removes every file. Add a new
+	// file with `[title](#attachment#<attachment_id>)` or `![title](#attachment#<attachment_id>)`. Leave
+	// out `content` to change only `resolved`, the assignee or the post data; the message body is then
+	// untouched. A read right after an edit can briefly return the previous content.
 	//
 	// PATCH /api/v3/workspaces/{workspace_id}/chat/messages/{message_id}
 	PatchChatMessage(ctx context.Context, request *CommentPatchChatMessage, params PatchChatMessageParams) (PatchChatMessageRes, error)
+	// PatchScheduledChatMessage invokes patchScheduledChatMessage operation.
+	//
+	// This endpoint changes the content or the send time of one of the authenticated user's scheduled
+	// messages.
+	//
+	// PATCH /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+	PatchScheduledChatMessage(ctx context.Context, request *CommentPatchScheduledChatMessage, params PatchScheduledChatMessageParams) (PatchScheduledChatMessageRes, error)
 	// PostEntityAttachment invokes postEntityAttachment operation.
 	//
-	// Upload an attachment to a task or to a file type Custom Field. Once a file has been uploaded to a
-	// `custom_fields` entity, use [Set Custom Field Value] to associate the uploaded file with a task. To
-	// retrieve the ID of a Custom Field, you can use [Get List Custom Fields] or [Get task].
+	// Uploads a file as an attachment to the entity {entity_id} of type {entity_type}: a task, a File
+	// Custom Field, a Channel or a chat thread.
 	//
-	// [Set Custom Field Value]: ref:SetCustomFieldValue
-	// [Get List Custom Fields]: red:GetAccessibleCustomFields
-	// [Get task]: ref:GetTask
+	// Once a file has been uploaded to a `custom_fields` entity, use [Set Custom Field Value] to associate
+	// the uploaded file with a task.
+	//
+	// To retrieve the ID of a Custom Field, use [Get List Custom Fields] or [Get task].
+	//
+	// [Set Custom Field Value]: https://developer.clickup.com/reference/setcustomfieldvalue
+	// [Get List Custom Fields]: https://developer.clickup.com/reference/getaccessiblecustomfields
+	// [Get task]: https://developer.clickup.com/reference/gettask
 	//
 	// POST /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/attachments
 	PostEntityAttachment(ctx context.Context, request *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart, params PostEntityAttachmentParams) (PostEntityAttachmentRes, error)
+	// PostOidcUserinfo invokes postOidcUserinfo operation.
+	//
+	// Same as GET; OpenID Connect Core 5.3 requires both methods. The access token travels in the
+	// Authorization header for both.
+	//
+	// POST /api/v3/users/userinfo
+	PostOidcUserinfo(ctx context.Context) (PostOidcUserinfoRes, error)
+	// PublicGetAcl invokes publicGetAcl operation.
+	//
+	// Returns the privacy, owner and sharing settings of an object or location in a Workspace.
+	//
+	// This endpoint doesn't list who the object is shared with. Use the URL in `links.entries` to get the
+	// users and user groups (Teams) it's shared with.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls
+	PublicGetAcl(ctx context.Context, params PublicGetAclParams) (PublicGetAclRes, error)
+	// PublicGetAclEntries invokes publicGetAclEntries operation.
+	//
+	// Returns the users and user groups (Teams) an object or location is shared with directly, and their
+	// permission levels. Access inherited from a parent location isn't included.
+	//
+	// Results are paginated. To get the next page, pass the `next_cursor` from the response as `cursor`.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/entries
+	PublicGetAclEntries(ctx context.Context, params PublicGetAclEntriesParams) (PublicGetAclEntriesRes, error)
+	// PublicGetEffectiveAcl invokes publicGetEffectiveAcl operation.
+	//
+	// Returns whether the object is private, itself or through its parents, and the level a Workspace
+	// member other than a guest gets on it without an effective entry. The users with an entry on the
+	// object or its parents, and the level each one resolves to, are served from links.entries.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/effective
+	PublicGetEffectiveAcl(ctx context.Context, params PublicGetEffectiveAclParams) (PublicGetEffectiveAclRes, error)
+	// PublicGetEffectiveAclEntries invokes publicGetEffectiveAclEntries operation.
+	//
+	// Returns one entry per user with an entry on the object or its parents, with the level the user
+	// resolves to and where it comes from: a group, a parent, or a default permission level. A direct
+	// entry on the object decides over inherited ones, even when it is lower. Workspace members without an
+	// entry are not listed; the effective access of the object describes them.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/effective/entries
+	PublicGetEffectiveAclEntries(ctx context.Context, params PublicGetEffectiveAclEntriesParams) (PublicGetEffectiveAclEntriesRes, error)
+	// PublicListPeopleFieldValues invokes publicListPeopleFieldValues operation.
+	//
+	// Returns one user's people field values that the calling user can see.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/users/{user_id}/people_field_values
+	PublicListPeopleFieldValues(ctx context.Context, params PublicListPeopleFieldValuesParams) (PublicListPeopleFieldValuesRes, error)
+	// PublicListPeopleFields invokes publicListPeopleFields operation.
+	//
+	// Returns the people fields in the Workspace that the calling user can see.
+	//
+	// GET /api/v3/workspaces/{workspace_id}/people_fields
+	PublicListPeopleFields(ctx context.Context, params PublicListPeopleFieldsParams) (PublicListPeopleFieldsRes, error)
 	// PublicPatchAcl invokes publicPatchAcl operation.
 	//
-	// Update the privacy and access settings of an object or location in the Workspace. Note that sharing
-	// an item may incur charges.
+	// Updates the privacy of an object or location in a Workspace, and gives, changes or removes the
+	// access of users and user groups (Teams). Sharing an object may incur charges.
 	//
-	// PATCH /api/v3/workspaces/{workspace_id}/{object_type}/{object_id}/acls
-	PublicPatchAcl(ctx context.Context, request *UserPatchAclApiRequest, params PublicPatchAclParams) (jx.Raw, error)
+	// PATCH /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls
+	PublicPatchAcl(ctx context.Context, request *UserPatchAclApiRequest, params PublicPatchAclParams) (PublicPatchAclRes, error)
+	// PublicSearchPeopleFieldValues invokes publicSearchPeopleFieldValues operation.
+	//
+	// Returns people field values for several users at once. Users the calling user may not view are left
+	// out.
+	//
+	// POST /api/v3/workspaces/{workspace_id}/users/people_field_values/search
+	PublicSearchPeopleFieldValues(ctx context.Context, request *UserPublicSearchPeopleFieldValuesRequest, params PublicSearchPeopleFieldValuesParams) (PublicSearchPeopleFieldValuesRes, error)
+	// PublicSetPeopleFieldValues invokes publicSetPeopleFieldValues operation.
+	//
+	// Sets people field values for one user. Each field is written on its own: fields that cannot be
+	// written are listed in fields_failed with the reason, and the others are still written.
+	//
+	// PATCH /api/v3/workspaces/{workspace_id}/users/{user_id}/people_field_values
+	PublicSetPeopleFieldValues(ctx context.Context, request *UserPublicSetPeopleFieldValuesRequest, params PublicSetPeopleFieldValuesParams) (PublicSetPeopleFieldValuesRes, error)
+	// PutPersonalPriority invokes putPersonalPriority operation.
+	//
+	// This endpoint puts a task in a user's Personal Priorities. A task that is not there yet is added at
+	// the given position or at the bottom. A task that is already there is moved to the given position, or
+	// left where it is when no position is given, so repeating the call is safe. Adding a task to another
+	// user's Personal Priorities makes that user a watcher of the task and may notify them. Guests can
+	// only add tasks to their own Personal Priorities. To use the authenticated user's own Personal
+	// Priorities, pass that user's ID. Another user's Personal Priorities need permission to view them.
+	//
+	// PUT /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+	PutPersonalPriority(ctx context.Context, request *TaskPutPersonalPriorityBody, params PutPersonalPriorityParams) (PutPersonalPriorityRes, error)
 	// QueryAuditLog invokes queryAuditLog operation.
 	//
-	// Create Workspace-level audit logs. Only the Workspace owner can create audit logs. Note: This
-	// endpoint is only available to Workspaces on our [Enterprise Plan].
+	// Returns the audit log events of a Workspace that match the filter, newest first. Only the Workspace
+	// owner, and users given the permission to view audit logs, can query audit logs.
+	//
+	// Results are paginated with the `cursor` and `limit` query parameters. To get the next page, pass the
+	// `next_cursor` from the response as `cursor` and keep the request body unchanged.
+	//
+	// This endpoint is only available to Workspaces on the [Enterprise Plan] or above.
 	//
 	// [Enterprise Plan]: https://clickup.com/pricing
 	//
 	// POST /api/v3/workspaces/{workspace_id}/auditlogs
-	QueryAuditLog(ctx context.Context, request *AutoAuditlogAuditLogQueryRequest, params QueryAuditLogParams) (jx.Raw, error)
+	QueryAuditLog(ctx context.Context, request *AutoAuditlogAuditLogQueryRequest, params QueryAuditLogParams) (*AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response, error)
+	// RemovePersonalPriority invokes removePersonalPriority operation.
+	//
+	// This endpoint removes a task from a user's Personal Priorities. Removing a task that is not in the
+	// Personal Priorities succeeds and changes nothing. To use the authenticated user's own Personal
+	// Priorities, pass that user's ID. Another user's Personal Priorities need permission to view them.
+	//
+	// DELETE /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+	RemovePersonalPriority(ctx context.Context, params RemovePersonalPriorityParams) (RemovePersonalPriorityRes, error)
 	// ReplaceTimeEstimatesByUser invokes replaceTimeEstimatesByUser operation.
 	//
-	// Replaces all time estimates for a task with the provided time estimates. Any existing time estimates
-	// not included in the request will be removed.
+	// Replaces all time estimates for a task with the provided values. Any existing time estimates not
+	// included in the request are removed, so an empty array removes them all.
 	//
-	// Assignees must be currently assigned to the task, or use `assignee: unassigned` to set a time
-	// estimates for unassigned work.
+	// Each assignee must be currently assigned to the task, or use `unassigned` to set time that is not
+	// assigned to anyone. Each assignee can appear once, with up to 10 estimates per request.
 	//
-	// You can set up to 10 estimates per request.
-	//
-	// Note: This endpoint is only available on our Business Plan or above.
+	// Requires the Workspace to be on Business plan or higher.
 	//
 	// PUT /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
 	ReplaceTimeEstimatesByUser(ctx context.Context, request TaskPublicApiTaskControllerReplaceTimeEstimatesByUserRequest, params ReplaceTimeEstimatesByUserParams) (ReplaceTimeEstimatesByUserRes, error)
 	// SearchDocsPublic invokes searchDocsPublic operation.
 	//
-	// View the Docs in your Workspace. You can only view information of Docs you can access.
+	// Returns the Docs in a Workspace. Only Docs the user can access are returned.
 	//
 	// GET /api/v3/workspaces/{workspace_id}/docs
 	SearchDocsPublic(ctx context.Context, params SearchDocsPublicParams) (*PublicDocsDocsSearchResultDto, error)
+	// UnfollowChatChannel invokes unfollowChatChannel operation.
+	//
+	// This endpoint removes a user from the followers of a Channel. To unfollow the Channel as the
+	// authenticated user, pass that user's own ID. Removing another user requires permission to remove
+	// followers from the Channel.
+	//
+	// DELETE /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/followers/{user_id}
+	UnfollowChatChannel(ctx context.Context, params UnfollowChatChannelParams) (UnfollowChatChannelRes, error)
 	// UpdateChatChannel invokes updateChatChannel operation.
 	//
 	// This endpoint updates a single Channel.
 	//
 	// PATCH /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}
 	UpdateChatChannel(ctx context.Context, request *ChatUpdateChatChannel, params UpdateChatChannelParams) (UpdateChatChannelRes, error)
+	// UpdateSkill invokes updateSkill operation.
+	//
+	// Changes the name, instructions, summary, category or status of an AI Skill or sub-skill. Each field
+	// sent replaces its current value; an empty summary or category clears it. Moving a sub-skill to
+	// another parent is not supported.
+	//
+	// PATCH /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+	UpdateSkill(ctx context.Context, request *AiUpdateSkillRequest, params UpdateSkillParams) (UpdateSkillRes, error)
 	// UpdateTimeEstimatesByUser invokes updateTimeEstimatesByUser operation.
 	//
-	// Replace the time estimates on a task for specified assignees.
+	// Updates the time estimates for the provided assignees on a task and leaves the estimates of other
+	// assignees unchanged.
 	//
-	// Assignees must be currently assigned to the task, or use `assignee: unassigned` to set a time
-	// estimates for unassigned work.
+	// Each assignee must be currently assigned to the task, or use `unassigned` to set time that is not
+	// assigned to anyone. Each assignee can appear once, with up to 10 estimates per request.
 	//
-	// You can set up to 10 estimates per request.
-	//
-	// Note: This endpoint is only available on our Business Plan or above.
+	// Requires the Workspace to be on Business plan or higher.
 	//
 	// PATCH /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
 	UpdateTimeEstimatesByUser(ctx context.Context, request TaskPublicApiTaskControllerUpdateTimeEstimatesByUserRequest, params UpdateTimeEstimatesByUserParams) (UpdateTimeEstimatesByUserRes, error)
@@ -326,8 +626,8 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 
 // CreateChatChannel invokes createChatChannel operation.
 //
-// This endpoint creates a new Channel not tied to a Space, Folder, or List. If a Channel with the
-// specified name already exists it returns it.
+// This endpoint creates a new Channel not tied to a Space, Folder, or List. Channel names must be
+// unique within a Workspace.
 //
 // POST /api/v3/workspaces/{workspace_id}/chat/channels
 func (c *Client) CreateChatChannel(ctx context.Context, request *ChatCreateChatChannel, params CreateChatChannelParams) (CreateChatChannelRes, error) {
@@ -465,7 +765,7 @@ func (c *Client) sendCreateChatChannel(ctx context.Context, request *ChatCreateC
 
 // CreateChatMessage invokes createChatMessage operation.
 //
-// This endpoint creates a top level message.
+// Sends a top-level message to a Channel.
 //
 // POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/messages
 func (c *Client) CreateChatMessage(ctx context.Context, request *CommentCreateChatMessage, params CreateChatMessageParams) (CreateChatMessageRes, error) {
@@ -699,7 +999,10 @@ func (c *Client) sendCreateChatReaction(ctx context.Context, request *CommentCre
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.MessageID))
+			if unwrapped := string(params.MessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -918,15 +1221,15 @@ func (c *Client) sendCreateDirectMessageChatChannel(ctx context.Context, request
 
 // CreateDocPublic invokes createDocPublic operation.
 //
-// Create a new Doc.
+// Creates a Doc in a Workspace.
 //
 // POST /api/v3/workspaces/{workspace_id}/docs
-func (c *Client) CreateDocPublic(ctx context.Context, request *PublicDocsCreateDocOptionsDto, params CreateDocPublicParams) (*PublicDocsDocDto, error) {
+func (c *Client) CreateDocPublic(ctx context.Context, request *PublicDocsPublicCreateDocOptionsDto, params CreateDocPublicParams) (*PublicDocsDocDto, error) {
 	res, err := c.sendCreateDocPublic(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendCreateDocPublic(ctx context.Context, request *PublicDocsCreateDocOptionsDto, params CreateDocPublicParams) (res *PublicDocsDocDto, err error) {
+func (c *Client) sendCreateDocPublic(ctx context.Context, request *PublicDocsPublicCreateDocOptionsDto, params CreateDocPublicParams) (res *PublicDocsDocDto, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("createDocPublic"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1195,15 +1498,15 @@ func (c *Client) sendCreateLocationChatChannel(ctx context.Context, request *Cha
 
 // CreatePagePublic invokes createPagePublic operation.
 //
-// Create a page in a Doc.
+// Creates a page in a Doc.
 //
 // POST /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages
-func (c *Client) CreatePagePublic(ctx context.Context, request *PublicDocsPublicCreatePageOptionsDto, params CreatePagePublicParams) (*PublicDocsPageV3Dto, error) {
+func (c *Client) CreatePagePublic(ctx context.Context, request *PublicDocsPublicCreatePageOptionsDto, params CreatePagePublicParams) (CreatePagePublicRes, error) {
 	res, err := c.sendCreatePagePublic(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendCreatePagePublic(ctx context.Context, request *PublicDocsPublicCreatePageOptionsDto, params CreatePagePublicParams) (res *PublicDocsPageV3Dto, err error) {
+func (c *Client) sendCreatePagePublic(ctx context.Context, request *PublicDocsPublicCreatePageOptionsDto, params CreatePagePublicParams) (res CreatePagePublicRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("createPagePublic"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1272,7 +1575,10 @@ func (c *Client) sendCreatePagePublic(ctx context.Context, request *PublicDocsPu
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.DocID))
+			if unwrapped := string(params.DocID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1355,12 +1661,12 @@ func (c *Client) sendCreatePagePublic(ctx context.Context, request *PublicDocsPu
 // This endpoint creates a reply message.
 //
 // POST /api/v3/workspaces/{workspace_id}/chat/messages/{message_id}/replies
-func (c *Client) CreateReplyMessage(ctx context.Context, request *CommentCreateChatMessage, params CreateReplyMessageParams) (CreateReplyMessageRes, error) {
+func (c *Client) CreateReplyMessage(ctx context.Context, request *CommentCreateReplyMessage, params CreateReplyMessageParams) (CreateReplyMessageRes, error) {
 	res, err := c.sendCreateReplyMessage(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendCreateReplyMessage(ctx context.Context, request *CommentCreateChatMessage, params CreateReplyMessageParams) (res CreateReplyMessageRes, err error) {
+func (c *Client) sendCreateReplyMessage(ctx context.Context, request *CommentCreateReplyMessage, params CreateReplyMessageParams) (res CreateReplyMessageRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("createReplyMessage"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1429,7 +1735,10 @@ func (c *Client) sendCreateReplyMessage(ctx context.Context, request *CommentCre
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.MessageID))
+			if unwrapped := string(params.MessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1500,6 +1809,461 @@ func (c *Client) sendCreateReplyMessage(ctx context.Context, request *CommentCre
 
 	stage = "DecodeResponse"
 	result, err := decodeCreateReplyMessageResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CreateScheduledChatMessage invokes createScheduledChatMessage operation.
+//
+// This endpoint schedules a top level message to be sent to a Channel later, as the authenticated
+// user. Each user can have up to 100 scheduled messages per Workspace, including scheduled task
+// comments.
+//
+// POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/scheduled_messages
+func (c *Client) CreateScheduledChatMessage(ctx context.Context, request *CommentCreateScheduledChatMessage, params CreateScheduledChatMessageParams) (CreateScheduledChatMessageRes, error) {
+	res, err := c.sendCreateScheduledChatMessage(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreateScheduledChatMessage(ctx context.Context, request *CommentCreateScheduledChatMessage, params CreateScheduledChatMessageParams) (res CreateScheduledChatMessageRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("createScheduledChatMessage"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/scheduled_messages"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateScheduledChatMessageOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/chat/channels/"
+	{
+		// Encode "channel_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "channel_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ChannelID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/scheduled_messages"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateScheduledChatMessageRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, CreateScheduledChatMessageOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateScheduledChatMessageResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CreateSkill invokes createSkill operation.
+//
+// Creates an AI Skill from Markdown instructions, as a private draft you own unless you set it active.
+// With parent_id it is created as a direct sub-skill of that AI Skill instead. The AI Skills list of
+// the Workspace is created on first use.
+//
+// POST /api/v3/workspaces/{workspace_id}/ai/skills
+func (c *Client) CreateSkill(ctx context.Context, request *AiCreateSkillRequest, params CreateSkillParams) (CreateSkillRes, error) {
+	res, err := c.sendCreateSkill(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCreateSkill(ctx context.Context, request *AiCreateSkillRequest, params CreateSkillParams) (res CreateSkillRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("createSkill"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/ai/skills"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CreateSkillOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ai/skills"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCreateSkillRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, CreateSkillOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeCreateSkillResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteAttachment invokes deleteAttachment operation.
+//
+// This endpoint moves the attachment {attachment_id} to the trash.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/attachments/{attachment_id}
+func (c *Client) DeleteAttachment(ctx context.Context, params DeleteAttachmentParams) (DeleteAttachmentRes, error) {
+	res, err := c.sendDeleteAttachment(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeleteAttachment(ctx context.Context, params DeleteAttachmentParams) (res DeleteAttachmentRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("deleteAttachment"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/attachments/{attachment_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteAttachmentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/attachments/"
+	{
+		// Encode "attachment_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "attachment_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.AttachmentID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, DeleteAttachmentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteAttachmentResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1740,7 +2504,10 @@ func (c *Client) sendDeleteChatMessage(ctx context.Context, params DeleteChatMes
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.MessageID))
+			if unwrapped := string(params.MessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1893,7 +2660,10 @@ func (c *Client) sendDeleteChatReaction(ctx context.Context, params DeleteChatRe
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.MessageID))
+			if unwrapped := string(params.MessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -1986,17 +2756,508 @@ func (c *Client) sendDeleteChatReaction(ctx context.Context, params DeleteChatRe
 	return result, nil
 }
 
+// DeletePagePublic invokes deletePagePublic operation.
+//
+// Delete a Page.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
+func (c *Client) DeletePagePublic(ctx context.Context, params DeletePagePublicParams) (jx.Raw, error) {
+	res, err := c.sendDeletePagePublic(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeletePagePublic(ctx context.Context, params DeletePagePublicParams) (res jx.Raw, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("deletePagePublic"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeletePagePublicOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := float64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/docs/"
+	{
+		// Encode "doc_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "doc_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.DocID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/pages/"
+	{
+		// Encode "page_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "page_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.PageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, DeletePagePublicOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeletePagePublicResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteScheduledChatMessage invokes deleteScheduledChatMessage operation.
+//
+// This endpoint cancels one of the authenticated user's scheduled messages so it is never sent.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+func (c *Client) DeleteScheduledChatMessage(ctx context.Context, params DeleteScheduledChatMessageParams) (DeleteScheduledChatMessageRes, error) {
+	res, err := c.sendDeleteScheduledChatMessage(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeleteScheduledChatMessage(ctx context.Context, params DeleteScheduledChatMessageParams) (res DeleteScheduledChatMessageRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("deleteScheduledChatMessage"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteScheduledChatMessageOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/chat/scheduled_messages/"
+	{
+		// Encode "scheduled_message_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "scheduled_message_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ScheduledMessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, DeleteScheduledChatMessageOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteScheduledChatMessageResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// DeleteSkill invokes deleteSkill operation.
+//
+// Moves an AI Skill and every sub-skill under it to Trash, where they can be restored from the app.
+// Deleting a sub-skill leaves its parent untouched.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+func (c *Client) DeleteSkill(ctx context.Context, params DeleteSkillParams) (DeleteSkillRes, error) {
+	res, err := c.sendDeleteSkill(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendDeleteSkill(ctx context.Context, params DeleteSkillParams) (res DeleteSkillRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("deleteSkill"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, DeleteSkillOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ai/skills/"
+	{
+		// Encode "skill_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "skill_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.SkillID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, DeleteSkillOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeDeleteSkillResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // EditPagePublic invokes editPagePublic operation.
 //
-// Edit a page in a Doc.
+// Edits a page in a Doc.
 //
 // PUT /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
-func (c *Client) EditPagePublic(ctx context.Context, request *PublicDocsPublicEditPageOptionsDto, params EditPagePublicParams) (jx.Raw, error) {
+func (c *Client) EditPagePublic(ctx context.Context, request *PublicDocsPublicEditPageOptionsDto, params EditPagePublicParams) (EditPagePublicRes, error) {
 	res, err := c.sendEditPagePublic(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendEditPagePublic(ctx context.Context, request *PublicDocsPublicEditPageOptionsDto, params EditPagePublicParams) (res jx.Raw, err error) {
+func (c *Client) sendEditPagePublic(ctx context.Context, request *PublicDocsPublicEditPageOptionsDto, params EditPagePublicParams) (res EditPagePublicRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("editPagePublic"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -2065,7 +3326,10 @@ func (c *Client) sendEditPagePublic(ctx context.Context, request *PublicDocsPubl
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.DocID))
+			if unwrapped := string(params.DocID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2084,7 +3348,10 @@ func (c *Client) sendEditPagePublic(ctx context.Context, request *PublicDocsPubl
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.PageID))
+			if unwrapped := string(params.PageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -2154,6 +3421,754 @@ func (c *Client) sendEditPagePublic(ctx context.Context, request *PublicDocsPubl
 
 	stage = "DecodeResponse"
 	result, err := decodeEditPagePublicResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// FollowChatChannel invokes followChatChannel operation.
+//
+// This endpoint adds a user to the followers of a Channel. To follow the Channel as the authenticated
+// user, pass that user's own ID. Adding another user requires permission to add followers to the
+// Channel, and that user must have access to it.
+//
+// POST /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/followers/{user_id}
+func (c *Client) FollowChatChannel(ctx context.Context, params FollowChatChannelParams) (FollowChatChannelRes, error) {
+	res, err := c.sendFollowChatChannel(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendFollowChatChannel(ctx context.Context, params FollowChatChannelParams) (res FollowChatChannelRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("followChatChannel"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/followers/{user_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, FollowChatChannelOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/chat/channels/"
+	{
+		// Encode "channel_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "channel_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ChannelID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/followers/"
+	{
+		// Encode "user_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.UserID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, FollowChatChannelOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeFollowChatChannelResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetAiCreditUsagePublic invokes getAiCreditUsagePublic operation.
+//
+// Reports the AI credits the Workspace consumed in one calendar month (UTC), with each figure also in
+// US dollars at 1,000 AI credits per dollar. The breakdown per AI feature, user and AI agent is served
+// from `links.rows`. Only the features the Workspace AI Analytics dashboard shows are reported. The
+// figures are read from the monthly usage counters, so manual adjustments can make them differ from
+// the dashboard Usage Trend chart. Features the Workspace counts over a window other than the calendar
+// month are listed in `scope.unreported_features` and left out of the figures. Requires the permission
+// to view Workspace usage.
+//
+// GET /api/v3/workspaces/{workspace_id}/ai_credit_usage
+func (c *Client) GetAiCreditUsagePublic(ctx context.Context, params GetAiCreditUsagePublicParams) (GetAiCreditUsagePublicRes, error) {
+	res, err := c.sendGetAiCreditUsagePublic(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetAiCreditUsagePublic(ctx context.Context, params GetAiCreditUsagePublicParams) (res GetAiCreditUsagePublicRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getAiCreditUsagePublic"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/ai_credit_usage"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetAiCreditUsagePublicOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.WorkspaceID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ai_credit_usage"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "month" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "month",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Month.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetAiCreditUsagePublicOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetAiCreditUsagePublicResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetAiCreditUsageRowsPublic invokes getAiCreditUsageRowsPublic operation.
+//
+// Lists the AI credits the Workspace consumed in one calendar month (UTC), one row per AI feature,
+// user and AI agent with credits, in a stable order. For a completed month, the rows add up to the
+// totals of Retrieve AI credit usage. Figures for the current month are live and can change between
+// calls. Requires the permission to view Workspace usage.
+//
+// GET /api/v3/workspaces/{workspace_id}/ai_credit_usage/rows
+func (c *Client) GetAiCreditUsageRowsPublic(ctx context.Context, params GetAiCreditUsageRowsPublicParams) (GetAiCreditUsageRowsPublicRes, error) {
+	res, err := c.sendGetAiCreditUsageRowsPublic(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetAiCreditUsageRowsPublic(ctx context.Context, params GetAiCreditUsageRowsPublicParams) (res GetAiCreditUsageRowsPublicRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getAiCreditUsageRowsPublic"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/ai_credit_usage/rows"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetAiCreditUsageRowsPublicOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.WorkspaceID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ai_credit_usage/rows"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "month" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "month",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Month.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetAiCreditUsageRowsPublicOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetAiCreditUsageRowsPublicResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetChannelScheduledChatMessages invokes getChannelScheduledChatMessages operation.
+//
+// This endpoint retrieves the authenticated user's scheduled messages for a Channel that have not been
+// sent yet, the soonest first.
+//
+// GET /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/scheduled_messages
+func (c *Client) GetChannelScheduledChatMessages(ctx context.Context, params GetChannelScheduledChatMessagesParams) (GetChannelScheduledChatMessagesRes, error) {
+	res, err := c.sendGetChannelScheduledChatMessages(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetChannelScheduledChatMessages(ctx context.Context, params GetChannelScheduledChatMessagesParams) (res GetChannelScheduledChatMessagesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getChannelScheduledChatMessages"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/scheduled_messages"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetChannelScheduledChatMessagesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/chat/channels/"
+	{
+		// Encode "channel_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "channel_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ChannelID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/scheduled_messages"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "content_format" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "content_format",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ContentFormat.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetChannelScheduledChatMessagesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetChannelScheduledChatMessagesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2923,9 +4938,18 @@ func (c *Client) sendGetChatChannels(ctx context.Context, params GetChatChannels
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if unwrapped := any(params.ChannelTypes); true {
+			if unwrapped := []ChatPublicApiChatChannelsControllerGetChatChannelsChannelTypesQueryItem(params.ChannelTypes); true {
 				if unwrapped != nil {
-					return e.EncodeValue(fmt.Sprint(unwrapped))
+					return e.EncodeArray(func(e uri.Encoder) error {
+						for i, item := range unwrapped {
+							if err := func() error {
+								return e.EncodeValue(conv.StringToString(string(item)))
+							}(); err != nil {
+								return errors.Wrapf(err, "[%d]", i)
+							}
+						}
+						return nil
+					})
 				}
 				return nil
 			}
@@ -3077,7 +5101,10 @@ func (c *Client) sendGetChatMessageReactions(ctx context.Context, params GetChat
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.MessageID))
+			if unwrapped := string(params.MessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3272,7 +5299,10 @@ func (c *Client) sendGetChatMessageReplies(ctx context.Context, params GetChatMe
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.MessageID))
+			if unwrapped := string(params.MessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3484,7 +5514,10 @@ func (c *Client) sendGetChatMessageTaggedUsers(ctx context.Context, params GetCh
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.MessageID))
+			if unwrapped := string(params.MessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3814,7 +5847,8 @@ func (c *Client) sendGetChatMessages(ctx context.Context, params GetChatMessages
 
 // GetDocPageListingPublic invokes getDocPageListingPublic operation.
 //
-// View the PageListing for a Doc.
+// Returns the page tree of a Doc: the ID, name and parent of each Page, nested by subpage, without
+// Page content.
 //
 // GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/page_listing
 func (c *Client) GetDocPageListingPublic(ctx context.Context, params GetDocPageListingPublicParams) (GetDocPageListingPublicRes, error) {
@@ -3891,7 +5925,10 @@ func (c *Client) sendGetDocPageListingPublic(ctx context.Context, params GetDocP
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.DocID))
+			if unwrapped := string(params.DocID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -3916,8 +5953,28 @@ func (c *Client) sendGetDocPageListingPublic(ctx context.Context, params GetDocP
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.MaxPageDepth.Get(); ok {
-				if unwrapped := float64(val); true {
-					return e.EncodeValue(conv.Float64ToString(unwrapped))
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "target_page_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "target_page_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.TargetPageID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
 				}
 				return nil
 			}
@@ -3992,15 +6049,15 @@ func (c *Client) sendGetDocPageListingPublic(ctx context.Context, params GetDocP
 
 // GetDocPagesPublic invokes getDocPagesPublic operation.
 //
-// View the pages belonging to a Doc.
+// Returns the pages of a Doc, including their content.
 //
 // GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages
-func (c *Client) GetDocPagesPublic(ctx context.Context, params GetDocPagesPublicParams) (PublicDocsGetDocPagesPublic200Response, error) {
+func (c *Client) GetDocPagesPublic(ctx context.Context, params GetDocPagesPublicParams) (GetDocPagesPublicRes, error) {
 	res, err := c.sendGetDocPagesPublic(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetDocPagesPublic(ctx context.Context, params GetDocPagesPublicParams) (res PublicDocsGetDocPagesPublic200Response, err error) {
+func (c *Client) sendGetDocPagesPublic(ctx context.Context, params GetDocPagesPublicParams) (res GetDocPagesPublicRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("getDocPagesPublic"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -4069,7 +6126,10 @@ func (c *Client) sendGetDocPagesPublic(ctx context.Context, params GetDocPagesPu
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.DocID))
+			if unwrapped := string(params.DocID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4094,8 +6154,8 @@ func (c *Client) sendGetDocPagesPublic(ctx context.Context, params GetDocPagesPu
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.MaxPageDepth.Get(); ok {
-				if unwrapped := float64(val); true {
-					return e.EncodeValue(conv.Float64ToString(unwrapped))
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
 				}
 				return nil
 			}
@@ -4187,7 +6247,7 @@ func (c *Client) sendGetDocPagesPublic(ctx context.Context, params GetDocPagesPu
 
 // GetDocPublic invokes getDocPublic operation.
 //
-// View information about a Doc.
+// Returns the details of a Doc.
 //
 // GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}
 func (c *Client) GetDocPublic(ctx context.Context, params GetDocPublicParams) (GetDocPublicRes, error) {
@@ -4264,7 +6324,10 @@ func (c *Client) sendGetDocPublic(ctx context.Context, params GetDocPublicParams
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.DocID))
+			if unwrapped := string(params.DocID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4338,14 +6401,243 @@ func (c *Client) sendGetDocPublic(ctx context.Context, params GetDocPublicParams
 	return result, nil
 }
 
+// GetOidcJwks invokes getOidcJwks operation.
+//
+// Returns the public keys relying parties use to verify id_tokens issued by the ClickUp OAuth flow
+// (RFC 7517). Unauthenticated and cacheable.
+//
+// GET /api/v3/utils/oidc/jwks
+func (c *Client) GetOidcJwks(ctx context.Context) (*AuthenticationOidcJwksResponseDto, error) {
+	res, err := c.sendGetOidcJwks(ctx)
+	return res, err
+}
+
+func (c *Client) sendGetOidcJwks(ctx context.Context) (res *AuthenticationOidcJwksResponseDto, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getOidcJwks"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/utils/oidc/jwks"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetOidcJwksOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v3/utils/oidc/jwks"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetOidcJwksOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetOidcJwksResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetOidcUserinfo invokes getOidcUserinfo operation.
+//
+// Returns the standard OpenID Connect claims of the user an OAuth access token belongs to. The token
+// must have been granted the `openid` scope; `profile` adds the name and picture claims and `email`
+// adds the email claims. Personal API keys are not accepted.
+//
+// GET /api/v3/users/userinfo
+func (c *Client) GetOidcUserinfo(ctx context.Context) (GetOidcUserinfoRes, error) {
+	res, err := c.sendGetOidcUserinfo(ctx)
+	return res, err
+}
+
+func (c *Client) sendGetOidcUserinfo(ctx context.Context) (res GetOidcUserinfoRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getOidcUserinfo"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/users/userinfo"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetOidcUserinfoOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v3/users/userinfo"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetOidcUserinfoOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetOidcUserinfoResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetPagePublic invokes getPagePublic operation.
 //
-// View the information about a page in a Doc. Due to markdown format limitations, some content
-// elements [will not be displayed exactly as they appear in ClickUp].
-//
-// [will not be displayed exactly as they appear in ClickUp]: doc:docsimportexportlimitations/
+// Returns a page in a Doc. Due to Markdown format limitations, some content elements
+// [are not displayed exactly as they appear in ClickUp].
 //
 // GET /api/v3/workspaces/{workspace_id}/docs/{doc_id}/pages/{page_id}
+//
+// [are not displayed exactly as they appear in ClickUp]: https://developer.clickup.com/docs/docsimportexportlimitations
 func (c *Client) GetPagePublic(ctx context.Context, params GetPagePublicParams) (GetPagePublicRes, error) {
 	res, err := c.sendGetPagePublic(ctx, params)
 	return res, err
@@ -4420,7 +6712,10 @@ func (c *Client) sendGetPagePublic(ctx context.Context, params GetPagePublicPara
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.DocID))
+			if unwrapped := string(params.DocID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4439,7 +6734,10 @@ func (c *Client) sendGetPagePublic(ctx context.Context, params GetPagePublicPara
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.PageID))
+			if unwrapped := string(params.PageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4536,7 +6834,8 @@ func (c *Client) sendGetPagePublic(ctx context.Context, params GetPagePublicPara
 
 // GetParentEntityAttachments invokes getParentEntityAttachments operation.
 //
-// Return a list of attachments for the specified entity, including a task or File type Custom Field.
+// Returns the attachments of the entity {entity_id} of type {entity_type}, such as a task or a File
+// Custom Field.
 //
 // GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/attachments
 func (c *Client) GetParentEntityAttachments(ctx context.Context, params GetParentEntityAttachmentsParams) (GetParentEntityAttachmentsRes, error) {
@@ -4632,7 +6931,10 @@ func (c *Client) sendGetParentEntityAttachments(ctx context.Context, params GetP
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.EntityID))
+			if unwrapped := string(params.EntityID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -4748,20 +7050,913 @@ func (c *Client) sendGetParentEntityAttachments(ctx context.Context, params GetP
 	return result, nil
 }
 
+// GetPersonalPriorities invokes getPersonalPriorities operation.
+//
+// This endpoint retrieves a user's Personal Priorities, the ordered list of tasks the user is focusing
+// on, top priority first. Tasks the authenticated user cannot view keep their position and are marked
+// as not accessible. To use the authenticated user's own Personal Priorities, pass that user's ID.
+// Another user's Personal Priorities need permission to view them.
+//
+// GET /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities
+func (c *Client) GetPersonalPriorities(ctx context.Context, params GetPersonalPrioritiesParams) (GetPersonalPrioritiesRes, error) {
+	res, err := c.sendGetPersonalPriorities(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetPersonalPriorities(ctx context.Context, params GetPersonalPrioritiesParams) (res GetPersonalPrioritiesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getPersonalPriorities"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetPersonalPrioritiesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "user_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.UserID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/personal_priorities"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetPersonalPrioritiesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetPersonalPrioritiesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetPointEstimates invokes getPointEstimates operation.
+//
+// Retrieves the per-assignee point estimate breakdown for a task, including both user and group
+// assignees. Returns the total point estimate, individual estimates per user assignee, and estimates
+// per group assignee. When no assignees (user or group) have points allocated, the total is attributed
+// to "unassigned". Requires the "Sprint Points" ClickApp to be enabled and the Workspace to be on
+// Business plan or higher.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/point_estimates
+func (c *Client) GetPointEstimates(ctx context.Context, params GetPointEstimatesParams) (GetPointEstimatesRes, error) {
+	res, err := c.sendGetPointEstimates(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetPointEstimates(ctx context.Context, params GetPointEstimatesParams) (res GetPointEstimatesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getPointEstimates"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/tasks/{task_id}/point_estimates"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetPointEstimatesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/tasks/"
+	{
+		// Encode "task_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "task_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.TaskID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/point_estimates"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetPointEstimatesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetPointEstimatesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetScheduledChatMessage invokes getScheduledChatMessage operation.
+//
+// This endpoint retrieves one of the authenticated user's scheduled messages.
+//
+// GET /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+func (c *Client) GetScheduledChatMessage(ctx context.Context, params GetScheduledChatMessageParams) (GetScheduledChatMessageRes, error) {
+	res, err := c.sendGetScheduledChatMessage(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetScheduledChatMessage(ctx context.Context, params GetScheduledChatMessageParams) (res GetScheduledChatMessageRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getScheduledChatMessage"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetScheduledChatMessageOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/chat/scheduled_messages/"
+	{
+		// Encode "scheduled_message_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "scheduled_message_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ScheduledMessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "content_format" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "content_format",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ContentFormat.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetScheduledChatMessageOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetScheduledChatMessageResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetScheduledChatMessages invokes getScheduledChatMessages operation.
+//
+// This endpoint retrieves the authenticated user's scheduled messages across all Channels that have
+// not been sent yet, the soonest first.
+//
+// GET /api/v3/workspaces/{workspace_id}/chat/scheduled_messages
+func (c *Client) GetScheduledChatMessages(ctx context.Context, params GetScheduledChatMessagesParams) (GetScheduledChatMessagesRes, error) {
+	res, err := c.sendGetScheduledChatMessages(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetScheduledChatMessages(ctx context.Context, params GetScheduledChatMessagesParams) (res GetScheduledChatMessagesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getScheduledChatMessages"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/chat/scheduled_messages"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetScheduledChatMessagesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/chat/scheduled_messages"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "content_format" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "content_format",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.ContentFormat.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetScheduledChatMessagesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetScheduledChatMessagesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetSkill invokes getSkill operation.
+//
+// Reads one AI Skill or sub-skill: its instructions as Markdown, links to its direct sub-skills, links
+// to its files, and its version. Walk an AI Skill tree by reading each sub-skill ID. An AI Skill you
+// cannot read answers 404, the same as an unknown ID.
+//
+// GET /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+func (c *Client) GetSkill(ctx context.Context, params GetSkillParams) (GetSkillRes, error) {
+	res, err := c.sendGetSkill(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetSkill(ctx context.Context, params GetSkillParams) (res GetSkillRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getSkill"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetSkillOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ai/skills/"
+	{
+		// Encode "skill_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "skill_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.SkillID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetSkillOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetSkillResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // GetSubtypes invokes getSubtypes operation.
 //
-// Get the ID of each post subtype (Announcement, Discussion, Idea, and Update) for your Workspace, to
-// use when [sending a message] with `type: post`. Subtype IDs are unique to each Workspace.
+// Returns the ID of each post subtype in a Workspace (Announcement, Discussion, Idea, and Update by
+// default), to use as `post_data.subtype.id` when [sending a message] with `type: post`.
+//
+// Subtype IDs are unique to each Workspace.
 //
 // GET /api/v3/workspaces/{workspace_id}/comments/types/{comment_type}/subtypes
 //
 // [sending a message]: https://developer.clickup.com/reference/createchatmessage
-func (c *Client) GetSubtypes(ctx context.Context, params GetSubtypesParams) (jx.Raw, error) {
+func (c *Client) GetSubtypes(ctx context.Context, params GetSubtypesParams) (GetSubtypesRes, error) {
 	res, err := c.sendGetSubtypes(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendGetSubtypes(ctx context.Context, params GetSubtypesParams) (res jx.Raw, err error) {
+func (c *Client) sendGetSubtypes(ctx context.Context, params GetSubtypesParams) (res GetSubtypesRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("getSubtypes"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -4843,6 +8038,47 @@ func (c *Client) sendGetSubtypes(ctx context.Context, params GetSubtypesParams) 
 	pathParts[4] = "/subtypes"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
@@ -4905,16 +8141,1196 @@ func (c *Client) sendGetSubtypes(ctx context.Context, params GetSubtypesParams) 
 	return result, nil
 }
 
+// GetTaskGroupWatchers invokes getTaskGroupWatchers operation.
+//
+// This endpoint retrieves the list of group watchers for a specific task.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/group_watchers
+func (c *Client) GetTaskGroupWatchers(ctx context.Context, params GetTaskGroupWatchersParams) (GetTaskGroupWatchersRes, error) {
+	res, err := c.sendGetTaskGroupWatchers(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetTaskGroupWatchers(ctx context.Context, params GetTaskGroupWatchersParams) (res GetTaskGroupWatchersRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getTaskGroupWatchers"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/tasks/{task_id}/group_watchers"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetTaskGroupWatchersOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/tasks/"
+	{
+		// Encode "task_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "task_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.TaskID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/group_watchers"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetTaskGroupWatchersOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetTaskGroupWatchersResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetTaskLists invokes getTaskLists operation.
+//
+// This endpoint retrieves the task's home list and TIML (Task In Multiple Lists) lists.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/lists
+func (c *Client) GetTaskLists(ctx context.Context, params GetTaskListsParams) (GetTaskListsRes, error) {
+	res, err := c.sendGetTaskLists(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetTaskLists(ctx context.Context, params GetTaskListsParams) (res GetTaskListsRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getTaskLists"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/tasks/{task_id}/lists"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetTaskListsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/tasks/"
+	{
+		// Encode "task_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "task_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.TaskID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/lists"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetTaskListsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetTaskListsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetTaskTagsPublic invokes getTaskTagsPublic operation.
+//
+// This endpoint retrieves the list of tags for the task.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/tags
+func (c *Client) GetTaskTagsPublic(ctx context.Context, params GetTaskTagsPublicParams) (GetTaskTagsPublicRes, error) {
+	res, err := c.sendGetTaskTagsPublic(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetTaskTagsPublic(ctx context.Context, params GetTaskTagsPublicParams) (res GetTaskTagsPublicRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getTaskTagsPublic"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/tasks/{task_id}/tags"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetTaskTagsPublicOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/tasks/"
+	{
+		// Encode "task_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "task_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.TaskID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/tags"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetTaskTagsPublicOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetTaskTagsPublicResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetTimeEstimatesByUser invokes getTimeEstimatesByUser operation.
+//
+// Retrieves the per-assignee time estimate breakdown for a task. Returns the total time estimate and
+// individual estimates per assignee. The key "unassigned" represents time not assigned to any specific
+// user. Requires the Workspace to be on Business plan or higher.
+//
+// GET /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
+func (c *Client) GetTimeEstimatesByUser(ctx context.Context, params GetTimeEstimatesByUserParams) (GetTimeEstimatesByUserRes, error) {
+	res, err := c.sendGetTimeEstimatesByUser(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetTimeEstimatesByUser(ctx context.Context, params GetTimeEstimatesByUserParams) (res GetTimeEstimatesByUserRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getTimeEstimatesByUser"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetTimeEstimatesByUserOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/tasks/"
+	{
+		// Encode "task_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "task_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.TaskID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/time_estimates_by_user"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, GetTimeEstimatesByUserOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetTimeEstimatesByUserResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ListSkills invokes listSkills operation.
+//
+// Lists the top-level AI Skills of the Workspace that you can read, newest first. Sub-skills are not
+// listed; read an AI Skill to find its sub-skills. Drafts are listed only for their creator. Page with
+// limit and next_cursor: send next_cursor back as cursor exactly as received, and stop when it is an
+// empty string. Filters combine with AND and status takes one value per request.
+//
+// GET /api/v3/workspaces/{workspace_id}/ai/skills
+func (c *Client) ListSkills(ctx context.Context, params ListSkillsParams) (ListSkillsRes, error) {
+	res, err := c.sendListSkills(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendListSkills(ctx context.Context, params ListSkillsParams) (res ListSkillsRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("listSkills"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/ai/skills"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ListSkillsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ai/skills"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "status" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "status",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Status.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "category" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "category",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Category.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "creator_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "creator_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.CreatorID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "query" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "query",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Query.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, ListSkillsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeListSkillsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// MovePersonalPriority invokes movePersonalPriority operation.
+//
+// This endpoint moves a task to a new position in a user's Personal Priorities. To use the
+// authenticated user's own Personal Priorities, pass that user's ID. Another user's Personal
+// Priorities need permission to view them.
+//
+// PATCH /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+func (c *Client) MovePersonalPriority(ctx context.Context, request *TaskMovePersonalPriorityBody, params MovePersonalPriorityParams) (MovePersonalPriorityRes, error) {
+	res, err := c.sendMovePersonalPriority(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendMovePersonalPriority(ctx context.Context, request *TaskMovePersonalPriorityBody, params MovePersonalPriorityParams) (res MovePersonalPriorityRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("movePersonalPriority"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, MovePersonalPriorityOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "user_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.UserID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/personal_priorities/"
+	{
+		// Encode "task_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "task_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.TaskID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeMovePersonalPriorityRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, MovePersonalPriorityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeMovePersonalPriorityResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // MoveTask invokes moveTask operation.
 //
-// Move a task to a new List. For Tasks in Multiple Lists, this endpoint only moves the task to a new
-// home List.
+// Moves a task to a new home List. For a task in multiple Lists, only the home List changes. Subtasks
+// cannot be moved.
 //
 // [Learn more] about the options available when moving a task to a new List.
 //
-// [Learn more]: doc:move-a-task-to-a-new-list
-//
 // PUT /api/v3/workspaces/{workspace_id}/tasks/{task_id}/home_list/{list_id}
+//
+// [Learn more]: https://developer.clickup.com/docs/move-a-task-to-a-new-list
 func (c *Client) MoveTask(ctx context.Context, request *TaskMoveTaskBodyParamsDto, params MoveTaskParams) (MoveTaskRes, error) {
 	res, err := c.sendMoveTask(ctx, request, params)
 	return res, err
@@ -5087,7 +9503,13 @@ func (c *Client) sendMoveTask(ctx context.Context, request *TaskMoveTaskBodyPara
 
 // PatchChatMessage invokes patchChatMessage operation.
 //
-// This endpoint updates a message.
+// This endpoint updates a message. `content` replaces the whole message. In `text/md`, a file link or
+// image read from this message (including a short-lived download link) keeps its file, except a file
+// inside a table made in the ClickUp app. A file left out of `content` is removed from the message,
+// and deleted if it was uploaded to this message. `text/plain` content removes every file. Add a new
+// file with `[title](#attachment#<attachment_id>)` or `![title](#attachment#<attachment_id>)`. Leave
+// out `content` to change only `resolved`, the assignee or the post data; the message body is then
+// untouched. A read right after an edit can briefly return the previous content.
 //
 // PATCH /api/v3/workspaces/{workspace_id}/chat/messages/{message_id}
 func (c *Client) PatchChatMessage(ctx context.Context, request *CommentPatchChatMessage, params PatchChatMessageParams) (PatchChatMessageRes, error) {
@@ -5164,7 +9586,10 @@ func (c *Client) sendPatchChatMessage(ctx context.Context, request *CommentPatch
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.MessageID))
+			if unwrapped := string(params.MessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -5241,17 +9666,181 @@ func (c *Client) sendPatchChatMessage(ctx context.Context, request *CommentPatch
 	return result, nil
 }
 
+// PatchScheduledChatMessage invokes patchScheduledChatMessage operation.
+//
+// This endpoint changes the content or the send time of one of the authenticated user's scheduled
+// messages.
+//
+// PATCH /api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}
+func (c *Client) PatchScheduledChatMessage(ctx context.Context, request *CommentPatchScheduledChatMessage, params PatchScheduledChatMessageParams) (PatchScheduledChatMessageRes, error) {
+	res, err := c.sendPatchScheduledChatMessage(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPatchScheduledChatMessage(ctx context.Context, request *CommentPatchScheduledChatMessage, params PatchScheduledChatMessageParams) (res PatchScheduledChatMessageRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("patchScheduledChatMessage"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/chat/scheduled_messages/{scheduled_message_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PatchScheduledChatMessageOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/chat/scheduled_messages/"
+	{
+		// Encode "scheduled_message_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "scheduled_message_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ScheduledMessageID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePatchScheduledChatMessageRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PatchScheduledChatMessageOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePatchScheduledChatMessageResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // PostEntityAttachment invokes postEntityAttachment operation.
 //
-// Upload an attachment to a task or to a file type Custom Field. Once a file has been uploaded to a
-// `custom_fields` entity, use [Set Custom Field Value] to associate the uploaded file with a task. To
-// retrieve the ID of a Custom Field, you can use [Get List Custom Fields] or [Get task].
+// Uploads a file as an attachment to the entity {entity_id} of type {entity_type}: a task, a File
+// Custom Field, a Channel or a chat thread.
 //
-// [Set Custom Field Value]: ref:SetCustomFieldValue
-// [Get List Custom Fields]: red:GetAccessibleCustomFields
-// [Get task]: ref:GetTask
+// Once a file has been uploaded to a `custom_fields` entity, use [Set Custom Field Value] to associate
+// the uploaded file with a task.
+//
+// To retrieve the ID of a Custom Field, use [Get List Custom Fields] or [Get task].
 //
 // POST /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/attachments
+//
+// [Set Custom Field Value]: https://developer.clickup.com/reference/setcustomfieldvalue
+// [Get List Custom Fields]: https://developer.clickup.com/reference/getaccessiblecustomfields
+// [Get task]: https://developer.clickup.com/reference/gettask
 func (c *Client) PostEntityAttachment(ctx context.Context, request *AttachmentsPublicPostAttachmentBodyParamsDtoMultipart, params PostEntityAttachmentParams) (PostEntityAttachmentRes, error) {
 	res, err := c.sendPostEntityAttachment(ctx, request, params)
 	return res, err
@@ -5345,7 +9934,10 @@ func (c *Client) sendPostEntityAttachment(ctx context.Context, request *Attachme
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.EntityID))
+			if unwrapped := string(params.EntityID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -5423,22 +10015,1315 @@ func (c *Client) sendPostEntityAttachment(ctx context.Context, request *Attachme
 	return result, nil
 }
 
+// PostOidcUserinfo invokes postOidcUserinfo operation.
+//
+// Same as GET; OpenID Connect Core 5.3 requires both methods. The access token travels in the
+// Authorization header for both.
+//
+// POST /api/v3/users/userinfo
+func (c *Client) PostOidcUserinfo(ctx context.Context) (PostOidcUserinfoRes, error) {
+	res, err := c.sendPostOidcUserinfo(ctx)
+	return res, err
+}
+
+func (c *Client) sendPostOidcUserinfo(ctx context.Context) (res PostOidcUserinfoRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("postOidcUserinfo"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v3/users/userinfo"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PostOidcUserinfoOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v3/users/userinfo"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PostOidcUserinfoOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePostOidcUserinfoResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PublicGetAcl invokes publicGetAcl operation.
+//
+// Returns the privacy, owner and sharing settings of an object or location in a Workspace.
+//
+// This endpoint doesn't list who the object is shared with. Use the URL in `links.entries` to get the
+// users and user groups (Teams) it's shared with.
+//
+// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls
+func (c *Client) PublicGetAcl(ctx context.Context, params PublicGetAclParams) (PublicGetAclRes, error) {
+	res, err := c.sendPublicGetAcl(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendPublicGetAcl(ctx context.Context, params PublicGetAclParams) (res PublicGetAclRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("publicGetAcl"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PublicGetAclOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := float64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/"
+	{
+		// Encode "entity_type" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "entity_type",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(string(params.EntityType)))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/"
+	{
+		// Encode "entity_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "entity_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.EntityID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/acls"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PublicGetAclOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePublicGetAclResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PublicGetAclEntries invokes publicGetAclEntries operation.
+//
+// Returns the users and user groups (Teams) an object or location is shared with directly, and their
+// permission levels. Access inherited from a parent location isn't included.
+//
+// Results are paginated. To get the next page, pass the `next_cursor` from the response as `cursor`.
+//
+// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/entries
+func (c *Client) PublicGetAclEntries(ctx context.Context, params PublicGetAclEntriesParams) (PublicGetAclEntriesRes, error) {
+	res, err := c.sendPublicGetAclEntries(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendPublicGetAclEntries(ctx context.Context, params PublicGetAclEntriesParams) (res PublicGetAclEntriesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("publicGetAclEntries"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/entries"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PublicGetAclEntriesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := float64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/"
+	{
+		// Encode "entity_type" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "entity_type",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(string(params.EntityType)))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/"
+	{
+		// Encode "entity_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "entity_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.EntityID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/acls/entries"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PublicGetAclEntriesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePublicGetAclEntriesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PublicGetEffectiveAcl invokes publicGetEffectiveAcl operation.
+//
+// Returns whether the object is private, itself or through its parents, and the level a Workspace
+// member other than a guest gets on it without an effective entry. The users with an entry on the
+// object or its parents, and the level each one resolves to, are served from links.entries.
+//
+// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/effective
+func (c *Client) PublicGetEffectiveAcl(ctx context.Context, params PublicGetEffectiveAclParams) (PublicGetEffectiveAclRes, error) {
+	res, err := c.sendPublicGetEffectiveAcl(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendPublicGetEffectiveAcl(ctx context.Context, params PublicGetEffectiveAclParams) (res PublicGetEffectiveAclRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("publicGetEffectiveAcl"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/effective"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PublicGetEffectiveAclOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := float64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/"
+	{
+		// Encode "entity_type" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "entity_type",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(string(params.EntityType)))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/"
+	{
+		// Encode "entity_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "entity_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.EntityID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/acls/effective"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PublicGetEffectiveAclOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePublicGetEffectiveAclResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PublicGetEffectiveAclEntries invokes publicGetEffectiveAclEntries operation.
+//
+// Returns one entry per user with an entry on the object or its parents, with the level the user
+// resolves to and where it comes from: a group, a parent, or a default permission level. A direct
+// entry on the object decides over inherited ones, even when it is lower. Workspace members without an
+// entry are not listed; the effective access of the object describes them.
+//
+// GET /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/effective/entries
+func (c *Client) PublicGetEffectiveAclEntries(ctx context.Context, params PublicGetEffectiveAclEntriesParams) (PublicGetEffectiveAclEntriesRes, error) {
+	res, err := c.sendPublicGetEffectiveAclEntries(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendPublicGetEffectiveAclEntries(ctx context.Context, params PublicGetEffectiveAclEntriesParams) (res PublicGetEffectiveAclEntriesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("publicGetEffectiveAclEntries"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls/effective/entries"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PublicGetEffectiveAclEntriesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [7]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := float64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/"
+	{
+		// Encode "entity_type" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "entity_type",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(string(params.EntityType)))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/"
+	{
+		// Encode "entity_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "entity_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.EntityID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	pathParts[6] = "/acls/effective/entries"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PublicGetEffectiveAclEntriesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePublicGetEffectiveAclEntriesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PublicListPeopleFieldValues invokes publicListPeopleFieldValues operation.
+//
+// Returns one user's people field values that the calling user can see.
+//
+// GET /api/v3/workspaces/{workspace_id}/users/{user_id}/people_field_values
+func (c *Client) PublicListPeopleFieldValues(ctx context.Context, params PublicListPeopleFieldValuesParams) (PublicListPeopleFieldValuesRes, error) {
+	res, err := c.sendPublicListPeopleFieldValues(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendPublicListPeopleFieldValues(ctx context.Context, params PublicListPeopleFieldValuesParams) (res PublicListPeopleFieldValuesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("publicListPeopleFieldValues"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/users/{user_id}/people_field_values"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PublicListPeopleFieldValuesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "user_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.UserID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/people_field_values"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "include_empty_values" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "include_empty_values",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IncludeEmptyValues.Get(); ok {
+				if unwrapped := bool(val); true {
+					return e.EncodeValue(conv.BoolToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PublicListPeopleFieldValuesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePublicListPeopleFieldValuesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PublicListPeopleFields invokes publicListPeopleFields operation.
+//
+// Returns the people fields in the Workspace that the calling user can see.
+//
+// GET /api/v3/workspaces/{workspace_id}/people_fields
+func (c *Client) PublicListPeopleFields(ctx context.Context, params PublicListPeopleFieldsParams) (PublicListPeopleFieldsRes, error) {
+	res, err := c.sendPublicListPeopleFields(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendPublicListPeopleFields(ctx context.Context, params PublicListPeopleFieldsParams) (res PublicListPeopleFieldsRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("publicListPeopleFields"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/people_fields"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PublicListPeopleFieldsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/people_fields"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PublicListPeopleFieldsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePublicListPeopleFieldsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // PublicPatchAcl invokes publicPatchAcl operation.
 //
-// Update the privacy and access settings of an object or location in the Workspace. Note that sharing
-// an item may incur charges.
+// Updates the privacy of an object or location in a Workspace, and gives, changes or removes the
+// access of users and user groups (Teams). Sharing an object may incur charges.
 //
-// PATCH /api/v3/workspaces/{workspace_id}/{object_type}/{object_id}/acls
-func (c *Client) PublicPatchAcl(ctx context.Context, request *UserPatchAclApiRequest, params PublicPatchAclParams) (jx.Raw, error) {
+// PATCH /api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls
+func (c *Client) PublicPatchAcl(ctx context.Context, request *UserPatchAclApiRequest, params PublicPatchAclParams) (PublicPatchAclRes, error) {
 	res, err := c.sendPublicPatchAcl(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendPublicPatchAcl(ctx context.Context, request *UserPatchAclApiRequest, params PublicPatchAclParams) (res jx.Raw, err error) {
+func (c *Client) sendPublicPatchAcl(ctx context.Context, request *UserPatchAclApiRequest, params PublicPatchAclParams) (res PublicPatchAclRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("publicPatchAcl"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/{object_type}/{object_id}/acls"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/{entity_type}/{entity_id}/acls"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -5496,14 +11381,14 @@ func (c *Client) sendPublicPatchAcl(ctx context.Context, request *UserPatchAclAp
 	}
 	pathParts[2] = "/"
 	{
-		// Encode "object_type" parameter.
+		// Encode "entity_type" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "object_type",
+			Param:   "entity_type",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(string(params.ObjectType)))
+			return e.EncodeValue(conv.StringToString(string(params.EntityType)))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -5515,14 +11400,14 @@ func (c *Client) sendPublicPatchAcl(ctx context.Context, request *UserPatchAclAp
 	}
 	pathParts[4] = "/"
 	{
-		// Encode "object_id" parameter.
+		// Encode "entity_id" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "object_id",
+			Param:   "entity_id",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.ObjectID))
+			return e.EncodeValue(conv.StringToString(params.EntityID))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -5600,20 +11485,549 @@ func (c *Client) sendPublicPatchAcl(ctx context.Context, request *UserPatchAclAp
 	return result, nil
 }
 
+// PublicSearchPeopleFieldValues invokes publicSearchPeopleFieldValues operation.
+//
+// Returns people field values for several users at once. Users the calling user may not view are left
+// out.
+//
+// POST /api/v3/workspaces/{workspace_id}/users/people_field_values/search
+func (c *Client) PublicSearchPeopleFieldValues(ctx context.Context, request *UserPublicSearchPeopleFieldValuesRequest, params PublicSearchPeopleFieldValuesParams) (PublicSearchPeopleFieldValuesRes, error) {
+	res, err := c.sendPublicSearchPeopleFieldValues(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPublicSearchPeopleFieldValues(ctx context.Context, request *UserPublicSearchPeopleFieldValuesRequest, params PublicSearchPeopleFieldValuesParams) (res PublicSearchPeopleFieldValuesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("publicSearchPeopleFieldValues"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/users/people_field_values/search"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PublicSearchPeopleFieldValuesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/people_field_values/search"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePublicSearchPeopleFieldValuesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PublicSearchPeopleFieldValuesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePublicSearchPeopleFieldValuesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PublicSetPeopleFieldValues invokes publicSetPeopleFieldValues operation.
+//
+// Sets people field values for one user. Each field is written on its own: fields that cannot be
+// written are listed in fields_failed with the reason, and the others are still written.
+//
+// PATCH /api/v3/workspaces/{workspace_id}/users/{user_id}/people_field_values
+func (c *Client) PublicSetPeopleFieldValues(ctx context.Context, request *UserPublicSetPeopleFieldValuesRequest, params PublicSetPeopleFieldValuesParams) (PublicSetPeopleFieldValuesRes, error) {
+	res, err := c.sendPublicSetPeopleFieldValues(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPublicSetPeopleFieldValues(ctx context.Context, request *UserPublicSetPeopleFieldValuesRequest, params PublicSetPeopleFieldValuesParams) (res PublicSetPeopleFieldValuesRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("publicSetPeopleFieldValues"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/users/{user_id}/people_field_values"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PublicSetPeopleFieldValuesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "user_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.UserID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/people_field_values"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePublicSetPeopleFieldValuesRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PublicSetPeopleFieldValuesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePublicSetPeopleFieldValuesResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PutPersonalPriority invokes putPersonalPriority operation.
+//
+// This endpoint puts a task in a user's Personal Priorities. A task that is not there yet is added at
+// the given position or at the bottom. A task that is already there is moved to the given position, or
+// left where it is when no position is given, so repeating the call is safe. Adding a task to another
+// user's Personal Priorities makes that user a watcher of the task and may notify them. Guests can
+// only add tasks to their own Personal Priorities. To use the authenticated user's own Personal
+// Priorities, pass that user's ID. Another user's Personal Priorities need permission to view them.
+//
+// PUT /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+func (c *Client) PutPersonalPriority(ctx context.Context, request *TaskPutPersonalPriorityBody, params PutPersonalPriorityParams) (PutPersonalPriorityRes, error) {
+	res, err := c.sendPutPersonalPriority(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPutPersonalPriority(ctx context.Context, request *TaskPutPersonalPriorityBody, params PutPersonalPriorityParams) (res PutPersonalPriorityRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("putPersonalPriority"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PutPersonalPriorityOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "user_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.UserID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/personal_priorities/"
+	{
+		// Encode "task_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "task_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.TaskID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePutPersonalPriorityRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, PutPersonalPriorityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePutPersonalPriorityResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // QueryAuditLog invokes queryAuditLog operation.
 //
-// Create Workspace-level audit logs. Only the Workspace owner can create audit logs. Note: This
-// endpoint is only available to Workspaces on our [Enterprise Plan].
+// Returns the audit log events of a Workspace that match the filter, newest first. Only the Workspace
+// owner, and users given the permission to view audit logs, can query audit logs.
+//
+// Results are paginated with the `cursor` and `limit` query parameters. To get the next page, pass the
+// `next_cursor` from the response as `cursor` and keep the request body unchanged.
+//
+// This endpoint is only available to Workspaces on the [Enterprise Plan] or above.
 //
 // POST /api/v3/workspaces/{workspace_id}/auditlogs
 //
 // [Enterprise Plan]: https://clickup.com/pricing
-func (c *Client) QueryAuditLog(ctx context.Context, request *AutoAuditlogAuditLogQueryRequest, params QueryAuditLogParams) (jx.Raw, error) {
+func (c *Client) QueryAuditLog(ctx context.Context, request *AutoAuditlogAuditLogQueryRequest, params QueryAuditLogParams) (*AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response, error) {
 	res, err := c.sendQueryAuditLog(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendQueryAuditLog(ctx context.Context, request *AutoAuditlogAuditLogQueryRequest, params QueryAuditLogParams) (res jx.Raw, err error) {
+func (c *Client) sendQueryAuditLog(ctx context.Context, request *AutoAuditlogAuditLogQueryRequest, params QueryAuditLogParams) (res *AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("queryAuditLog"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5675,6 +12089,47 @@ func (c *Client) sendQueryAuditLog(ctx context.Context, request *AutoAuditlogAud
 	}
 	pathParts[2] = "/auditlogs"
 	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "cursor" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "cursor",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Cursor.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "limit" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "limit",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Limit.Get(); ok {
+				if unwrapped := int(val); true {
+					return e.EncodeValue(conv.IntToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "POST", u)
@@ -5741,17 +12196,192 @@ func (c *Client) sendQueryAuditLog(ctx context.Context, request *AutoAuditlogAud
 	return result, nil
 }
 
+// RemovePersonalPriority invokes removePersonalPriority operation.
+//
+// This endpoint removes a task from a user's Personal Priorities. Removing a task that is not in the
+// Personal Priorities succeeds and changes nothing. To use the authenticated user's own Personal
+// Priorities, pass that user's ID. Another user's Personal Priorities need permission to view them.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}
+func (c *Client) RemovePersonalPriority(ctx context.Context, params RemovePersonalPriorityParams) (RemovePersonalPriorityRes, error) {
+	res, err := c.sendRemovePersonalPriority(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendRemovePersonalPriority(ctx context.Context, params RemovePersonalPriorityParams) (res RemovePersonalPriorityRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("removePersonalPriority"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/users/{user_id}/personal_priorities/{task_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, RemovePersonalPriorityOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/users/"
+	{
+		// Encode "user_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.UserID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/personal_priorities/"
+	{
+		// Encode "task_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "task_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.TaskID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, RemovePersonalPriorityOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeRemovePersonalPriorityResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ReplaceTimeEstimatesByUser invokes replaceTimeEstimatesByUser operation.
 //
-// Replaces all time estimates for a task with the provided time estimates. Any existing time estimates
-// not included in the request will be removed.
+// Replaces all time estimates for a task with the provided values. Any existing time estimates not
+// included in the request are removed, so an empty array removes them all.
 //
-// Assignees must be currently assigned to the task, or use `assignee: unassigned` to set a time
-// estimates for unassigned work.
+// Each assignee must be currently assigned to the task, or use `unassigned` to set time that is not
+// assigned to anyone. Each assignee can appear once, with up to 10 estimates per request.
 //
-// You can set up to 10 estimates per request.
-//
-// Note: This endpoint is only available on our Business Plan or above.
+// Requires the Workspace to be on Business plan or higher.
 //
 // PUT /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
 func (c *Client) ReplaceTimeEstimatesByUser(ctx context.Context, request TaskPublicApiTaskControllerReplaceTimeEstimatesByUserRequest, params ReplaceTimeEstimatesByUserParams) (ReplaceTimeEstimatesByUserRes, error) {
@@ -5806,7 +12436,10 @@ func (c *Client) sendReplaceTimeEstimatesByUser(ctx context.Context, request Tas
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.WorkspaceID))
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -5825,7 +12458,10 @@ func (c *Client) sendReplaceTimeEstimatesByUser(ctx context.Context, request Tas
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.TaskID))
+			if unwrapped := string(params.TaskID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -5905,7 +12541,7 @@ func (c *Client) sendReplaceTimeEstimatesByUser(ctx context.Context, request Tas
 
 // SearchDocsPublic invokes searchDocsPublic operation.
 //
-// View the Docs in your Workspace. You can only view information of Docs you can access.
+// Returns the Docs in a Workspace. Only Docs the user can access are returned.
 //
 // GET /api/v3/workspaces/{workspace_id}/docs
 func (c *Client) SearchDocsPublic(ctx context.Context, params SearchDocsPublicParams) (*PublicDocsDocsSearchResultDto, error) {
@@ -5988,7 +12624,10 @@ func (c *Client) sendSearchDocsPublic(ctx context.Context, params SearchDocsPubl
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.ID.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
 			}
 			return nil
 		}); err != nil {
@@ -6065,7 +12704,10 @@ func (c *Client) sendSearchDocsPublic(ctx context.Context, params SearchDocsPubl
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.ParentID.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
 			}
 			return nil
 		}); err != nil {
@@ -6083,6 +12725,26 @@ func (c *Client) sendSearchDocsPublic(ctx context.Context, params SearchDocsPubl
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.ParentType.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "page_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageID.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
 			}
 			return nil
 		}); err != nil {
@@ -6119,7 +12781,10 @@ func (c *Client) sendSearchDocsPublic(ctx context.Context, params SearchDocsPubl
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
 			}
 			return nil
 		}); err != nil {
@@ -6136,7 +12801,50 @@ func (c *Client) sendSearchDocsPublic(ctx context.Context, params SearchDocsPubl
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.NextCursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "created_before" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "created_before",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.CreatedBefore.Get(); ok {
+				if unwrapped := float64(val); true {
+					return e.EncodeValue(conv.Float64ToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "created_after" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "created_after",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.CreatedAfter.Get(); ok {
+				if unwrapped := float64(val); true {
+					return e.EncodeValue(conv.Float64ToString(unwrapped))
+				}
+				return nil
 			}
 			return nil
 		}); err != nil {
@@ -6200,6 +12908,183 @@ func (c *Client) sendSearchDocsPublic(ctx context.Context, params SearchDocsPubl
 
 	stage = "DecodeResponse"
 	result, err := decodeSearchDocsPublicResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UnfollowChatChannel invokes unfollowChatChannel operation.
+//
+// This endpoint removes a user from the followers of a Channel. To unfollow the Channel as the
+// authenticated user, pass that user's own ID. Removing another user requires permission to remove
+// followers from the Channel.
+//
+// DELETE /api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/followers/{user_id}
+func (c *Client) UnfollowChatChannel(ctx context.Context, params UnfollowChatChannelParams) (UnfollowChatChannelRes, error) {
+	res, err := c.sendUnfollowChatChannel(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendUnfollowChatChannel(ctx context.Context, params UnfollowChatChannelParams) (res UnfollowChatChannelRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("unfollowChatChannel"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/chat/channels/{channel_id}/followers/{user_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UnfollowChatChannelOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [6]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int(params.WorkspaceID); true {
+				return e.EncodeValue(conv.IntToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/chat/channels/"
+	{
+		// Encode "channel_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "channel_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.ChannelID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/followers/"
+	{
+		// Encode "user_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "user_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.UserID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, UnfollowChatChannelOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUnfollowChatChannelResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6363,16 +13248,176 @@ func (c *Client) sendUpdateChatChannel(ctx context.Context, request *ChatUpdateC
 	return result, nil
 }
 
+// UpdateSkill invokes updateSkill operation.
+//
+// Changes the name, instructions, summary, category or status of an AI Skill or sub-skill. Each field
+// sent replaces its current value; an empty summary or category clears it. Moving a sub-skill to
+// another parent is not supported.
+//
+// PATCH /api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}
+func (c *Client) UpdateSkill(ctx context.Context, request *AiUpdateSkillRequest, params UpdateSkillParams) (UpdateSkillRes, error) {
+	res, err := c.sendUpdateSkill(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUpdateSkill(ctx context.Context, request *AiUpdateSkillRequest, params UpdateSkillParams) (res UpdateSkillRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("updateSkill"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/api/v3/workspaces/{workspace_id}/ai/skills/{skill_id}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UpdateSkillOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [4]string
+	pathParts[0] = "/api/v3/workspaces/"
+	{
+		// Encode "workspace_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspace_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/ai/skills/"
+	{
+		// Encode "skill_id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "skill_id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.SkillID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUpdateSkillRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:AuthHeader"
+			switch err := c.securityAuthHeader(ctx, UpdateSkillOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"AuthHeader\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUpdateSkillResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // UpdateTimeEstimatesByUser invokes updateTimeEstimatesByUser operation.
 //
-// Replace the time estimates on a task for specified assignees.
+// Updates the time estimates for the provided assignees on a task and leaves the estimates of other
+// assignees unchanged.
 //
-// Assignees must be currently assigned to the task, or use `assignee: unassigned` to set a time
-// estimates for unassigned work.
+// Each assignee must be currently assigned to the task, or use `unassigned` to set time that is not
+// assigned to anyone. Each assignee can appear once, with up to 10 estimates per request.
 //
-// You can set up to 10 estimates per request.
-//
-// Note: This endpoint is only available on our Business Plan or above.
+// Requires the Workspace to be on Business plan or higher.
 //
 // PATCH /api/v3/workspaces/{workspace_id}/tasks/{task_id}/time_estimates_by_user
 func (c *Client) UpdateTimeEstimatesByUser(ctx context.Context, request TaskPublicApiTaskControllerUpdateTimeEstimatesByUserRequest, params UpdateTimeEstimatesByUserParams) (UpdateTimeEstimatesByUserRes, error) {
@@ -6427,7 +13472,10 @@ func (c *Client) sendUpdateTimeEstimatesByUser(ctx context.Context, request Task
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.WorkspaceID))
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -6446,7 +13494,10 @@ func (c *Client) sendUpdateTimeEstimatesByUser(ctx context.Context, request Task
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.TaskID))
+			if unwrapped := string(params.TaskID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}

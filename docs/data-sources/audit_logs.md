@@ -3,12 +3,12 @@
 page_title: "clickup_audit_logs Data Source - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  Queries ClickUp audit logs via the V3 API. Returns the raw JSON response; use jsondecode() to parse.
+  Queries ClickUp audit logs via the V3 API. Returns the JSON response; use jsondecode() to parse.
 ---
 
 # clickup_audit_logs (Data Source)
 
-Queries ClickUp audit logs via the V3 API. Returns the raw JSON response; use `jsondecode()` to parse.
+Queries ClickUp audit logs via the V3 API. Returns the JSON response; use `jsondecode()` to parse.
 
 ## Example Usage
 
@@ -28,8 +28,11 @@ data "clickup_audit_logs" "example" {
 
 ### Optional
 
-- `applicability` (String) Type of logs to filter by. Options: `auth-and-security`, `custom-fields`, `hierarchy-activity`, `user-activity`.
+- `applicability` (String) Type of logs to filter by. Options: `agent-settings-activity`, `auth-and-security`, `chat-activity`, `custom-fields`, `hierarchy-activity`, `user-activity`, `other-activity`.
+- `cursor` (String) The cursor to use to fetch the next page of results.
+- `limit` (Number) The maximum number of results to fetch for this page (1–100).
 
 ### Read-Only
 
-- `result` (String) The raw JSON response from the ClickUp V3 API. Use `jsondecode()` to parse it.
+- `next_cursor` (String) The next cursor returned by the API for pagination.
+- `result` (String) The JSON response from the ClickUp V3 API. Use `jsondecode()` to parse it.

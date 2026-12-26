@@ -15,10 +15,16 @@ func TestAccAuditLogs_basic(t *testing.T) {
 	defer ts.Close()
 
 	// ogen serializes the float64 workspace ID as "123.0000000000" in the path.
-	ts.Register("POST", "/api/v3/workspaces/123.0000000000/auditlogs", func(w http.ResponseWriter, _ *http.Request) {
+	ts.Register("POST", "/api/v3/workspaces/123.0000000000/auditlogs", func(w http.ResponseWriter, r *http.Request) {
+		if got := r.URL.Query().Get("cursor"); got != "cur-1" {
+			t.Errorf("expected cursor=cur-1, got %q", got)
+		}
+		if got := r.URL.Query().Get("limit"); got != "50" {
+			t.Errorf("expected limit=50, got %q", got)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_, _ = fmt.Fprintf(w, `{"data":[{"id":"log-1","action":"login","user_id":"u1"}],"next_cursor":""}`)
+		_, _ = fmt.Fprintf(w, `{"data":[{"appName":"auth","auditEventId":"log-1","endTime":"2026-01-01T00:00:01Z","endTimestamp":1767225601000,"eventStatus":"success","eventType":"USER_LOGIN","startTime":"2026-01-01T00:00:00Z","startTimestamp":1767225600000,"traceId":"tr-1","workspaceId":123}],"next_cursor":"cur-2"}`)
 	})
 
 	providerConfig := fmt.Sprintf(`
@@ -35,11 +41,15 @@ provider "clickup" {
 			{
 				Config: providerConfig + `
 data "clickup_audit_logs" "test" {
-  workspace_id = "123"
+  workspace_id  = "123"
+  applicability = "chat-activity"
+  cursor        = "cur-1"
+  limit         = 50
 }
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("data.clickup_audit_logs.test", "workspace_id", "123"),
+					resource.TestCheckResourceAttr("data.clickup_audit_logs.test", "next_cursor", "cur-2"),
 					resource.TestCheckResourceAttrSet("data.clickup_audit_logs.test", "result"),
 				),
 			},

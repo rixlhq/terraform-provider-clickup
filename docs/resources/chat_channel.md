@@ -43,7 +43,8 @@ resource "clickup_chat_channel" "devops" {
 - `channel_id` (String) The ID of the Channel.
 - `created_at` (String) Timestamp of when the channel was created.
 - `creator` (String) ID of the user who created the channel.
-- `type` (String) The type of the channel (CHANNEL, DM, GROUP_DM).
+- `room_updated_at` (String) Timestamp of the last channel metadata update.
+- `type` (String) The type of the channel (`CHANNEL`, `DM`, `GROUP_DM`, `ASK_AI`).
 
 ## Import
 
