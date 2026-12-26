@@ -76,6 +76,10 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if r.skipRead {
+		resp.State.Raw = resolveUnknownsToNull(mergedWithID)
+		return
+	}
 	resp.State.Raw = mergedWithID
 
 	final, diags := r.readModel(ctx, mergedWithID, newID)
