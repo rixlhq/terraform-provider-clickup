@@ -34,8 +34,8 @@ func newFolderlessListResource() resource.Resource {
 		updatePath:       "/v2/list/{list_id}",
 		deletePath:       "/v2/list/{list_id}",
 		updateMethod:     "put",
-		createBodyFields: []string{"name", "content", "markdown_content", "due_date", "due_date_time", "priority", "assignee", "status"},
-		updateBodyFields: []string{"name", "content", "markdown_content", "due_date", "due_date_time", "priority", "assignee", "status", "unset_status"},
+		createBodyFields: []string{"assignee", "content", "due_date", "due_date_time", "markdown_content", "name", "priority", "status"},
+		updateBodyFields: []string{"assignee", "content", "due_date", "due_date_time", "markdown_content", "name", "priority", "status", "unset_status"},
 		createBodyTransforms: map[string]func(any) any{
 			"assignee": stringToInt,
 		},
@@ -57,8 +57,8 @@ func newGoalResource() resource.Resource {
 		updatePath:       "/v2/goal/{goal_id}",
 		deletePath:       "/v2/goal/{goal_id}",
 		updateMethod:     "put",
-		createBodyFields: []string{"name", "due_date", "description", "multiple_owners", "owners", "color"},
-		updateBodyFields: []string{"name", "due_date", "description", "rem_owners", "add_owners", "color"},
+		createBodyFields: []string{"color", "description", "due_date", "multiple_owners", "name", "owners"},
+		updateBodyFields: []string{"add_owners", "color", "description", "due_date", "name", "rem_owners"},
 		readTransforms: map[string]func(any) any{
 			"owners": userObjectsToIntList,
 		},
@@ -76,8 +76,8 @@ func newListResource() resource.Resource {
 		updatePath:       "/v2/list/{list_id}",
 		deletePath:       "/v2/list/{list_id}",
 		updateMethod:     "put",
-		createBodyFields: []string{"name", "content", "markdown_content", "due_date", "due_date_time", "priority", "assignee", "status"},
-		updateBodyFields: []string{"name", "content", "markdown_content", "due_date", "due_date_time", "priority", "assignee", "status", "unset_status"},
+		createBodyFields: []string{"assignee", "content", "due_date", "due_date_time", "markdown_content", "name", "priority", "status"},
+		updateBodyFields: []string{"assignee", "content", "due_date", "due_date_time", "markdown_content", "name", "priority", "status", "unset_status"},
 		createBodyTransforms: map[string]func(any) any{
 			"assignee": stringToInt,
 		},
@@ -99,8 +99,8 @@ func newSpaceResource() resource.Resource {
 		updatePath:       "/v2/space/{space_id}",
 		deletePath:       "/v2/space/{space_id}",
 		updateMethod:     "put",
-		createBodyFields: []string{"name", "multiple_assignees", "features"},
-		updateBodyFields: []string{"name", "color", "private", "admin_can_manage", "multiple_assignees", "features"},
+		createBodyFields: []string{"features", "multiple_assignees", "name"},
+		updateBodyFields: []string{"admin_can_manage", "color", "features", "multiple_assignees", "name", "private"},
 		schemaFunc:       resource_space.SpaceResourceSchema,
 	}
 }
@@ -114,8 +114,8 @@ func newTaskResource() resource.Resource {
 		updatePath:       "/v2/task/{task_id}",
 		deletePath:       "/v2/task/{task_id}",
 		updateMethod:     "put",
-		createBodyFields: []string{"name", "description", "assignees", "archived", "group_assignees", "tags", "status", "priority", "due_date", "due_date_time", "time_estimate", "start_date", "start_date_time", "points", "notify_all", "parent", "markdown_content", "links_to", "check_required_custom_fields", "custom_fields", "custom_item_id"},
-		updateBodyFields: []string{"custom_item_id", "name", "description", "markdown_content", "status", "priority", "due_date", "due_date_time", "parent", "time_estimate", "start_date", "start_date_time", "points", "assignees", "group_assignees", "watchers", "archived"},
+		createBodyFields: []string{"archived", "assignees", "check_required_custom_fields", "custom_fields", "custom_item_id", "description", "due_date", "due_date_time", "group_assignees", "links_to", "markdown_content", "name", "notify_all", "parent", "points", "priority", "start_date", "start_date_time", "status", "tags", "time_estimate"},
+		updateBodyFields: []string{"archived", "assignees", "custom_item_id", "description", "due_date", "due_date_time", "group_assignees", "markdown_content", "name", "parent", "points", "priority", "start_date", "start_date_time", "status", "time_estimate", "watchers"},
 		createBodyTransforms: map[string]func(any) any{
 			"assignees":       extractAddList,
 			"custom_fields":   parseCustomFieldValues,
