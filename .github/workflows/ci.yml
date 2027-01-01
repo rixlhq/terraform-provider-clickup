@@ -5,6 +5,9 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # Used by spec-regeneration.yml: PRs it opens with GITHUB_TOKEN do not
+  # trigger pull_request, so it dispatches CI on the branch instead.
+  workflow_dispatch:
 
 permissions:
   contents: read
