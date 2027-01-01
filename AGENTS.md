@@ -12,9 +12,8 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
 - Format: `mise run fmt` (or `gofmt -s -w -e .`)
 - Generate: `mise run generate`
 
-CI fails if `mise run generate` or `mise run docs` changes committed files.
-`generate-v3` is not checked because ogen's output ordering in
-`oas_security_gen.go` is not deterministic.
+CI fails if `mise run generate`, `mise run generate-v3` or `mise run docs`
+changes committed files.
 
 ## Conventional Commits and PR workflow
 
@@ -54,8 +53,9 @@ CI fails if `mise run generate` or `mise run docs` changes committed files.
        client is not a win for the current dynamic/generic V2 architecture.
      - **V3** (`ClickUp_PUBLIC_API_V3.yaml`, OpenAPI 3.0, 46 paths, 492
        component schemas): chat, docs, audit logs, ACLs, attachments — partially
-       implemented. ogen generates cleanly from the raw spec with no
-       preparation: 66K lines, 35/35 client operations, only 8 `any` types out
+       implemented. ogen generates cleanly from the raw spec (the only
+       preparation is `tools/preparev3openapi`, which types ID path parameters
+       as int64 so they are not sent as `123.0000000000`): 66K lines, 35/35 client operations, only 8 `any` types out
        of 156 schemas. Typed structs with getters (e.g.
        `ChatCreateChatChannel{Name, Description OptString, UserIds []string}`).
    - **Recommendation:** keep the hand-written dynamic client for V2 (it fits

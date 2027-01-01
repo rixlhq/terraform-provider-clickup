@@ -24,7 +24,7 @@ Do not edit these by hand. Change the input, regenerate and commit the result.
 | `docs/` | `mise run docs` | `templates/`, `examples/`, schema descriptions |
 | `internal/clickupv3/` (except `ogen.yml`) | `mise run generate-v3` | `ClickUp_PUBLIC_API_V3.yaml`, `internal/clickupv3/ogen.yml` |
 
-CI fails if the V2 code or the docs are out of date.
+CI fails if any of these are out of date.
 
 ## Tests
 

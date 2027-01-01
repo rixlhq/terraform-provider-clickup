@@ -72,10 +72,10 @@ jobs:
       - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           experimental: true
-      # generate-v3 is deliberately not checked: ogen does not order its output
-      # in oas_security_gen.go deterministically.
       - name: Regenerate V2 provider code
         run: mise run generate
+      - name: Regenerate V3 client
+        run: mise run generate-v3
       - name: Regenerate registry docs
         run: mise run docs
       - name: Fail if generated files are out of date
