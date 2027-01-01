@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"cmp"
 	"context"
 	"os"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/rixlhq/terraform-provider-clickup/internal/clickupclient"
 	"github.com/rixlhq/terraform-provider-clickup/internal/clickupv3"
 	"github.com/rixlhq/terraform-provider-clickup/internal/providerdata"
+	"github.com/rixlhq/terraform-provider-clickup/internal/version"
 )
 
 var (
@@ -77,12 +79,13 @@ func (p *ClickUpProvider) Configure(ctx context.Context, req provider.ConfigureR
 		return
 	}
 
+	userAgent := "terraform-provider-clickup/" + cmp.Or(p.version, version.Version)
 	client := clickupclient.New(data.APIToken.ValueString(), data.BaseURL.ValueString(), nil)
-	if p.version != "" {
-		client.SetUserAgent("terraform-provider-clickup/" + p.version)
-	}
+	client.SetUserAgent(userAgent)
 
-	v3Client, err := clickupv3.New(data.APIToken.ValueString(), data.V3BaseURL.ValueString())
+	v3Client, err := clickupv3.New(
+		data.APIToken.ValueString(), data.V3BaseURL.ValueString(), clickupv3.WithUserAgent(userAgent),
+	)
 	if err != nil {
 		resp.Diagnostics.AddError("ClickUp V3 Client Error", err.Error())
 		return
