@@ -12,10 +12,10 @@ The Terraform Provider for ClickUp covers **33 resources** and **52 data sources
 - **V2 client**: dynamic REST client used by most resources and data sources (base URL default `https://api.clickup.com/api`).
 - **V3 client**: generated, strictly typed client used by `clickup_chat_channel` and `clickup_audit_logs` (base URL default `https://api.clickup.com/`).
 
-To list ClickUp API endpoints that are not yet implemented, generate the prepared spec and generator config from the repository root with `mise run generate`, then run:
+To list ClickUp API endpoints that are not yet implemented, run this from the repository root:
 
 ```sh
-python3 tools/audit_coverage.py ClickUp_PUBLIC_API_V2.prepared.json generator_config.yml
+go run ./tools/auditcoverage --target all
 ```
 
 ---
