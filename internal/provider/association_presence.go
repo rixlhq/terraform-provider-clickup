@@ -100,7 +100,8 @@ func taskDependencyRemoved(task map[string]any, attrs map[string]string) bool {
 
 // listTaskRemoved checks the task's home list and its additional locations.
 func listTaskRemoved(task map[string]any, attrs map[string]string) bool {
-	if home, ok := task["list"].(map[string]any); ok && home["id"] == attrs["list_id"] {
+	home, _ := task["list"].(map[string]any)
+	if id, ok := home["id"].(string); !ok || id == attrs["list_id"] {
 		return false
 	}
 	locations, ok := objectList(task, "locations", "id")
