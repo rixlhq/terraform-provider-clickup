@@ -33,6 +33,11 @@ usage = 'arg "<pkg>" default="./..."'
 env = { TF_ACC = "1" }
 run = "go test -v -race -cover -timeout=120m -parallel=10 ${usage_pkg?}"
 
+[tasks.testlive]
+description = "Run live acceptance tests against ClickUp (needs CLICKUP_API_TOKEN and CLICKUP_TEST_TEAM_ID)"
+env = { TF_ACC = "1", CLICKUP_LIVE_TEST = "1" }
+run = "go test -v -count=1 -timeout=30m -run '^TestLive' ./internal/provider/"
+
 [tasks.fmt]
 description = "Format Go source files"
 run = "gofmt -s -w -e ."
