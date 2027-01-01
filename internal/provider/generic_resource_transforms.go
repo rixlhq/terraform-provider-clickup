@@ -3,6 +3,8 @@ package provider
 import (
 	"encoding/json"
 	"strconv"
+
+	"github.com/rixlhq/terraform-provider-clickup/internal/provider/clickupcommon"
 )
 
 // extractAddList converts ClickUp's { add: [...], rem: [...] } update shape
@@ -127,11 +129,10 @@ func parseCustomFieldValues(v any) any {
 		}
 		if raw, ok := m["value"]; ok {
 			if s, ok := raw.(string); ok && s != "" {
-				var parsed any
-				if err := json.Unmarshal([]byte(s), &parsed); err == nil {
+				if parsed, err := clickupcommon.DecodeJSONResponse([]byte(s)); err == nil {
 					m["value"] = parsed
 				}
-				// If Unmarshal fails, leave the raw string as the value.
+				// If decoding fails, leave the raw string as the value.
 			}
 		}
 		out = append(out, m)

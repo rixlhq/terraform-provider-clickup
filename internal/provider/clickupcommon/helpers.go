@@ -3,7 +3,9 @@ package clickupcommon
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"regexp"
 	"strings"
 	"unicode/utf8"
@@ -31,13 +33,17 @@ func TerraformIdentifier(original string) string {
 	return strings.ToLower(inserted)
 }
 
-// DecodeJSONResponse decodes JSON using json.Number to preserve numeric precision.
+// DecodeJSONResponse decodes JSON using json.Number to preserve numeric
+// precision. Like json.Unmarshal, it rejects data after the JSON value.
 func DecodeJSONResponse(body []byte) (any, error) {
 	var v any
 	dec := json.NewDecoder(strings.NewReader(string(body)))
 	dec.UseNumber()
 	if err := dec.Decode(&v); err != nil {
 		return nil, err
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return nil, errors.New("unexpected data after the JSON value")
 	}
 	return v, nil
 }

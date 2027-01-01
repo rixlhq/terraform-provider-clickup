@@ -67,11 +67,10 @@ func (r *genericResource) resolveResourceID(raw, body []byte) (string, error) {
 		return "", err
 	}
 
-	var payload any
-	if err2 := json.Unmarshal(body, &payload); err2 != nil {
+	v, decodeErr := clickupcommon.DecodeJSONResponse(body)
+	if decodeErr != nil {
 		return "", err
 	}
-	v := payload
 	for _, key := range r.idFromBody {
 		m, ok := v.(map[string]any)
 		if !ok {
