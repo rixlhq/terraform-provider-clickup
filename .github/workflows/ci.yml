@@ -55,3 +55,25 @@ jobs:
         run: |
           go run ./tools/docsubcategories --check
           terraform fmt -check -recursive -diff examples/
+
+  generated:
+    name: Generated code and docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+        with:
+          experimental: true
+      # generate-v3 is deliberately not checked: ogen does not order its output
+      # in oas_security_gen.go deterministically.
+      - name: Regenerate V2 provider code
+        run: mise run generate
+      - name: Regenerate registry docs
+        run: mise run docs
+      - name: Fail if generated files are out of date
+        run: |
+          git add --intent-to-add --all
+          git diff --exit-code
