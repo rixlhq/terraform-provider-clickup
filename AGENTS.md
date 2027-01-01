@@ -7,9 +7,14 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
 - Build: `mise run build` (or `go build -v ./...`)
 - Unit tests: `mise run test` (or `go test -v -cover -timeout=120s -parallel=10 ./...`)
 - Acceptance tests: `mise run testacc` (requires `TF_ACC=1`)
+- Live ClickUp tests: `mise run testlive` (see E2E testing)
 - Lint: `mise run lint` (or `golangci-lint run ./...`)
 - Format: `mise run fmt` (or `gofmt -s -w -e .`)
 - Generate: `mise run generate`
+
+CI fails if `mise run generate` or `mise run docs` changes committed files.
+`generate-v3` is not checked because ogen's output ordering in
+`oas_security_gen.go` is not deterministic.
 
 ## Conventional Commits and PR workflow
 
@@ -26,7 +31,7 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
 
 - Default e2e target is a mock ClickUp HTTP server using `net/http/httptest` and `terraform-plugin-testing`.
 - Run: `TF_ACC=1 go test ./...`
-- Keep a parallel live-ClickUp acceptance suite for spec-vs-reality checks. Use a dedicated test workspace, unique resource names, and cleanup.
+- A parallel live-ClickUp acceptance suite (`internal/provider/live_*_test.go`) checks the spec against reality. It is skipped unless `TF_ACC=1` and `CLICKUP_LIVE_TEST=1`, and needs `CLICKUP_API_TOKEN` and `CLICKUP_TEST_TEAM_ID`. Run it with `mise run testlive` or the manual `live-tests.yml` workflow. Use a dedicated test workspace, unique resource names under one test space, and cleanup.
 - Add an acceptance test for every new resource/data source before the implementation.
 
 ## Roadmap to full provider
