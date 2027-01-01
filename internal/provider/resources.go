@@ -45,7 +45,14 @@ func newFolderlessListResource() resource.Resource {
 			"status":   objectFieldToString,
 		},
 		parentFromResponse: map[string]string{"space_id": "space.id"},
-		schemaFunc:         resource_folderless_list.FolderlessListResourceSchema,
+		clearRules: map[string]clearRule{
+			"assignee": {value: "none"},
+			"content":  {value: "", unless: "markdown_content"},
+			"due_date": {},
+			"priority": {},
+			"status":   {bodyKey: "unset_status", value: true},
+		},
+		schemaFunc: resource_folderless_list.FolderlessListResourceSchema,
 	}
 }
 
@@ -89,7 +96,14 @@ func newListResource() resource.Resource {
 			"status":   objectFieldToString,
 		},
 		parentFromResponse: map[string]string{"folder_id": "folder.id"},
-		schemaFunc:         resource_list.ListResourceSchema,
+		clearRules: map[string]clearRule{
+			"assignee": {value: "none"},
+			"content":  {value: "", unless: "markdown_content"},
+			"due_date": {},
+			"priority": {},
+			"status":   {bodyKey: "unset_status", value: true},
+		},
+		schemaFunc: resource_list.ListResourceSchema,
 	}
 }
 
@@ -134,7 +148,15 @@ func newTaskResource() resource.Resource {
 			"watchers":        listToAddRemObject,
 		},
 		parentFromResponse: map[string]string{"list_id": "list.id"},
-		schemaFunc:         resource_task.TaskResourceSchema,
+		clearRules: map[string]clearRule{
+			"description":   {value: " ", unless: "markdown_content"},
+			"due_date":      {},
+			"points":        {},
+			"priority":      {},
+			"start_date":    {},
+			"time_estimate": {},
+		},
+		schemaFunc: resource_task.TaskResourceSchema,
 	}
 }
 

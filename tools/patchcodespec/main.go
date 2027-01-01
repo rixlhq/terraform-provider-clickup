@@ -94,7 +94,7 @@ func rewriteCustomFieldAttrs(raw any) []any {
 			out = append(out, map[string]any{
 				"name": "value",
 				"string": map[string]any{
-					"computed_optional_required": "required",
+					"computed_optional_required": "computed_optional",
 					"description":                customFieldValueDesc,
 				},
 			})
@@ -102,6 +102,13 @@ func rewriteCustomFieldAttrs(raw any) []any {
 			// Drop the button-only value_options wrapper; it is not useful
 			// through the generic resource and complicates the schema.
 			continue
+		case "id":
+			// A required nested attribute makes Terraform plan a removal of
+			// the unconfigured fields that the API returns.
+			if str, ok := attr["string"].(map[string]any); ok {
+				str["computed_optional_required"] = "computed_optional"
+			}
+			out = append(out, attr)
 		default:
 			out = append(out, attr)
 		}

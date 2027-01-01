@@ -38,6 +38,7 @@ type resourceSpec struct {
 	readResponseRoot     string
 	parentFromResponse   map[string]string
 	schemaFunc           string
+	clearRules           map[string]clearRule
 }
 
 var (
@@ -157,6 +158,7 @@ func buildResourceSpec(name string, cfg map[string]any, spec specDoc) (resourceS
 		readTransforms:       readTransforms,
 		readResponseRoot:     readResponseRootOverrides[name],
 		parentFromResponse:   parentOverrides[name],
+		clearRules:           supportedClearRules(name, updateOp.requestBody.keys),
 		schemaFunc:           fmt.Sprintf("resource_%s.%sResourceSchema", name, snakeToPascal(name)),
 	}, nil
 }

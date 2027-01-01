@@ -3,12 +3,12 @@
 page_title: "clickup_folderless_list Resource - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  Manages a ClickUp list that lives directly in a space without a folder.
+  Manages a ClickUp list that lives directly in a space without a folder. Removing a previously configured content, due_date, priority, assignee or status clears it in ClickUp.
 ---
 
 # clickup_folderless_list (Resource)
 
-Manages a ClickUp list that lives directly in a space without a folder.
+Manages a ClickUp list that lives directly in a space without a folder. Removing a previously configured `content`, `due_date`, `priority`, `assignee` or `status` clears it in ClickUp.
 
 ## Example Usage
 

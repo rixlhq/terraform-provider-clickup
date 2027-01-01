@@ -173,6 +173,9 @@ func writeResource(lines *[]string, rs resourceSpec) {
 	if rs.readResponseRoot != "" {
 		*lines = append(*lines, fmt.Sprintf("\t\treadResponseRoot: %q,", rs.readResponseRoot))
 	}
+	if len(rs.clearRules) > 0 {
+		*lines = append(*lines, "\t\tclearRules: "+goClearRules(rs.clearRules)+",")
+	}
 	*lines = append(*lines,
 		fmt.Sprintf("\t\tschemaFunc:       %s,", rs.schemaFunc),
 		"\t}",

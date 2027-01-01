@@ -70,6 +70,9 @@ type genericResource struct {
 	// Create/Update resolve unknown attributes to null and persist state
 	// without issuing a follow-up GET, and Read returns state as-is.
 	skipRead bool
+	// clearRules maps attributes that are cleared in ClickUp when removed from
+	// config to the way of clearing them.
+	clearRules map[string]clearRule
 }
 
 // Metadata sets the resource type name.
@@ -150,6 +153,13 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 	resp.State.Raw = planWithID
 
+	resp.Diagnostics.Append(recordConfigured(ctx, resp.Private, req.Config.Raw, nil)...)
+	resp.Diagnostics.Append(r.createFollowUp(ctx, id, planWithID)...)
+	if resp.Diagnostics.HasError() {
+		resp.State.Raw = resolveUnknownsToNull(planWithID)
+		return
+	}
+
 	final, diags := r.readModel(ctx, planWithID, id)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -163,7 +173,8 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 
 	if final.Type() != nil {
-		resp.State.Raw = final
+		_, managed := attrAt(req.Config.Raw, "custom_fields")
+		resp.State.Raw = reconcile(ctx, planWithID, final, reconcileOpts{managedFields: managed, written: true})
 	}
 }
 
@@ -199,5 +210,7 @@ func (r *genericResource) Read(ctx context.Context, req resource.ReadRequest, re
 		}
 	}
 
-	resp.State.Raw = final
+	configured, diags := loadConfigured(ctx, req.Private)
+	resp.Diagnostics.Append(diags...)
+	resp.State.Raw = reconcile(ctx, state, final, reconcileOpts{managedFields: configured["custom_fields"]})
 }

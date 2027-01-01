@@ -43,12 +43,19 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	var raw []byte
-	if r.updateMethod == "put" {
-		raw, err = r.client.Put(ctx, updatePath, body)
-	} else {
-		raw, err = r.client.Patch(ctx, updatePath, body)
+	configured, diags := loadConfigured(ctx, req.Private)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
 	}
+	clears := r.pendingClears(req.Config.Raw, configured)
+	body, err = r.diffUpdateBody(ctx, body, req.State.Raw, req.Plan.Raw, req.Config.Raw, clears)
+	if err != nil {
+		resp.Diagnostics.AddError("Update Body Error", err.Error())
+		return
+	}
+
+	raw, err := r.sendUpdate(ctx, updatePath, body)
 	if err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		return
@@ -68,6 +75,15 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 		newID = resolved
 	}
 
+	// On failure the prior state is kept, so the next plan retries what is left.
+	resp.Diagnostics.Append(r.updateFollowUp(ctx, newID, req.State.Raw, req.Plan.Raw, configured["custom_fields"])...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// Recorded before the read so that a failed read does not lose it.
+	resp.Diagnostics.Append(recordConfigured(ctx, resp.Private, req.Config.Raw, nil)...)
+
 	// Persist the updated identifier immediately so a failed read leaves a
 	// recoverable state.
 	param := r.idParam()
@@ -76,13 +92,19 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	mergedWithID = withNullAttributes(mergedWithID, clears)
 	if r.skipRead {
 		resp.State.Raw = resolveUnknownsToNull(mergedWithID)
 		return
 	}
 	resp.State.Raw = mergedWithID
 
-	final, diags := r.readModel(ctx, mergedWithID, newID)
+	r.readBackUpdate(ctx, req.Config.Raw, mergedWithID, newID, clears, resp)
+}
+
+// readBackUpdate refreshes the state after an update.
+func (r *genericResource) readBackUpdate(ctx context.Context, config, mergedWithID tftypes.Value, id string, clears []string, resp *resource.UpdateResponse) {
+	final, diags := r.readModel(ctx, mergedWithID, id)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -94,9 +116,22 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 		}
 	}
 
-	if final.Type() != nil {
-		resp.State.Raw = final
+	if final.Type() == nil {
+		return
 	}
+	_, managed := attrAt(config, "custom_fields")
+	resp.State.Raw = reconcile(ctx, mergedWithID, final, reconcileOpts{managedFields: managed, written: true})
+	remaining, diags := uncleared(final, clears)
+	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(recordConfigured(ctx, resp.Private, config, remaining)...)
+}
+
+// sendUpdate sends the update body with the configured method.
+func (r *genericResource) sendUpdate(ctx context.Context, path string, body []byte) ([]byte, error) {
+	if r.updateMethod == "put" {
+		return r.client.Put(ctx, path, body)
+	}
+	return r.client.Patch(ctx, path, body)
 }
 
 // Delete removes a resource from ClickUp via DELETE.

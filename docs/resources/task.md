@@ -3,12 +3,12 @@
 page_title: "clickup_task Resource - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields.
+  Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields. In assignees, group_assignees and watchers, add is the desired membership and rem lists extra IDs to remove. Changes to tags and custom_fields are applied on update. Removing a previously configured description, due_date, start_date, priority, points or time_estimate clears it in ClickUp.
 ---
 
 # clickup_task (Resource)
 
-Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields.
+Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields. In `assignees`, `group_assignees` and `watchers`, `add` is the desired membership and `rem` lists extra IDs to remove. Changes to `tags` and `custom_fields` are applied on update. Removing a previously configured `description`, `due_date`, `start_date`, `priority`, `points` or `time_estimate` clears it in ClickUp.
 
 ## Example Usage
 
@@ -96,7 +96,7 @@ Optional:
 <a id="nestedatt--custom_fields"></a>
 ### Nested Schema for `custom_fields`
 
-Required:
+Optional:
 
 - `id` (String)
 - `value` (String) JSON-encoded custom field value. Use jsonencode() for non-string values.
