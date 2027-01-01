@@ -7,42 +7,44 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
-	"time"
+
+	"github.com/rixlhq/terraform-provider-clickup/internal/httpretry"
 )
 
-const (
-	// ClickUp V2 API endpoints are hosted under /api/v2 (not at the root domain).
-	defaultBaseURL     = "https://api.clickup.com/api"
-	defaultHTTPTimeout = 30 * time.Second
-)
+// ClickUp V2 API endpoints are hosted under /api/v2 (not at the root domain).
+const defaultBaseURL = "https://api.clickup.com/api"
 
 // Client interacts with the ClickUp API.
 type Client struct {
-	baseURL      string
-	apiToken     string
-	userAgent    string
-	httpClient   *http.Client
-	maxRetries   int
-	minRetryWait time.Duration
-	maxRetryWait time.Duration
+	baseURL    string
+	apiToken   string
+	userAgent  string
+	httpClient *http.Client
+	transport  *httpretry.Transport
 }
 
 // New creates a ClickUp API client with sensible default timeouts, user agent, and retry policies.
+// A timeout set on httpClient applies to each attempt rather than to the whole retried request.
 func New(apiToken, baseURL string, httpClient *http.Client) *Client {
 	if baseURL == "" {
 		baseURL = defaultBaseURL
 	}
-	if httpClient == nil {
-		httpClient = &http.Client{Timeout: defaultHTTPTimeout}
+	var hc http.Client
+	if httpClient != nil {
+		hc = *httpClient
 	}
+	transport := httpretry.New(hc.Transport)
+	if hc.Timeout > 0 {
+		transport.Policy.AttemptTimeout = hc.Timeout
+		hc.Timeout = 0
+	}
+	hc.Transport = transport
 	return &Client{
-		baseURL:      strings.TrimRight(baseURL, "/"),
-		apiToken:     apiToken,
-		userAgent:    "terraform-provider-clickup/1.0.0",
-		httpClient:   httpClient,
-		maxRetries:   3,
-		minRetryWait: 200 * time.Millisecond,
-		maxRetryWait: 10 * time.Second,
+		baseURL:    strings.TrimRight(baseURL, "/"),
+		apiToken:   apiToken,
+		userAgent:  "terraform-provider-clickup/1.0.0",
+		httpClient: &hc,
+		transport:  transport,
 	}
 }
 
@@ -80,41 +82,25 @@ func (c *Client) Delete(ctx context.Context, path string, query ...url.Values) (
 	return c.do(ctx, http.MethodDelete, path, q, nil)
 }
 
-// do executes an HTTP request with authentication, standard ClickUp headers, and automatic retries.
+// do executes an HTTP request with authentication and standard ClickUp headers.
+// Retries happen in the client's transport.
 func (c *Client) do(ctx context.Context, method, path string, query url.Values, body []byte) ([]byte, error) {
 	reqURL, err := c.buildURL(path, query)
 	if err != nil {
 		return nil, err
 	}
 
-	maxRetries := max(0, c.maxRetries)
-	for attempt := 0; ; attempt++ {
-		statusCode, headers, respBody, err := c.executeHTTP(ctx, method, reqURL, body)
-		if err != nil {
-			if ctx.Err() != nil {
-				return nil, ctx.Err()
-			}
-			if attempt < maxRetries {
-				if waitErr := c.waitRetry(ctx, attempt, nil); waitErr != nil {
-					return nil, waitErr
-				}
-				continue
-			}
-			return nil, err
+	statusCode, respBody, err := c.executeHTTP(ctx, method, reqURL, body)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
 		}
-
-		if statusCode >= 300 {
-			if isRetryableStatusCode(statusCode) && attempt < maxRetries {
-				if waitErr := c.waitRetry(ctx, attempt, headers); waitErr != nil {
-					return nil, waitErr
-				}
-				continue
-			}
-			return nil, &APIError{StatusCode: statusCode, Body: string(respBody)}
-		}
-
-		return respBody, nil
+		return nil, err
 	}
+	if statusCode >= 300 {
+		return nil, &APIError{StatusCode: statusCode, Body: string(respBody)}
+	}
+	return respBody, nil
 }
 
 // buildURL joins the client baseURL with path and encodes any query parameters.
@@ -129,24 +115,24 @@ func (c *Client) buildURL(path string, query url.Values) (string, error) {
 	return u.String(), nil
 }
 
-// executeHTTP issues the HTTP request, closes the response body, and returns the status, headers, and body.
-func (c *Client) executeHTTP(ctx context.Context, method, reqURL string, body []byte) (int, http.Header, []byte, error) {
+// executeHTTP issues the HTTP request, closes the response body, and returns the status and body.
+func (c *Client) executeHTTP(ctx context.Context, method, reqURL string, body []byte) (int, []byte, error) {
 	req, err := c.buildRequest(ctx, method, reqURL, body)
 	if err != nil {
-		return 0, nil, nil, err
+		return 0, nil, err
 	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return 0, nil, nil, err
+		return 0, nil, err
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return 0, nil, nil, err
+		return 0, nil, err
 	}
-	return resp.StatusCode, resp.Header, respBody, nil
+	return resp.StatusCode, respBody, nil
 }
 
 // buildRequest creates an authorized http.Request with JSON headers.

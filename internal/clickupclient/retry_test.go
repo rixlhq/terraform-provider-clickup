@@ -108,3 +108,21 @@ func TestClientRetryExhausted(t *testing.T) {
 		t.Fatalf("expected 3 attempts, got %d", attempts)
 	}
 }
+
+func TestClientDoesNotRetryPostOnGatewayTimeout(t *testing.T) {
+	attempts := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		attempts++
+		w.WriteHeader(http.StatusGatewayTimeout)
+	}))
+	defer server.Close()
+
+	client := clickupclient.New("pk_token", server.URL, nil)
+	client.SetRetryPolicy(3, time.Millisecond, 5*time.Millisecond)
+	if _, err := client.Post(context.Background(), "/v2/space/1/folder", []byte(`{}`)); err == nil {
+		t.Fatal("expected error")
+	}
+	if attempts != 1 {
+		t.Fatalf("expected a single POST, got %d", attempts)
+	}
+}
