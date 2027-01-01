@@ -94,6 +94,7 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Import ID format: list_id
+# Import ID format: list_id or folder_id:list_id
 terraform import clickup_list.sprint 901234567
+terraform import clickup_list.sprint 901234560:901234567
 ```
