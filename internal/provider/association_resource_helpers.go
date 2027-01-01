@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strings"
 
@@ -39,7 +40,7 @@ func (r *associationResource) buildPath(path string, v tftypes.Value) (string, d
 			diags.AddError("Invalid Path Parameter", fmt.Sprintf("%q: %s", normParam, err))
 			return "", diags
 		}
-		out = strings.Replace(out, match[0], s, 1)
+		out = strings.Replace(out, match[0], url.PathEscape(s), 1)
 	}
 
 	return out, diags

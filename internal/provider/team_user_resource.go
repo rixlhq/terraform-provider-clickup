@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -80,7 +81,7 @@ func (r *teamUserResource) Create(ctx context.Context, req resource.CreateReques
 		body["custom_role_id"] = plan.CustomRoleID.ValueInt64()
 	}
 
-	apiPath := "/v2/team/" + plan.TeamID.ValueString() + "/user"
+	apiPath := "/v2/team/" + url.PathEscape(plan.TeamID.ValueString()) + "/user"
 	raw, err := r.client.Post(ctx, apiPath, mustJSON(body))
 	if err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
@@ -123,7 +124,7 @@ func (r *teamUserResource) Read(ctx context.Context, req resource.ReadRequest, r
 		return
 	}
 
-	apiPath := "/v2/team/" + state.TeamID.ValueString() + "/user/" + state.UserID.ValueString()
+	apiPath := "/v2/team/" + url.PathEscape(state.TeamID.ValueString()) + "/user/" + url.PathEscape(state.UserID.ValueString())
 	raw, err := r.client.Get(ctx, apiPath, nil)
 	if err != nil {
 		if clickupclient.IsNotFound(err) {
@@ -188,7 +189,7 @@ func (r *teamUserResource) Update(ctx context.Context, req resource.UpdateReques
 		body["custom_role_id"] = plan.CustomRoleID.ValueInt64()
 	}
 
-	apiPath := "/v2/team/" + plan.TeamID.ValueString() + "/user/" + plan.UserID.ValueString()
+	apiPath := "/v2/team/" + url.PathEscape(plan.TeamID.ValueString()) + "/user/" + url.PathEscape(plan.UserID.ValueString())
 	if _, err := r.client.Put(ctx, apiPath, mustJSON(body)); err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		return
@@ -215,7 +216,7 @@ func (r *teamUserResource) Delete(ctx context.Context, req resource.DeleteReques
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	apiPath := "/v2/team/" + state.TeamID.ValueString() + "/user/" + state.UserID.ValueString()
+	apiPath := "/v2/team/" + url.PathEscape(state.TeamID.ValueString()) + "/user/" + url.PathEscape(state.UserID.ValueString())
 	if _, err := r.client.Delete(ctx, apiPath); err != nil {
 		if !clickupclient.IsNotFound(err) {
 			resp.Diagnostics.AddError("ClickUp API Error", err.Error())

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -102,7 +103,7 @@ func (r *teamGuestResource) Create(ctx context.Context, req resource.CreateReque
 	body := guestPermissionBody(plan)
 	body["email"] = plan.Email.ValueString()
 
-	apiPath := "/v2/team/" + plan.TeamID.ValueString() + "/guest"
+	apiPath := "/v2/team/" + url.PathEscape(plan.TeamID.ValueString()) + "/guest"
 	raw, err := r.client.Post(ctx, apiPath, mustJSON(body))
 	if err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
@@ -143,7 +144,7 @@ func (r *teamGuestResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	apiPath := "/v2/team/" + state.TeamID.ValueString() + "/guest/" + state.GuestID.ValueString()
+	apiPath := "/v2/team/" + url.PathEscape(state.TeamID.ValueString()) + "/guest/" + url.PathEscape(state.GuestID.ValueString())
 	raw, err := r.client.Get(ctx, apiPath, nil)
 	if err != nil {
 		if clickupclient.IsNotFound(err) {
@@ -197,7 +198,7 @@ func (r *teamGuestResource) Update(ctx context.Context, req resource.UpdateReque
 	}
 
 	body := guestPermissionBody(plan)
-	apiPath := "/v2/team/" + plan.TeamID.ValueString() + "/guest/" + plan.GuestID.ValueString()
+	apiPath := "/v2/team/" + url.PathEscape(plan.TeamID.ValueString()) + "/guest/" + url.PathEscape(plan.GuestID.ValueString())
 	if _, err := r.client.Put(ctx, apiPath, mustJSON(body)); err != nil {
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())
 		return
@@ -222,7 +223,7 @@ func (r *teamGuestResource) Delete(ctx context.Context, req resource.DeleteReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	apiPath := "/v2/team/" + state.TeamID.ValueString() + "/guest/" + state.GuestID.ValueString()
+	apiPath := "/v2/team/" + url.PathEscape(state.TeamID.ValueString()) + "/guest/" + url.PathEscape(state.GuestID.ValueString())
 	if _, err := r.client.Delete(ctx, apiPath); err != nil {
 		if !clickupclient.IsNotFound(err) {
 			resp.Diagnostics.AddError("ClickUp API Error", err.Error())

@@ -40,6 +40,14 @@ func (r *webhookResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 	data.WebhookId = types.StringValue(id)
 
+	// Save the ID before the follow-up read so that a failure there cannot
+	// orphan the webhook in ClickUp.
+	r.resolveFromCreate(ctx, raw, &data)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	if !r.refresh(ctx, &data, &resp.Diagnostics) {
 		if !resp.Diagnostics.HasError() {
 			resp.Diagnostics.AddError("ClickUp API Error", "newly created webhook was not found in list")
