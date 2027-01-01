@@ -84,8 +84,10 @@ func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 
 	var transient, rateLimited int
-	for {
+	for attempt := 1; ; attempt++ {
+		start := t.Now()
 		resp, err := t.attempt(req, body)
+		logAttempt(req, attempt, t.Now().Sub(start), resp, err)
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
@@ -93,6 +95,7 @@ func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		if !retry {
 			return resp, err
 		}
+		logRetry(req, attempt, wait, resp)
 		if err := t.Sleep(ctx, wait); err != nil {
 			return nil, err
 		}
