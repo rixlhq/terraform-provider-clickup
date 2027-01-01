@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/rixlhq/terraform-provider-clickup/internal/httpretry"
+	"github.com/rixlhq/terraform-provider-clickup/internal/version"
 )
 
 // ClickUp V2 API endpoints are hosted under /api/v2 (not at the root domain).
@@ -42,7 +43,7 @@ func New(apiToken, baseURL string, httpClient *http.Client) *Client {
 	return &Client{
 		baseURL:    strings.TrimRight(baseURL, "/"),
 		apiToken:   apiToken,
-		userAgent:  "terraform-provider-clickup/1.0.0",
+		userAgent:  "terraform-provider-clickup/" + version.Version,
 		httpClient: &hc,
 		transport:  transport,
 	}
