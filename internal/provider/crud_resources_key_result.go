@@ -34,7 +34,10 @@ func newKeyResultResource() resource.Resource {
 		readListRoot:       "goal.key_results",
 		readListIDField:    "id",
 		createResponseRoot: "key_result",
-		schemaFunc:         keyResultSchema,
+		readTransforms: map[string]func(any) any{
+			"owners": userObjectsToIntList,
+		},
+		schemaFunc: keyResultSchema,
 	}
 }
 
