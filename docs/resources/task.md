@@ -3,12 +3,12 @@
 page_title: "clickup_task Resource - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields. In assignees, group_assignees and watchers, add is the desired membership and rem lists extra IDs to remove. Changes to tags and custom_fields are applied on update. Removing a previously configured description, due_date, start_date, priority, points or time_estimate clears it in ClickUp.
+  Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields. In assignees, group_assignees and watchers, add is the desired membership and rem lists extra IDs to remove. Changes to tags, custom_fields and links_to are applied on update. Removing a previously configured links_to removes the link, and removing description, due_date, start_date, priority, points or time_estimate clears it in ClickUp.
 ---
 
 # clickup_task (Resource)
 
-Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields. In `assignees`, `group_assignees` and `watchers`, `add` is the desired membership and `rem` lists extra IDs to remove. Changes to `tags` and `custom_fields` are applied on update. Removing a previously configured `description`, `due_date`, `start_date`, `priority`, `points` or `time_estimate` clears it in ClickUp.
+Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields. In `assignees`, `group_assignees` and `watchers`, `add` is the desired membership and `rem` lists extra IDs to remove. Changes to `tags`, `custom_fields` and `links_to` are applied on update. Removing a previously configured `links_to` removes the link, and removing `description`, `due_date`, `start_date`, `priority`, `points` or `time_estimate` clears it in ClickUp.
 
 ## Example Usage
 

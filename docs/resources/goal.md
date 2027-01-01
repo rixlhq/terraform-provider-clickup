@@ -3,12 +3,12 @@
 page_title: "clickup_goal Resource - terraform-provider-clickup"
 subcategory: "Goals & OKRs"
 description: |-
-  Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date. Changing owners adds and removes owners accordingly.
+  Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date. Changing owners adds and removes owners accordingly. ClickUp only accepts multiple_owners on create, so changing it is an error.
 ---
 
 # clickup_goal (Resource)
 
-Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date. Changing `owners` adds and removes owners accordingly.
+Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date. Changing `owners` adds and removes owners accordingly. ClickUp only accepts `multiple_owners` on create, so changing it is an error.
 
 ## Example Usage
 

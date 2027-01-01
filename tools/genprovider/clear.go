@@ -12,6 +12,8 @@ type clearRule struct {
 	bodyKey string // update body key; empty means the attribute name
 	value   string // Go literal of the clear value; empty means null
 	unless  string // attribute that supersedes this one when configured
+	// followUp marks an attribute cleared through its own endpoint.
+	followUp bool
 }
 
 func listClearRules() map[string]clearRule {
@@ -32,6 +34,7 @@ var clearRuleOverrides = map[string]map[string]clearRule{
 		// The spec clears a task description with a single space.
 		"description":   {value: `" "`, unless: "markdown_content"},
 		"due_date":      {},
+		"links_to":      {followUp: true},
 		"points":        {},
 		"priority":      {},
 		"start_date":    {},
@@ -47,7 +50,7 @@ func supportedClearRules(name string, updateBody []string) map[string]clearRule 
 		if key == "" {
 			key = attr
 		}
-		if slices.Contains(updateBody, key) {
+		if rule.followUp || slices.Contains(updateBody, key) {
 			out[attr] = rule
 		}
 	}
@@ -68,6 +71,9 @@ func goClearRules(rules map[string]clearRule) string {
 		}
 		if rule.unless != "" {
 			fields = append(fields, fmt.Sprintf("unless: %q", rule.unless))
+		}
+		if rule.followUp {
+			fields = append(fields, "followUp: true")
 		}
 		fmt.Fprintf(&b, "\t\t\t%q: {%s},\n", attr, strings.Join(fields, ", "))
 	}

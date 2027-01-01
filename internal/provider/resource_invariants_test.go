@@ -28,7 +28,7 @@ import (
 const (
 	createOption = "option of the create request, not a property of the object"
 	followUp     = "updated by a follow-up request or derived fields"
-	knownGap     = "KNOWN GAP: ClickUp cannot update it, so changing it fails the apply"
+	rejected     = "changes are rejected while planning, see fixedAttributes"
 )
 
 // createOnlyFields are sent on create but not on update, and do not force a
@@ -43,9 +43,8 @@ var createOnlyFields = map[string]string{
 	"task.custom_fields":                followUp,
 	"task.tags":                         followUp,
 	"goal.owners":                       followUp,
-	"goal.multiple_owners":              knownGap,
-	"task.links_to":                     knownGap,
-	"time_entry.assignee":               knownGap,
+	"task.links_to":                     followUp,
+	"goal.multiple_owners":              rejected,
 }
 
 // undetectedRemovals are associations whose parent does not reveal whether the

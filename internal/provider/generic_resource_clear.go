@@ -21,6 +21,9 @@ type clearRule struct {
 	value any
 	// unless names an attribute that, when configured, supersedes this one.
 	unless string
+	// followUp is set when updateFollowUp clears the attribute through its own
+	// endpoint, so nothing is added to the update body.
+	followUp bool
 }
 
 // pendingClears returns the attributes that were configured before and have
@@ -45,10 +48,14 @@ func (r *genericResource) pendingClears(config tftypes.Value, configured map[str
 }
 
 // ModifyPlan plans removed clearable attributes as unknown so that removing
-// them produces an update. Other computed attributes absent from config are
+// them produces an update, and rejects changes to fixed attributes. Other computed attributes absent from config are
 // also unknown, as they are for any other update.
 func (r *genericResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	if len(r.clearRules) == 0 || req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
+	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
+		return
+	}
+	resp.Diagnostics.Append(r.fixedAttributeErrors(req.State.Raw, req.Plan.Raw)...)
+	if len(r.clearRules) == 0 || resp.Diagnostics.HasError() {
 		return
 	}
 	configured, diags := loadConfigured(ctx, req.Private)
@@ -79,6 +86,9 @@ func (r *genericResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 func (r *genericResource) addClears(body map[string]any, clears []string) {
 	for _, name := range clears {
 		rule := r.clearRules[name]
+		if rule.followUp {
+			continue
+		}
 		key := rule.bodyKey
 		if key == "" {
 			key = name

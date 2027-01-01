@@ -96,7 +96,7 @@ resource "clickup_key_result" "automated_checks" {
 | `description` | String (required) | Goal description. |
 | `color` | String (required) | Hex color such as `#4A90E2`. |
 | `due_date` | Number (required) | Unix timestamp in milliseconds. |
-| `multiple_owners` | Boolean (required) | Whether the Goal allows multiple owners. |
+| `multiple_owners` | Boolean (required) | Whether the Goal allows multiple owners. ClickUp only accepts it on create, so changing it is an error. |
 | `owners` | List of Number (required) | ClickUp user IDs of Goal owners. |
 | `add_owners` | List of Number (optional) | Owner IDs to add during updates. |
 | `rem_owners` | List of Number (optional) | Owner IDs to remove during updates. |

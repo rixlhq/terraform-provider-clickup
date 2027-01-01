@@ -37,11 +37,18 @@ func newTaskMock(t *testing.T) *updMock {
 		switch {
 		case strings.Contains(path, "/tag/"):
 			m.taskTag(method, lastSegment(path))
+		case strings.Contains(path, "/link/"):
+			m.taskLink(method, lastSegment(path))
 		case strings.Contains(path, "/field/"):
 			values[lastSegment(path)] = body["value"]
 		case method == http.MethodPost:
 			maps.Copy(m.obj, body)
 			m.obj["id"] = "abc"
+			m.obj["linked_tasks"] = []any{}
+			if to, ok := body["links_to"].(string); ok {
+				m.taskLink(method, to)
+			}
+			delete(m.obj, "links_to") // not part of the response
 			m.obj["assignees"] = objects("id", body["assignees"])
 			m.obj["group_assignees"] = objects("id", body["group_assignees"])
 			m.obj["watchers"] = []any{}
@@ -80,6 +87,17 @@ func (m *updMock) taskTag(method, name string) {
 		tags = append(tags, map[string]any{"name": name})
 	}
 	m.obj["tags"] = tags
+}
+
+func (m *updMock) taskLink(method, to string) {
+	links := slices.DeleteFunc(asList(m.obj["linked_tasks"]), func(v any) bool {
+		link, ok := v.(map[string]any)
+		return ok && link["link_id"] == to
+	})
+	if method == http.MethodPost {
+		links = append(links, map[string]any{"task_id": "abc", "link_id": to})
+	}
+	m.obj["linked_tasks"] = links
 }
 
 func (m *updMock) taskPut(body map[string]any) {

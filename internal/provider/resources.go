@@ -151,6 +151,7 @@ func newTaskResource() resource.Resource {
 		clearRules: map[string]clearRule{
 			"description":   {value: " ", unless: "markdown_content"},
 			"due_date":      {},
+			"links_to":      {followUp: true},
 			"points":        {},
 			"priority":      {},
 			"start_date":    {},

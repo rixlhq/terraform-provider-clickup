@@ -34,7 +34,7 @@ resource "clickup_time_entry" "infra_work" {
 
 ### Optional
 
-- `assignee` (Number)
+- `assignee` (Number) ID of the user the time entry belongs to. Defaults to the owner of the API token. ClickUp cannot reassign a time entry, so changing this creates a new one.
 - `billable` (Boolean)
 - `description` (String)
 - `end` (Number)

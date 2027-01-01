@@ -60,8 +60,8 @@ func TestAccImport_goalsAndTime(t *testing.T) {
 			gets:  map[string]string{"/v2/goal/g1": keyResult},
 		},
 		"time_entry": {
-			typ: "time_entry", id: "9:t1", attrs: "team_id = \"9\"\nstart = 1\nduration = 1",
-			gets: map[string]string{"/v2/team/9/time_entries/t1": `{"data":{"id":"t1","start":"1","duration":"1"}}`},
+			typ: "time_entry", id: "9:t1", attrs: "team_id = \"9\"\nstart = 1\nduration = 1\nassignee = 7",
+			gets: map[string]string{"/v2/team/9/time_entries/t1": `{"data":{"id":"t1","start":"1","duration":"1","user":{"id":7}}}`},
 		},
 	})
 }

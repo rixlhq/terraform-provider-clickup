@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"slices"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -53,8 +54,9 @@ func (r *genericResource) createFollowUp(ctx context.Context, id string, plan tf
 
 // updateFollowUp applies the task changes that have their own endpoints.
 // managed reports whether custom_fields was configured at the last apply; only
-// then are the values of fields removed from config deleted.
-func (r *genericResource) updateFollowUp(ctx context.Context, id string, state, plan tftypes.Value, managed bool) diag.Diagnostics {
+// then are the values of fields removed from config deleted. clears lists the
+// attributes that were removed from config.
+func (r *genericResource) updateFollowUp(ctx context.Context, id string, state, plan tftypes.Value, managed bool, clears []string) diag.Diagnostics {
 	var diags diag.Diagnostics
 	if r.name != "task" {
 		return diags
@@ -63,6 +65,9 @@ func (r *genericResource) updateFollowUp(ctx context.Context, id string, state, 
 	err := r.updateTaskTags(ctx, base, state, plan)
 	if err == nil {
 		err = r.updateTaskFields(ctx, base, state, plan, managed)
+	}
+	if err == nil {
+		err = r.updateTaskLink(ctx, id, state, plan, slices.Contains(clears, linksToAttr))
 	}
 	if err != nil {
 		diags.AddError("ClickUp API Error", err.Error())

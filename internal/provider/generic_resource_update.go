@@ -77,7 +77,7 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 
 	// On failure the prior state is kept, so the next plan retries what is left.
-	resp.Diagnostics.Append(r.updateFollowUp(ctx, newID, req.State.Raw, req.Plan.Raw, configured["custom_fields"])...)
+	resp.Diagnostics.Append(r.updateFollowUp(ctx, newID, req.State.Raw, req.Plan.Raw, configured["custom_fields"], clears)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -196,6 +196,11 @@ func (r *genericResource) readModel(ctx context.Context, base tftypes.Value, id 
 	}
 
 	if m, ok := jv.(map[string]any); ok {
+		for name, path := range r.readAliases {
+			if v := lookupPath(m, path); v != nil {
+				m[name] = v
+			}
+		}
 		r.applyTransforms(m, r.preReadTransforms)
 		r.applyTransforms(m, r.readTransforms)
 	}
