@@ -3,12 +3,12 @@
 page_title: "clickup_task Resource - terraform-provider-clickup"
 subcategory: "Tasks"
 description: |-
-  Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields.
+  Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields. In assignees, group_assignees and watchers, add is the desired membership and rem lists extra IDs to remove. Changes to tags, custom_fields and links_to are applied on update. Removing a previously configured links_to removes the link, and removing description, due_date, start_date, priority, points or time_estimate clears it in ClickUp.
 ---
 
 # clickup_task (Resource)
 
-Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields.
+Manages a ClickUp task in a list, including its status, priority, assignees, dates, tags, checklists, and custom fields. In `assignees`, `group_assignees` and `watchers`, `add` is the desired membership and `rem` lists extra IDs to remove. Changes to `tags`, `custom_fields` and `links_to` are applied on update. Removing a previously configured `links_to` removes the link, and removing `description`, `due_date`, `start_date`, `priority`, `points` or `time_estimate` clears it in ClickUp.
 
 ## Example Usage
 
@@ -96,7 +96,7 @@ Optional:
 <a id="nestedatt--custom_fields"></a>
 ### Nested Schema for `custom_fields`
 
-Required:
+Optional:
 
 - `id` (String)
 - `value` (String) JSON-encoded custom field value. Use jsonencode() for non-string values.
@@ -126,6 +126,7 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Import ID format: task_id
+# Import ID format: task_id or list_id:task_id
 terraform import clickup_task.infra_task abc123
+terraform import clickup_task.infra_task 901234560:abc123
 ```

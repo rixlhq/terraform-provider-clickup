@@ -1,4 +1,4 @@
-//nolint:testpackage // tests for unexported helpers
+//nolint:testpackage,goconst // tests for unexported helpers
 package provider
 
 import (
@@ -96,10 +96,13 @@ func TestGenericResourceImportState_SingleID(t *testing.T) {
 		createPath: "/v2/list/{list_id}/task",
 		readPath:   "/v2/task/{task_id}",
 		deletePath: "/v2/task/{task_id}",
+
+		parentFromResponse: map[string]string{"list_id": "list.id"},
 		schemaFunc: func(_ context.Context) schema.Schema {
 			return schema.Schema{
 				Attributes: map[string]schema.Attribute{
 					"id":      schema.StringAttribute{Computed: true},
+					"list_id": schema.StringAttribute{Required: true},
 					"task_id": schema.StringAttribute{Computed: true},
 					"name":    schema.StringAttribute{Optional: true},
 				},

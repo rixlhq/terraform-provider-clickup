@@ -3,12 +3,12 @@
 page_title: "clickup_folderless_list Resource - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  Manages a ClickUp list that lives directly in a space without a folder.
+  Manages a ClickUp list that lives directly in a space without a folder. Removing a previously configured content, due_date, priority, assignee or status clears it in ClickUp.
 ---
 
 # clickup_folderless_list (Resource)
 
-Manages a ClickUp list that lives directly in a space without a folder.
+Manages a ClickUp list that lives directly in a space without a folder. Removing a previously configured `content`, `due_date`, `priority`, `assignee` or `status` clears it in ClickUp.
 
 ## Example Usage
 
@@ -94,6 +94,7 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Import ID format: list_id
+# Import ID format: list_id or space_id:list_id
 terraform import clickup_folderless_list.backlog 901234567
+terraform import clickup_folderless_list.backlog 901234560:901234567
 ```

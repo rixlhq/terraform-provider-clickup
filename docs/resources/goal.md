@@ -3,12 +3,12 @@
 page_title: "clickup_goal Resource - terraform-provider-clickup"
 subcategory: "Goals & OKRs"
 description: |-
-  Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date.
+  Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date. Changing owners adds and removes owners accordingly. ClickUp only accepts multiple_owners on create, so changing it is an error.
 ---
 
 # clickup_goal (Resource)
 
-Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date.
+Manages a ClickUp goal in a workspace (team), including its name, description, owners, color, and due date. Changing `owners` adds and removes owners accordingly. ClickUp only accepts `multiple_owners` on create, so changing it is an error.
 
 ## Example Usage
 
@@ -92,6 +92,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Import ID format: goal_id
+# Import ID format: goal_id or team_id:goal_id
 terraform import clickup_goal.quarterly 9a8b7c6d-1234-5678-90ab-cdef12345678
 ```

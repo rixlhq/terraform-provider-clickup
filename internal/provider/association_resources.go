@@ -23,6 +23,8 @@ func newTaskDependencyResource() resource.Resource {
 		deletePath:        "/v2/task/{task_id}/dependency",
 		bodyKeyMap:        map[string]string{"depends_on_id": "depends_on", "dependency_of": "dependency_of"},
 		deleteQueryParams: []string{"depends_on_id", "dependency_of"},
+		readPath:          "/v2/task/{task_id}",
+		removed:           taskDependencyRemoved,
 		schemaFunc:        taskDependencySchema,
 	}
 }
@@ -63,6 +65,8 @@ func newTaskLinkResource() resource.Resource {
 		name:       "task_link",
 		createPath: "/v2/task/{task_id}/link/{links_to}",
 		deletePath: "/v2/task/{task_id}/link/{links_to}",
+		readPath:   "/v2/task/{task_id}",
+		removed:    taskLinkRemoved,
 		schemaFunc: taskLinkSchema,
 	}
 }
@@ -86,6 +90,8 @@ func newTaskTagResource() resource.Resource {
 		name:       "task_tag",
 		createPath: "/v2/task/{task_id}/tag/{tag_name}",
 		deletePath: "/v2/task/{task_id}/tag/{tag_name}",
+		readPath:   "/v2/task/{task_id}",
+		removed:    taskTagRemoved,
 		schemaFunc: taskTagSchema,
 	}
 }
@@ -110,6 +116,8 @@ func newTaskCustomFieldResource() resource.Resource {
 		createPath: "/v2/task/{task_id}/field/{field_id}",
 		deletePath: "/v2/task/{task_id}/field/{field_id}",
 		bodyKeyMap: map[string]string{"value": "value"},
+		readPath:   "/v2/task/{task_id}",
+		removed:    taskCustomFieldRemoved,
 		schemaFunc: taskCustomFieldSchema,
 	}
 }
@@ -129,99 +137,6 @@ func taskCustomFieldSchema(_ context.Context) schema.Schema {
 	}
 }
 
-// --- task_guest ---
-// POST/DELETE /v2/task/{task_id}/guest/{guest_id}
-// newTaskGuestResource returns an association resource for managing guest access to a task.
-func newTaskGuestResource() resource.Resource {
-	return &associationResource{
-		name:       "task_guest",
-		createPath: "/v2/task/{task_id}/guest/{guest_id}",
-		deletePath: "/v2/task/{task_id}/guest/{guest_id}",
-		bodyKeyMap: map[string]string{"permission_level": "permission_level"},
-		schemaFunc: taskGuestSchema,
-	}
-}
-
-// taskGuestSchema returns the schema for the clickup_task_guest resource.
-func taskGuestSchema(_ context.Context) schema.Schema {
-	return schema.Schema{
-		MarkdownDescription: "Grants a guest access to a ClickUp task.",
-		Attributes: map[string]schema.Attribute{
-			"task_id":  requiresReplaceString(),
-			"guest_id": requiresReplaceString(),
-			"permission_level": schema.StringAttribute{
-				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
-				Validators: []validator.String{
-					stringvalidator.OneOf("read", "comment", "edit", "create"),
-				},
-			},
-		},
-	}
-}
-
-// --- folder_guest ---
-// POST/DELETE /v2/folder/{folder_id}/guest/{guest_id}
-// newFolderGuestResource returns an association resource for managing guest access to a folder.
-func newFolderGuestResource() resource.Resource {
-	return &associationResource{
-		name:       "folder_guest",
-		createPath: "/v2/folder/{folder_id}/guest/{guest_id}",
-		deletePath: "/v2/folder/{folder_id}/guest/{guest_id}",
-		bodyKeyMap: map[string]string{"permission_level": "permission_level"},
-		schemaFunc: folderGuestSchema,
-	}
-}
-
-// folderGuestSchema returns the schema for the clickup_folder_guest resource.
-func folderGuestSchema(_ context.Context) schema.Schema {
-	return schema.Schema{
-		MarkdownDescription: "Grants a guest access to a ClickUp folder.",
-		Attributes: map[string]schema.Attribute{
-			"folder_id": requiresReplaceString(),
-			"guest_id":  requiresReplaceString(),
-			"permission_level": schema.StringAttribute{
-				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
-				Validators: []validator.String{
-					stringvalidator.OneOf("read", "comment", "edit", "create"),
-				},
-			},
-		},
-	}
-}
-
-// --- list_guest ---
-// POST/DELETE /v2/list/{list_id}/guest/{guest_id}
-// newListGuestResource returns an association resource for managing guest access to a list.
-func newListGuestResource() resource.Resource {
-	return &associationResource{
-		name:       "list_guest",
-		createPath: "/v2/list/{list_id}/guest/{guest_id}",
-		deletePath: "/v2/list/{list_id}/guest/{guest_id}",
-		bodyKeyMap: map[string]string{"permission_level": "permission_level"},
-		schemaFunc: listGuestSchema,
-	}
-}
-
-// listGuestSchema returns the schema for the clickup_list_guest resource.
-func listGuestSchema(_ context.Context) schema.Schema {
-	return schema.Schema{
-		MarkdownDescription: "Grants a guest access to a ClickUp list.",
-		Attributes: map[string]schema.Attribute{
-			"list_id":  requiresReplaceString(),
-			"guest_id": requiresReplaceString(),
-			"permission_level": schema.StringAttribute{
-				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
-				Validators: []validator.String{
-					stringvalidator.OneOf("read", "comment", "edit", "create"),
-				},
-			},
-		},
-	}
-}
-
 // --- list_task ---
 // POST/DELETE /v2/list/{list_id}/task/{task_id}
 // newListTaskResource returns an association resource for associating tasks with lists.
@@ -230,6 +145,8 @@ func newListTaskResource() resource.Resource {
 		name:       "list_task",
 		createPath: "/v2/list/{list_id}/task/{task_id}",
 		deletePath: "/v2/list/{list_id}/task/{task_id}",
+		readPath:   "/v2/task/{task_id}",
+		removed:    listTaskRemoved,
 		schemaFunc: listTaskSchema,
 	}
 }

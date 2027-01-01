@@ -33,6 +33,11 @@ usage = 'arg "<pkg>" default="./..."'
 env = { TF_ACC = "1" }
 run = "go test -v -race -cover -timeout=120m -parallel=10 ${usage_pkg?}"
 
+[tasks.testlive]
+description = "Run live acceptance tests against ClickUp (needs CLICKUP_API_TOKEN and CLICKUP_TEST_TEAM_ID)"
+env = { TF_ACC = "1", CLICKUP_LIVE_TEST = "1" }
+run = "go test -v -count=1 -timeout=30m -run '^TestLive' ./internal/provider/"
+
 [tasks.fmt]
 description = "Format Go source files"
 run = "gofmt -s -w -e ."
@@ -44,6 +49,13 @@ run = "gofmt -s -l -e ."
 [tasks.lint]
 description = "Run golangci-lint"
 run = "golangci-lint run ./..."
+
+[tasks.lint-rules]
+description = "Check the project lint rules in tools/lintrules (golangci-lint's cache ignores changes to them)"
+run = [
+  "golangci-lint cache clean",
+  "golangci-lint run --enable-only gocritic,forbidigo,nolintlint ./...",
+]
 
 [tasks.bench]
 description = "Run benchmarks"
@@ -77,7 +89,11 @@ run = [
 
 [tasks.generate-v3]
 description = "Generate the typed V3 API client from ClickUp_PUBLIC_API_V3.yaml using ogen"
-run = ["ogen --target internal/clickupv3 --package clickupv3 --config internal/clickupv3/ogen.yml ClickUp_PUBLIC_API_V3.yaml"]
+run = [
+  "go run ./tools/preparev3openapi ClickUp_PUBLIC_API_V3.yaml ClickUp_PUBLIC_API_V3.prepared.json",
+  "ogen --target internal/clickupv3 --package clickupv3 --config internal/clickupv3/ogen.yml ClickUp_PUBLIC_API_V3.prepared.json",
+  "gofmt -s -w internal/clickupv3",
+]
 
 [tasks.default]
 description = "Default local development check"

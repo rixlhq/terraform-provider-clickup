@@ -53,10 +53,12 @@ func TaskResourceSchema(ctx context.Context) schema.Schema {
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"id": schema.StringAttribute{
-							Required: true,
+							Optional: true,
+							Computed: true,
 						},
 						"value": schema.StringAttribute{
-							Required:            true,
+							Optional:            true,
+							Computed:            true,
 							Description:         "JSON-encoded custom field value. Use jsonencode() for non-string values.",
 							MarkdownDescription: "JSON-encoded custom field value. Use jsonencode() for non-string values.",
 						},

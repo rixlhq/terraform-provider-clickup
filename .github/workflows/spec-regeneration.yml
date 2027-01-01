@@ -16,6 +16,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write # dispatch CI on the pull request branch
     steps:
       - uses: actions/checkout@v7
 
@@ -44,6 +45,7 @@ jobs:
           go test ./...
 
       - name: Create pull request if changed
+        id: pull-request
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -53,3 +55,13 @@ jobs:
             Automated weekly regeneration of the provider code from the latest
             ClickUp Public API V2 OpenAPI specification via `mise run generate`.
           commit-message: 'chore: regenerate provider from latest ClickUp OpenAPI spec'
+
+      # Pull requests opened with GITHUB_TOKEN do not trigger CI, but a
+      # workflow_dispatch made with it does.
+      - name: Run CI on the pull request branch
+        if: >-
+          steps.pull-request.outputs.pull-request-operation == 'created' ||
+          steps.pull-request.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref automated/spec-regeneration

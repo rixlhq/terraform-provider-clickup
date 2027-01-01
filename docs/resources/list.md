@@ -3,12 +3,12 @@
 page_title: "clickup_list Resource - terraform-provider-clickup"
 subcategory: "Folders & Lists"
 description: |-
-  Manages a ClickUp list inside a folder, including its name, content, status, priority, assignees, and due date.
+  Manages a ClickUp list inside a folder, including its name, content, status, priority, assignees, and due date. Removing a previously configured content, due_date, priority, assignee or status clears it in ClickUp.
 ---
 
 # clickup_list (Resource)
 
-Manages a ClickUp list inside a folder, including its name, content, status, priority, assignees, and due date.
+Manages a ClickUp list inside a folder, including its name, content, status, priority, assignees, and due date. Removing a previously configured `content`, `due_date`, `priority`, `assignee` or `status` clears it in ClickUp.
 
 ## Example Usage
 
@@ -94,6 +94,7 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Import ID format: list_id
+# Import ID format: list_id or folder_id:list_id
 terraform import clickup_list.sprint 901234567
+terraform import clickup_list.sprint 901234560:901234567
 ```

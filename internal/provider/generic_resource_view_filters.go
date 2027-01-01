@@ -2,6 +2,8 @@ package provider
 
 import (
 	"encoding/json"
+
+	"github.com/rixlhq/terraform-provider-clickup/internal/provider/clickupcommon"
 )
 
 // stringifyFilterValues converts the polymorphic `values` field of each
@@ -76,8 +78,7 @@ func parseFilterValues(v any) any {
 			continue
 		}
 
-		var parsed any
-		if err := json.Unmarshal([]byte(s), &parsed); err == nil {
+		if parsed, err := clickupcommon.DecodeJSONResponse([]byte(s)); err == nil {
 			if parsed == nil {
 				delete(fm, "values")
 			} else {

@@ -65,9 +65,13 @@ func TestPatchTaskCustomFields(t *testing.T) {
 	if len(taskAttrs) != 2 {
 		t.Fatalf("expected 2 task custom_field attrs (value_options removed), got %d: %v", len(taskAttrs), taskAttrs)
 	}
+	idDef := taskAttrs[0].(map[string]any)["string"].(map[string]any)
+	if idDef["computed_optional_required"] != "computed_optional" {
+		t.Fatalf("unexpected patched id attr: %v", idDef)
+	}
 	valAttr := taskAttrs[1].(map[string]any)
 	strDef, ok := valAttr["string"].(map[string]any)
-	if !ok || strDef["computed_optional_required"] != "required" || strDef["description"] != customFieldValueDesc {
+	if !ok || strDef["computed_optional_required"] != "computed_optional" || strDef["description"] != customFieldValueDesc {
 		t.Fatalf("unexpected patched value attr: %v", valAttr)
 	}
 

@@ -3,12 +3,12 @@
 page_title: "clickup_user_group Resource - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  Manages a ClickUp user group in a workspace (team), including its name, handle, and member additions and removals.
+  Manages a ClickUp user group in a workspace (team), including its name, handle, and member additions and removals. In members, add is the desired membership and rem lists extra user IDs to remove.
 ---
 
 # clickup_user_group (Resource)
 
-Manages a ClickUp user group in a workspace (team), including its name, handle, and member additions and removals.
+Manages a ClickUp user group in a workspace (team), including its name, handle, and member additions and removals. In `members`, `add` is the desired membership and `rem` lists extra user IDs to remove.
 
 ## Example Usage
 
@@ -56,6 +56,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Import ID format: group_id
-terraform import clickup_user_group.platform 123456
+# Import ID format: team_id:group_id
+terraform import clickup_user_group.platform 123456:7a8b9c0d-1234-5678-90ab-cdef12345678
 ```

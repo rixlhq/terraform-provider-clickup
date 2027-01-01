@@ -88,7 +88,7 @@ func TestAccUserGroup_basic(t *testing.T) {
 					for _, id := range add {
 						newMembers = append(newMembers, map[string]any{"id": id, "username": "user"})
 					}
-					members = newMembers
+					members = append(members, newMembers...)
 				}
 			}
 		}

@@ -1551,14 +1551,6 @@ func (s AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery) Va
 	return nil
 }
 
-func (s AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
 func (s *BillingUsageAiCreditUsageReport) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -5560,30 +5552,6 @@ func (s *PostOidcUserinfoUnauthorized) Validate() error {
 	return nil
 }
 
-func (s PublicDocsCreateDocPublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
-func (s PublicDocsCreatePagePublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
-func (s PublicDocsDeletePagePublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
 func (s *PublicDocsDocCoreDto) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -5982,14 +5950,6 @@ func (s *PublicDocsDocsSearchResultDto) Validate() error {
 	return nil
 }
 
-func (s PublicDocsEditPagePublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
 func (s PublicDocsGetDocPageListingPublic200Response) Validate() error {
 	alias := ([]PublicDocsPageV3ReferenceDto)(s)
 	if alias == nil {
@@ -6011,14 +5971,6 @@ func (s PublicDocsGetDocPageListingPublic200Response) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s PublicDocsGetDocPageListingPublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
 	}
 	return nil
 }
@@ -6059,22 +6011,6 @@ func (s PublicDocsGetDocPagesPublicContentFormatQuery) Validate() error {
 	}
 }
 
-func (s PublicDocsGetDocPagesPublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
-func (s PublicDocsGetDocPublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
 func (s PublicDocsGetPagePublicContentFormatQuery) Validate() error {
 	switch s {
 	case "text/md":
@@ -6084,14 +6020,6 @@ func (s PublicDocsGetPagePublicContentFormatQuery) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
-}
-
-func (s PublicDocsGetPagePublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
 }
 
 func (s *PublicDocsPageCoverDto) Validate() error {
@@ -7161,14 +7089,6 @@ func (s PublicDocsSearchDocsPublicParentTypeQuery) Validate() error {
 	}
 }
 
-func (s PublicDocsSearchDocsPublicWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
 func (s *ReplyMessage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -8011,22 +7931,6 @@ func (s UserAclPublicControllerPublicGetAclEntriesLimitQuery) Validate() error {
 	return nil
 }
 
-func (s UserAclPublicControllerPublicGetAclEntriesWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
-func (s UserAclPublicControllerPublicGetAclWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
 func (s *UserAclPublicControllerPublicGetEffectiveAcl200Response) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -8104,30 +8008,6 @@ func (s UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery) Validate(
 		Pattern:       nil,
 	}).Validate(int64(alias)); err != nil {
 		return errors.Wrap(err, "int")
-	}
-	return nil
-}
-
-func (s UserAclPublicControllerPublicGetEffectiveAclEntriesWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
-func (s UserAclPublicControllerPublicGetEffectiveAclWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
-	}
-	return nil
-}
-
-func (s UserAclPublicControllerPublicPatchAclWorkspaceIdPath) Validate() error {
-	alias := (float64)(s)
-	if err := (validate.Float{}).Validate(float64(alias)); err != nil {
-		return errors.Wrap(err, "float")
 	}
 	return nil
 }

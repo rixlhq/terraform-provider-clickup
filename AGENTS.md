@@ -7,9 +7,30 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
 - Build: `mise run build` (or `go build -v ./...`)
 - Unit tests: `mise run test` (or `go test -v -cover -timeout=120s -parallel=10 ./...`)
 - Acceptance tests: `mise run testacc` (requires `TF_ACC=1`)
+- Live ClickUp tests: `mise run testlive` (see E2E testing)
 - Lint: `mise run lint` (or `golangci-lint run ./...`)
+- Lint rules: `mise run lint-rules`, after changing `tools/lintrules` (see Guard rails)
 - Format: `mise run fmt` (or `gofmt -s -w -e .`)
 - Generate: `mise run generate`
+
+CI fails if `mise run generate`, `mise run generate-v3` or `mise run docs`
+changes committed files.
+
+## Guard rails
+
+Mistakes that were made more than once are enforced. When you fix a bug that
+could come back elsewhere, add a rule in the same PR:
+
+- **Code patterns:** `tools/lintrules/rules.go` (ruleguard, run by
+  golangci-lint) and `forbidigo` in `.golangci.yml`. They cover unescaped URL
+  path segments, `json.Unmarshal` into `any` (corrupts large IDs), HTTP clients
+  without the retrying transport, a `Read` that copies the prior state, and data
+  sources that only warn on a 404. Add a reported and an allowed example to
+  `tools/lintrules/internal/cases`, then run `mise run lint-rules`.
+- **Resource wiring:** `internal/provider/resource_invariants_test.go` checks
+  every registered resource: no create-only fields, missing objects leave the
+  state, associations detect removal, and import IDs fill all path parameters.
+  Exceptions are listed there with a reason.
 
 ## Conventional Commits and PR workflow
 
@@ -26,7 +47,7 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
 
 - Default e2e target is a mock ClickUp HTTP server using `net/http/httptest` and `terraform-plugin-testing`.
 - Run: `TF_ACC=1 go test ./...`
-- Keep a parallel live-ClickUp acceptance suite for spec-vs-reality checks. Use a dedicated test workspace, unique resource names, and cleanup.
+- A parallel live-ClickUp acceptance suite (`internal/provider/live_*_test.go`) checks the spec against reality. It is skipped unless `TF_ACC=1` and `CLICKUP_LIVE_TEST=1`, and needs `CLICKUP_API_TOKEN` and `CLICKUP_TEST_TEAM_ID`. Run it with `mise run testlive` or the manual `live-tests.yml` workflow. Use a dedicated test workspace, unique resource names under one test space, and cleanup.
 - Add an acceptance test for every new resource/data source before the implementation.
 
 ## Roadmap to full provider
@@ -49,8 +70,9 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
        client is not a win for the current dynamic/generic V2 architecture.
      - **V3** (`ClickUp_PUBLIC_API_V3.yaml`, OpenAPI 3.0, 46 paths, 492
        component schemas): chat, docs, audit logs, ACLs, attachments — partially
-       implemented. ogen generates cleanly from the raw spec with no
-       preparation: 66K lines, 35/35 client operations, only 8 `any` types out
+       implemented. ogen generates cleanly from the raw spec (the only
+       preparation is `tools/preparev3openapi`, which types ID path parameters
+       as int64 so they are not sent as `123.0000000000`): 66K lines, 35/35 client operations, only 8 `any` types out
        of 156 schemas. Typed structs with getters (e.g.
        `ChatCreateChatChannel{Name, Description OptString, UserIds []string}`).
    - **Recommendation:** keep the hand-written dynamic client for V2 (it fits

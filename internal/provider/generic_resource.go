@@ -58,6 +58,13 @@ type genericResource struct {
 	// response is a list item it is wrapped *under* this root. When the response
 	// is a single-GET that already contains this root, the root is unwrapped.
 	readResponseRoot string
+	// parentFromResponse maps a parent attribute to the dotted path of its
+	// value in the read response. It only fills attributes that are null in the
+	// prior state, which is the case right after an import.
+	parentFromResponse map[string]string
+	// readAliases maps an attribute to the dotted path of its value in the read
+	// response, for values the API returns under another name.
+	readAliases map[string]string
 	// idField is the Terraform attribute name that holds the resource ID. When
 	// empty it is derived from the first path parameter of updatePath/deletePath
 	// or readPath.
@@ -66,6 +73,9 @@ type genericResource struct {
 	// Create/Update resolve unknown attributes to null and persist state
 	// without issuing a follow-up GET, and Read returns state as-is.
 	skipRead bool
+	// clearRules maps attributes that are cleared in ClickUp when removed from
+	// config to the way of clearing them.
+	clearRules map[string]clearRule
 }
 
 // Metadata sets the resource type name.
@@ -146,6 +156,13 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 	resp.State.Raw = planWithID
 
+	resp.Diagnostics.Append(recordConfigured(ctx, resp.Private, req.Config.Raw, nil)...)
+	resp.Diagnostics.Append(r.createFollowUp(ctx, id, planWithID)...)
+	if resp.Diagnostics.HasError() {
+		resp.State.Raw = resolveUnknownsToNull(planWithID)
+		return
+	}
+
 	final, diags := r.readModel(ctx, planWithID, id)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -159,7 +176,8 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 
 	if final.Type() != nil {
-		resp.State.Raw = final
+		_, managed := attrAt(req.Config.Raw, "custom_fields")
+		resp.State.Raw = reconcile(ctx, planWithID, final, reconcileOpts{managedFields: managed, written: true})
 	}
 }
 
@@ -171,7 +189,7 @@ func (r *genericResource) Read(ctx context.Context, req resource.ReadRequest, re
 	}
 
 	if r.skipRead {
-		resp.State.Raw = req.State.Raw
+		resp.State.Raw = req.State.Raw //nolint:gocritic // no endpoint to read from
 		return
 	}
 
@@ -195,5 +213,7 @@ func (r *genericResource) Read(ctx context.Context, req resource.ReadRequest, re
 		}
 	}
 
-	resp.State.Raw = final
+	configured, diags := loadConfigured(ctx, req.Private)
+	resp.Diagnostics.Append(diags...)
+	resp.State.Raw = reconcile(ctx, state, final, reconcileOpts{managedFields: configured["custom_fields"]})
 }

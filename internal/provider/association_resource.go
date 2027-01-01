@@ -17,15 +17,17 @@ import (
 // associationResource manages a ClickUp API association (link/relationship)
 // that is created via POST and removed via DELETE with no update endpoint.
 // All configurable attributes use RequiresReplace so Terraform recreates the
-// association instead of calling Update. Read returns the state as-is since
-// these endpoints have no single-GET; drift is detected on the next plan.
+// association instead of calling Update. There is no single-association GET, so
+// Read inspects the parent object (see association_read.go).
 type associationResource struct {
 	client            *clickupclient.Client
 	name              string
 	createPath        string
 	deletePath        string
-	bodyKeyMap        map[string]string // terraform attr -> API body key (for renames like depends_on_id -> depends_on)
-	deleteQueryParams []string          // terraform attr names to send as query params on DELETE
+	readPath          string             // GET of the parent object
+	removed           associationRemoved // nil: only a missing parent is detected
+	bodyKeyMap        map[string]string  // terraform attr -> API body key (for renames like depends_on_id -> depends_on)
+	deleteQueryParams []string           // terraform attr names to send as query params on DELETE
 	schemaFunc        func(context.Context) schema.Schema
 }
 
@@ -78,12 +80,6 @@ func (r *associationResource) Create(ctx context.Context, req resource.CreateReq
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
-}
-
-// Read verifies the association state is maintained.
-func (r *associationResource) Read(_ context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	// Association resources have no single-GET endpoint. Return state as-is.
-	resp.State.Raw = req.State.Raw
 }
 
 // Update updates an association resource in place.

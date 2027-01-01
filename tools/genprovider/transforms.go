@@ -164,11 +164,17 @@ func writeResource(lines *[]string, rs resourceSpec) {
 	if len(rs.preReadTransforms) > 0 {
 		*lines = append(*lines, "\t\tpreReadTransforms: "+goMapStringFunc(rs.preReadTransforms)+",")
 	}
+	if len(rs.parentFromResponse) > 0 {
+		*lines = append(*lines, "\t\tparentFromResponse: "+goMapString(rs.parentFromResponse)+",")
+	}
 	if rs.createResponseRoot != "" {
 		*lines = append(*lines, fmt.Sprintf("\t\tcreateResponseRoot: %q,", rs.createResponseRoot))
 	}
 	if rs.readResponseRoot != "" {
 		*lines = append(*lines, fmt.Sprintf("\t\treadResponseRoot: %q,", rs.readResponseRoot))
+	}
+	if len(rs.clearRules) > 0 {
+		*lines = append(*lines, "\t\tclearRules: "+goClearRules(rs.clearRules)+",")
 	}
 	*lines = append(*lines,
 		fmt.Sprintf("\t\tschemaFunc:       %s,", rs.schemaFunc),
@@ -194,4 +200,12 @@ func goMapStringFunc(m map[string]string) string {
 	}
 	b.WriteString("\t\t}")
 	return b.String()
+}
+
+func goMapString(m map[string]string) string {
+	entries := make([]string, 0, len(m))
+	for _, k := range slices.Sorted(maps.Keys(m)) {
+		entries = append(entries, fmt.Sprintf("%q: %q", k, m[k]))
+	}
+	return "map[string]string{" + strings.Join(entries, ", ") + "}"
 }

@@ -12,6 +12,9 @@ import (
 	"mime"
 	"net/http"
 	"strings"
+
+	"github.com/rixlhq/terraform-provider-clickup/internal/httpretry"
+	"github.com/rixlhq/terraform-provider-clickup/internal/version"
 )
 
 const defaultV3BaseURL = "https://api.clickup.com/"
@@ -36,10 +39,14 @@ func (s *apiKeySecuritySource) AuthHeader(_ context.Context, _ OperationName) (A
 //     optional ChatChannel fields (such as description and topic) that the live
 //     API may return as null.
 type v3ResponseTransport struct {
-	base http.RoundTripper
+	base      http.RoundTripper
+	userAgent string
 }
 
 func (t *v3ResponseTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	req = req.Clone(req.Context())
+	req.Header.Set("User-Agent", t.userAgent)
+
 	resp, err := t.base.RoundTrip(req)
 	if err != nil {
 		return nil, err
@@ -114,10 +121,24 @@ func stripNullValues(v any) {
 	}
 }
 
+// TransportOption customizes the client built by New.
+type TransportOption func(*v3ResponseTransport, *httpretry.Transport)
+
+// WithUserAgent overrides the User-Agent header.
+func WithUserAgent(userAgent string) TransportOption {
+	return func(t *v3ResponseTransport, _ *httpretry.Transport) { t.userAgent = userAgent }
+}
+
+// WithRetryPolicy overrides the retry policy.
+func WithRetryPolicy(policy httpretry.Policy) TransportOption {
+	return func(_ *v3ResponseTransport, t *httpretry.Transport) { t.Policy = policy }
+}
+
 // New wraps the ogen-generated NewClient with the provider's API token
 // and an optional base-URL override. The base URL defaults to
-// https://api.clickup.com/ (V3 routes are under /api/v3/...).
-func New(apiToken, baseURL string) (*Client, error) {
+// https://api.clickup.com/ (V3 routes are under /api/v3/...). Retries and the
+// per-attempt timeout are handled by httpretry, as in the V2 client.
+func New(apiToken, baseURL string, opts ...TransportOption) (*Client, error) {
 	if apiToken == "" {
 		return nil, errors.New("ClickUp V3 API token must not be empty")
 	}
@@ -126,9 +147,13 @@ func New(apiToken, baseURL string) (*Client, error) {
 	}
 	baseURL = strings.TrimRight(baseURL, "/")
 
-	httpClient := &http.Client{
-		Transport: &v3ResponseTransport{base: http.DefaultTransport},
+	retry := httpretry.New(nil)
+	transport := &v3ResponseTransport{base: retry, userAgent: "terraform-provider-clickup/" + version.Version}
+	for _, opt := range opts {
+		opt(transport, retry)
 	}
+
+	httpClient := &http.Client{Transport: transport}
 
 	return NewClient(baseURL, &apiKeySecuritySource{apiToken: apiToken}, WithClient(httpClient))
 }

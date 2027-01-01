@@ -53,6 +53,15 @@ func TestAccAssociationResources_basic(t *testing.T) {
 	})
 	ts.Register("DELETE", "/v2/task/t1/field/cf1", record("DELETE task_custom_field"))
 
+	ts.RegisterStatic("GET", "/v2/folder/f1", http.StatusOK, map[string]any{"id": "f1"})
+	ts.RegisterStatic("GET", "/v2/list/l1", http.StatusOK, map[string]any{"id": "l1"})
+	ts.RegisterStatic("GET", "/v2/task/t1", http.StatusOK, map[string]any{
+		"id":            "t1",
+		"list":          map[string]any{"id": "l1"},
+		"linked_tasks":  []any{map[string]any{"task_id": "t1", "link_id": "t2"}},
+		"custom_fields": []any{map[string]any{"id": "cf1", "value": "hello"}},
+	})
+
 	cfg := fmt.Sprintf(`
 provider "clickup" {
   base_url  = "%s"

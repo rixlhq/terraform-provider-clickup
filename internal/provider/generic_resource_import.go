@@ -28,65 +28,40 @@ func (r *genericResource) ImportState(ctx context.Context, req resource.ImportSt
 		vals[k] = tftypes.NewValue(at, nil)
 	}
 
-	if strings.Contains(req.ID, ":") {
-		if r.populateCompositeID(ctx, fullType, vals, req.ID, resp) {
-			resp.State.Raw = tftypes.NewValue(fullType, vals)
-			return
-		}
+	parent := r.parentAttr()
+	if _, ok := fullType.AttributeTypes[parent]; !ok || parent == r.idParam() {
+		r.populateSingleID(ctx, fullType, vals, req.ID, resp)
+	} else {
+		r.populateParentChildID(ctx, fullType, vals, req.ID, resp)
 	}
-
-	r.populateSingleID(ctx, fullType, vals, req.ID, resp)
 	if !resp.Diagnostics.HasError() {
 		resp.State.Raw = tftypes.NewValue(fullType, vals)
 	}
 }
 
-// populateCompositeID attempts to match colon-separated ID components against path parameters.
-func (r *genericResource) populateCompositeID(ctx context.Context, fullType tftypes.Object, vals map[string]tftypes.Value, rawID string, resp *resource.ImportStateResponse) bool {
-	parts := strings.Split(rawID, ":")
-	for _, pathTmpl := range []string{r.updatePath, r.deletePath, r.readPath} {
-		matches := pathParamRegex.FindAllStringSubmatch(pathTmpl, -1)
-		if len(matches) == len(parts) {
-			for i, match := range matches {
-				attrName := clickupcommon.TerraformIdentifier(match[1])
-				if at, ok := fullType.AttributeTypes[attrName]; ok {
-					newVal, err := clickupcommon.JSONToTfValue(ctx, at, parts[i])
-					if err != nil {
-						resp.Diagnostics.AddError("ID Conversion Error", err.Error())
-						return true
-					}
-					vals[attrName] = newVal
-				}
-			}
-			return true
+// populateParentChildID handles "parent_id:child_id" import IDs. A bare child ID
+// is only accepted when the parent can be recovered from the read response.
+func (r *genericResource) populateParentChildID(ctx context.Context, fullType tftypes.Object, vals map[string]tftypes.Value, rawID string, resp *resource.ImportStateResponse) {
+	parent, child := r.parentAttr(), r.idParam()
+	parentID, childID, composite := strings.Cut(rawID, ":")
+	if !composite {
+		if _, ok := r.parentFromResponse[parent]; ok {
+			r.populateSingleID(ctx, fullType, vals, rawID, resp)
+			return
 		}
+	}
+	if !composite || parentID == "" || childID == "" {
+		resp.Diagnostics.AddError("Invalid Import ID", fmt.Sprintf("expected %s:%s, got %q", parent, child, rawID))
+		return
 	}
 
-	if len(parts) == 2 {
-		return r.populateParentChildID(ctx, fullType, vals, parts)
+	r.populateSingleID(ctx, fullType, vals, childID, resp)
+	val, err := clickupcommon.JSONToTfValue(ctx, fullType.AttributeTypes[parent], parentID)
+	if err != nil {
+		resp.Diagnostics.AddError("ID Conversion Error", err.Error())
+		return
 	}
-	return false
-}
-
-// populateParentChildID sets parent path parameter and child resource ID for 2-part imports.
-func (r *genericResource) populateParentChildID(ctx context.Context, fullType tftypes.Object, vals map[string]tftypes.Value, parts []string) bool {
-	readMatches := pathParamRegex.FindAllStringSubmatch(r.readPath, -1)
-	if len(readMatches) != 1 {
-		return false
-	}
-	parentAttr := clickupcommon.TerraformIdentifier(readMatches[0][1])
-	idAttr := r.idParam()
-	if pType, ok := fullType.AttributeTypes[parentAttr]; ok {
-		if pVal, err := clickupcommon.JSONToTfValue(ctx, pType, parts[0]); err == nil {
-			vals[parentAttr] = pVal
-		}
-	}
-	if iType, ok := fullType.AttributeTypes[idAttr]; ok {
-		if iVal, err := clickupcommon.JSONToTfValue(ctx, iType, parts[1]); err == nil {
-			vals[idAttr] = iVal
-		}
-	}
-	return true
+	vals[parent] = val
 }
 
 // populateSingleID assigns the import ID to the resource's primary identifier attribute.

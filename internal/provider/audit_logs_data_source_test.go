@@ -15,8 +15,8 @@ func TestAccAuditLogs_basic(t *testing.T) {
 	ts := clickupclient.NewTestServer()
 	defer ts.Close()
 
-	// ogen serializes the float64 workspace ID as "123.0000000000" in the path.
-	ts.Register("POST", "/api/v3/workspaces/123.0000000000/auditlogs", func(w http.ResponseWriter, r *http.Request) {
+	// A large ID must reach the path exactly, as an integer.
+	ts.Register("POST", "/api/v3/workspaces/90123456789/auditlogs", func(w http.ResponseWriter, r *http.Request) {
 		if got := r.URL.Query().Get("cursor"); got != "cur-1" {
 			t.Errorf("expected cursor=cur-1, got %q", got)
 		}
@@ -25,7 +25,7 @@ func TestAccAuditLogs_basic(t *testing.T) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_, _ = fmt.Fprintf(w, `{"data":[{"appName":"auth","auditEventId":"log-1","endTime":"2026-01-01T00:00:01Z","endTimestamp":1767225601000,"eventStatus":"success","eventType":"USER_LOGIN","startTime":"2026-01-01T00:00:00Z","startTimestamp":1767225600000,"traceId":"tr-1","workspaceId":123}],"next_cursor":"cur-2"}`)
+		_, _ = fmt.Fprintf(w, `{"data":[{"appName":"auth","auditEventId":"log-1","endTime":"2026-01-01T00:00:01Z","endTimestamp":1767225601000,"eventStatus":"success","eventType":"USER_LOGIN","startTime":"2026-01-01T00:00:00Z","startTimestamp":1767225600000,"traceId":"tr-1","workspaceId":90123456789}],"next_cursor":"cur-2"}`)
 	})
 
 	providerConfig := fmt.Sprintf(`
@@ -42,16 +42,16 @@ provider "clickup" {
 			{
 				Config: providerConfig + `
 data "clickup_audit_logs" "test" {
-  workspace_id  = "123"
+  workspace_id  = "90123456789"
   applicability = "chat-activity"
   cursor        = "cur-1"
   limit         = 50
 }
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("data.clickup_audit_logs.test", "workspace_id", "123"),
+					resource.TestCheckResourceAttr("data.clickup_audit_logs.test", "workspace_id", "90123456789"),
 					resource.TestCheckResourceAttr("data.clickup_audit_logs.test", "next_cursor", "cur-2"),
-					resource.TestCheckResourceAttrSet("data.clickup_audit_logs.test", "result"),
+					resource.TestMatchResourceAttr("data.clickup_audit_logs.test", "result", regexp.MustCompile(`"workspaceId":90123456789\b`)),
 				),
 			},
 		},

@@ -3,12 +3,12 @@
 page_title: "clickup_folder_guest Resource - terraform-provider-clickup"
 subcategory: "Access & Governance"
 description: |-
-  Grants a guest access to a ClickUp folder.
+  Grants a guest access to a ClickUp folder. The ClickUp API has no guest membership endpoint for a folder, so a grant revoked outside Terraform is not detected; only deletion of the folder is.
 ---
 
 # clickup_folder_guest (Resource)
 
-Grants a guest access to a ClickUp folder.
+Grants a guest access to a ClickUp folder. The ClickUp API has no guest membership endpoint for a folder, so a grant revoked outside Terraform is not detected; only deletion of the folder is.
 
 This resource manages a ClickUp association (link or relationship) between two existing objects. Destroying it removes the association from ClickUp. It does not support `terraform import`; define the association directly in configuration instead.
 
