@@ -113,7 +113,7 @@ func (d *auditLogsDataSource) Read(ctx context.Context, req datasource.ReadReque
 		return
 	}
 
-	wsID, err := strconv.ParseFloat(data.WorkspaceID.ValueString(), 64)
+	wsID, err := strconv.ParseInt(data.WorkspaceID.ValueString(), 10, 64)
 	if err != nil {
 		resp.Diagnostics.AddError("Invalid workspace_id", "workspace_id must be a numeric string")
 		return

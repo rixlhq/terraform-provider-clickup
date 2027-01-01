@@ -1276,8 +1276,8 @@ func (c *Client) sendCreateDocPublic(ctx context.Context, request *PublicDocsPub
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -1553,8 +1553,8 @@ func (c *Client) sendCreatePagePublic(ctx context.Context, request *PublicDocsPu
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -2813,8 +2813,8 @@ func (c *Client) sendDeletePagePublic(ctx context.Context, params DeletePagePubl
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -3304,8 +3304,8 @@ func (c *Client) sendEditPagePublic(ctx context.Context, request *PublicDocsPubl
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -5903,8 +5903,8 @@ func (c *Client) sendGetDocPageListingPublic(ctx context.Context, params GetDocP
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -6104,8 +6104,8 @@ func (c *Client) sendGetDocPagesPublic(ctx context.Context, params GetDocPagesPu
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -6302,8 +6302,8 @@ func (c *Client) sendGetDocPublic(ctx context.Context, params GetDocPublicParams
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -6690,8 +6690,8 @@ func (c *Client) sendGetPagePublic(ctx context.Context, params GetPagePublicPara
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -10189,8 +10189,8 @@ func (c *Client) sendPublicGetAcl(ctx context.Context, params PublicGetAclParams
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -10365,8 +10365,8 @@ func (c *Client) sendPublicGetAclEntries(ctx context.Context, params PublicGetAc
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -10581,8 +10581,8 @@ func (c *Client) sendPublicGetEffectiveAcl(ctx context.Context, params PublicGet
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -10757,8 +10757,8 @@ func (c *Client) sendPublicGetEffectiveAclEntries(ctx context.Context, params Pu
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -11366,8 +11366,8 @@ func (c *Client) sendPublicPatchAcl(ctx context.Context, request *UserPatchAclAp
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -12074,8 +12074,8 @@ func (c *Client) sendQueryAuditLog(ctx context.Context, request *AutoAuditlogAud
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {
@@ -12596,8 +12596,8 @@ func (c *Client) sendSearchDocsPublic(ctx context.Context, params SearchDocsPubl
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := float64(params.WorkspaceID); true {
-				return e.EncodeValue(conv.Float64ToString(unwrapped))
+			if unwrapped := int64(params.WorkspaceID); true {
+				return e.EncodeValue(conv.Int64ToString(unwrapped))
 			}
 			return nil
 		}(); err != nil {

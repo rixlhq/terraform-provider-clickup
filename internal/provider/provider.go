@@ -1,10 +1,13 @@
 package provider
 
 import (
+	"cmp"
 	"context"
 	"os"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -13,6 +16,7 @@ import (
 	"github.com/rixlhq/terraform-provider-clickup/internal/clickupclient"
 	"github.com/rixlhq/terraform-provider-clickup/internal/clickupv3"
 	"github.com/rixlhq/terraform-provider-clickup/internal/providerdata"
+	"github.com/rixlhq/terraform-provider-clickup/internal/version"
 )
 
 var (
@@ -70,6 +74,12 @@ func (p *ClickUpProvider) Configure(ctx context.Context, req provider.ConfigureR
 		return
 	}
 
+	// Checked before the env fallback, which would otherwise hide the unknown value.
+	resp.Diagnostics.Append(unknownConfigErrors(data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	data = applyEnvOverrides(data)
 
 	if data.APIToken.IsNull() || data.APIToken.ValueString() == "" {
@@ -77,12 +87,13 @@ func (p *ClickUpProvider) Configure(ctx context.Context, req provider.ConfigureR
 		return
 	}
 
+	userAgent := "terraform-provider-clickup/" + cmp.Or(p.version, version.Version)
 	client := clickupclient.New(data.APIToken.ValueString(), data.BaseURL.ValueString(), nil)
-	if p.version != "" {
-		client.SetUserAgent("terraform-provider-clickup/" + p.version)
-	}
+	client.SetUserAgent(userAgent)
 
-	v3Client, err := clickupv3.New(data.APIToken.ValueString(), data.V3BaseURL.ValueString())
+	v3Client, err := clickupv3.New(
+		data.APIToken.ValueString(), data.V3BaseURL.ValueString(), clickupv3.WithUserAgent(userAgent),
+	)
 	if err != nil {
 		resp.Diagnostics.AddError("ClickUp V3 Client Error", err.Error())
 		return
@@ -91,6 +102,28 @@ func (p *ClickUpProvider) Configure(ctx context.Context, req provider.ConfigureR
 	pd := &providerData{ClickUp: client, ClickUpV3: v3Client}
 	resp.DataSourceData = pd
 	resp.ResourceData = pd
+}
+
+// unknownConfigErrors reports provider attributes whose value is not known yet.
+func unknownConfigErrors(data ClickUpProviderModel) diag.Diagnostics {
+	var diags diag.Diagnostics
+	for _, attr := range []struct {
+		name  string
+		value types.String
+		env   string
+	}{
+		{"api_token", data.APIToken, "CLICKUP_API_TOKEN"},
+		{"base_url", data.BaseURL, "CLICKUP_BASE_URL"},
+		{"v3_base_url", data.V3BaseURL, "CLICKUP_V3_BASE_URL"},
+	} {
+		if attr.value.IsUnknown() {
+			diags.AddAttributeError(path.Root(attr.name), "Unknown "+attr.name,
+				"The provider cannot be configured because "+attr.name+" depends on a value that is not known yet. "+
+					"Apply the resource it comes from first (for example with -target), set a static value, "+
+					"or remove the attribute and use the "+attr.env+" environment variable.")
+		}
+	}
+	return diags
 }
 
 // applyEnvOverrides populates missing configuration values from environment variables.

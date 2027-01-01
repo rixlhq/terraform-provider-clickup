@@ -82,7 +82,11 @@ run = [
 
 [tasks.generate-v3]
 description = "Generate the typed V3 API client from ClickUp_PUBLIC_API_V3.yaml using ogen"
-run = ["ogen --target internal/clickupv3 --package clickupv3 --config internal/clickupv3/ogen.yml ClickUp_PUBLIC_API_V3.yaml"]
+run = [
+  "go run ./tools/preparev3openapi ClickUp_PUBLIC_API_V3.yaml ClickUp_PUBLIC_API_V3.prepared.json",
+  "ogen --target internal/clickupv3 --package clickupv3 --config internal/clickupv3/ogen.yml ClickUp_PUBLIC_API_V3.prepared.json",
+  "gofmt -s -w internal/clickupv3",
+]
 
 [tasks.default]
 description = "Default local development check"
