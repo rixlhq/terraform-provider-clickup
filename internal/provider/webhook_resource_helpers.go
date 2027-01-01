@@ -133,7 +133,12 @@ func (r *webhookResource) mapWebhookToModel(ctx context.Context, wh map[string]a
 	} else {
 		data.HealthStatus = types.StringNull()
 	}
-	data.Secret = stringOrNull(wh["secret"])
+	// Keep a known secret when the response omits it.
+	if secret, ok := wh["secret"].(string); ok && secret != "" {
+		data.Secret = types.StringValue(secret)
+	} else if data.Secret.IsUnknown() {
+		data.Secret = types.StringNull()
+	}
 	data.Status = stringOrNull(wh["status"])
 	data.TaskId = stringOrNull(wh["task_id"])
 	data.UserId = int64OrNull(wh["userid"])
@@ -148,5 +153,33 @@ func (r *webhookResource) mapWebhookToModel(ctx context.Context, wh map[string]a
 		data.Events = listValueFromStrings(ctx, []any{s})
 	} else {
 		data.Events = types.ListNull(types.StringType)
+	}
+}
+
+// resolveFromCreate replaces every unknown computed attribute with the value
+// from the webhook object in the create response, or null when it has none.
+func (r *webhookResource) resolveFromCreate(ctx context.Context, raw []byte, data *webhookResourceModel) {
+	var wh map[string]any
+	if jv, err := clickupcommon.DecodeJSONResponse(raw); err == nil {
+		if root, ok := jv.(map[string]any); ok {
+			wh, _ = root["webhook"].(map[string]any)
+		}
+	}
+	created := *data
+	r.mapWebhookToModel(ctx, wh, &created)
+
+	for _, attr := range []struct{ dst, src *types.String }{
+		{&data.Status, &created.Status},
+		{&data.ClientId, &created.ClientId},
+		{&data.Health, &created.Health},
+		{&data.HealthStatus, &created.HealthStatus},
+		{&data.Secret, &created.Secret},
+	} {
+		if attr.dst.IsUnknown() {
+			*attr.dst = *attr.src
+		}
+	}
+	if data.UserId.IsUnknown() {
+		data.UserId = created.UserId
 	}
 }
