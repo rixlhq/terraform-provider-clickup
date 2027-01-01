@@ -50,6 +50,13 @@ run = "gofmt -s -l -e ."
 description = "Run golangci-lint"
 run = "golangci-lint run ./..."
 
+[tasks.lint-rules]
+description = "Check the project lint rules in tools/lintrules (golangci-lint's cache ignores changes to them)"
+run = [
+  "golangci-lint cache clean",
+  "golangci-lint run --enable-only gocritic,forbidigo,nolintlint ./...",
+]
+
 [tasks.bench]
 description = "Run benchmarks"
 run = "go test -bench=. -benchmem ./..."

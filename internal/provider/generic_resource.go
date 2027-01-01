@@ -186,7 +186,7 @@ func (r *genericResource) Read(ctx context.Context, req resource.ReadRequest, re
 	}
 
 	if r.skipRead {
-		resp.State.Raw = req.State.Raw
+		resp.State.Raw = req.State.Raw //nolint:gocritic // no endpoint to read from
 		return
 	}
 

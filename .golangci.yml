@@ -84,11 +84,21 @@ linters:
   settings:
     forbidigo:
       forbid:
-        - pattern: ^http\.DefaultClient$
+        - pattern: ^http\.(DefaultClient|Get|Head|Post|PostForm)$
           msg: Use an explicit *http.Client with a timeout (and redirect policy where auth tokens are sent) instead of http.DefaultClient.
+        - pattern: ^http\.DefaultTransport$
+          msg: Use httpretry.New(nil), which adds retries and timeouts.
     funlen:
       lines: 80
       statements: 80
+    gocritic:
+      # Project rules; see tools/lintrules.
+      enabled-checks:
+        - ruleguard
+      settings:
+        ruleguard:
+          failOn: all
+          rules: "${base-path}/tools/lintrules/rules.go"
     goconst:
       min-len: 6
       min-occurrences: 6
@@ -108,6 +118,10 @@ linters:
     rules:
       - linters: [goconst]
         path: "internal/provider/crud_resources_.*\\.go"
+      # The one place that wraps the default transport.
+      - linters: [forbidigo]
+        path: "internal/httpretry/transport\\.go"
+        text: "DefaultTransport"
 formatters:
   enable:
     - gofmt

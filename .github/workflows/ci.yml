@@ -72,6 +72,9 @@ jobs:
       - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           experimental: true
+      # Uncached and for the whole tree, unlike the Lint step above.
+      - name: Check project lint rules
+        run: mise run lint-rules
       - name: Regenerate V2 provider code
         run: mise run generate
       - name: Regenerate V3 client
