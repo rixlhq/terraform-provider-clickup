@@ -9,11 +9,28 @@ This project uses `mise`. The common tasks are defined in `mise.toml`:
 - Acceptance tests: `mise run testacc` (requires `TF_ACC=1`)
 - Live ClickUp tests: `mise run testlive` (see E2E testing)
 - Lint: `mise run lint` (or `golangci-lint run ./...`)
+- Lint rules: `mise run lint-rules`, after changing `tools/lintrules` (see Guard rails)
 - Format: `mise run fmt` (or `gofmt -s -w -e .`)
 - Generate: `mise run generate`
 
 CI fails if `mise run generate`, `mise run generate-v3` or `mise run docs`
 changes committed files.
+
+## Guard rails
+
+Mistakes that were made more than once are enforced. When you fix a bug that
+could come back elsewhere, add a rule in the same PR:
+
+- **Code patterns:** `tools/lintrules/rules.go` (ruleguard, run by
+  golangci-lint) and `forbidigo` in `.golangci.yml`. They cover unescaped URL
+  path segments, `json.Unmarshal` into `any` (corrupts large IDs), HTTP clients
+  without the retrying transport, a `Read` that copies the prior state, and data
+  sources that only warn on a 404. Add a reported and an allowed example to
+  `tools/lintrules/internal/cases`, then run `mise run lint-rules`.
+- **Resource wiring:** `internal/provider/resource_invariants_test.go` checks
+  every registered resource: no create-only fields, missing objects leave the
+  state, associations detect removal, and import IDs fill all path parameters.
+  Exceptions are listed there with a reason.
 
 ## Conventional Commits and PR workflow
 
