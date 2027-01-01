@@ -83,7 +83,7 @@ func (d *genericDataSource) Read(ctx context.Context, req datasource.ReadRequest
 	body, err := d.client.Get(ctx, path, query)
 	if err != nil {
 		if clickupclient.IsNotFound(err) {
-			resp.Diagnostics.AddWarning("Not Found", fmt.Sprintf("ClickUp API returned 404 for %s: %s", path, err.Error()))
+			resp.Diagnostics.Append(notFoundDiagnostic(d.name, path, err))
 			return
 		}
 		resp.Diagnostics.AddError("ClickUp API Error", err.Error())

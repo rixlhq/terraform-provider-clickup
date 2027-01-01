@@ -2,6 +2,7 @@ package provider_test
 
 import (
 	"net/http"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -50,4 +51,33 @@ data "clickup_time_entry" "a" {
 			),
 		}},
 	})
+}
+
+// A mistyped ID must fail the plan instead of yielding silent nulls.
+func TestAccDataSourceNotFoundIsError(t *testing.T) {
+	m := newRequestLog(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"err":"nope"}`))
+	})
+
+	for name, tc := range map[string]struct{ config, want string }{
+		"generic": {
+			"data \"clickup_list\" \"a\" {\n list_id = \"456\"\n}",
+			`(?s)clickup_list\b.*/v2/list/456`,
+		},
+		"raw": {
+			"data \"clickup_task\" \"a\" {\n task_id = \"nope1\"\n}",
+			`(?s)clickup_task\b.*/v2/task/nope1`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			resource.Test(t, resource.TestCase{
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{{
+					Config:      m.config(tc.config),
+					ExpectError: regexp.MustCompile(tc.want),
+				}},
+			})
+		})
+	}
 }
