@@ -17,14 +17,21 @@ const (
 	defaultMinWait        = 200 * time.Millisecond
 	defaultMaxWait        = 10 * time.Second
 	defaultAttemptTimeout = 30 * time.Second
+	// ClickUp rate limits are per minute, so a 429 may need a full window.
+	defaultRateLimitRetries = 10
+	defaultRateLimitMaxWait = 65 * time.Second
 )
 
 // Policy configures retry counts, waits and the per-attempt timeout.
 type Policy struct {
-	MaxRetries     int
-	MinWait        time.Duration
-	MaxWait        time.Duration
-	AttemptTimeout time.Duration
+	// MaxRetries, MinWait and MaxWait apply to gateway and network errors.
+	MaxRetries int
+	MinWait    time.Duration
+	MaxWait    time.Duration
+	// RateLimitRetries and RateLimitMaxWait apply to 429 responses.
+	RateLimitRetries int
+	RateLimitMaxWait time.Duration
+	AttemptTimeout   time.Duration
 }
 
 // DefaultPolicy returns the policy used by the provider.
@@ -34,6 +41,9 @@ func DefaultPolicy() Policy {
 		MinWait:        defaultMinWait,
 		MaxWait:        defaultMaxWait,
 		AttemptTimeout: defaultAttemptTimeout,
+
+		RateLimitRetries: defaultRateLimitRetries,
+		RateLimitMaxWait: defaultRateLimitMaxWait,
 	}
 }
 
@@ -43,8 +53,11 @@ func DefaultPolicy() Policy {
 type Transport struct {
 	Base   http.RoundTripper
 	Policy Policy
-	// Sleep waits for d or until ctx is done. Tests replace it.
-	Sleep func(ctx context.Context, d time.Duration) error
+	// Sleep, Now and Jitter are replaced by tests. Sleep waits for d or until
+	// ctx is done; Jitter returns a random duration below limit.
+	Sleep  func(ctx context.Context, d time.Duration) error
+	Now    func() time.Time
+	Jitter func(limit time.Duration) time.Duration
 }
 
 // New wraps base (http.DefaultTransport when nil) with the default policy.
@@ -52,7 +65,13 @@ func New(base http.RoundTripper) *Transport {
 	if base == nil {
 		base = http.DefaultTransport
 	}
-	return &Transport{Base: base, Policy: DefaultPolicy(), Sleep: sleep}
+	return &Transport{
+		Base:   base,
+		Policy: DefaultPolicy(),
+		Sleep:  sleep,
+		Now:    time.Now,
+		Jitter: randomJitter,
+	}
 }
 
 // RoundTrip implements http.RoundTripper. The response body is fully buffered so
@@ -64,22 +83,46 @@ func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return nil, err
 	}
 
-	for attempt := 0; ; attempt++ {
+	var transient, rateLimited int
+	for {
 		resp, err := t.attempt(req, body)
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		if attempt >= t.Policy.MaxRetries || !shouldRetry(req.Method, resp, err) {
+		wait, retry := t.nextWait(req.Method, resp, err, &transient, &rateLimited)
+		if !retry {
 			return resp, err
 		}
-		var header http.Header
-		if resp != nil {
-			header = resp.Header
-		}
-		if err := t.Sleep(ctx, t.backoff(attempt, header)); err != nil {
+		if err := t.Sleep(ctx, wait); err != nil {
 			return nil, err
 		}
 	}
+}
+
+// nextWait decides whether to retry and for how long to wait, counting rate
+// limit and transient retries separately.
+func (t *Transport) nextWait(
+	method string, resp *http.Response, err error, transient, rateLimited *int,
+) (time.Duration, bool) {
+	if !shouldRetry(method, resp, err) {
+		return 0, false
+	}
+	var header http.Header
+	if resp != nil {
+		header = resp.Header
+		if resp.StatusCode == http.StatusTooManyRequests {
+			if *rateLimited >= t.Policy.RateLimitRetries {
+				return 0, false
+			}
+			*rateLimited++
+			return t.rateLimitWait(*rateLimited-1, header), true
+		}
+	}
+	if *transient >= t.Policy.MaxRetries {
+		return 0, false
+	}
+	*transient++
+	return t.transientWait(*transient-1, header), true
 }
 
 // attempt sends one copy of req under the per-attempt timeout.
