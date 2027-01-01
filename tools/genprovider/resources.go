@@ -36,6 +36,7 @@ type resourceSpec struct {
 	preReadTransforms    map[string]string
 	createResponseRoot   string
 	readResponseRoot     string
+	parentFromResponse   map[string]string
 	schemaFunc           string
 }
 
@@ -55,6 +56,15 @@ var (
 		"list":            {"assignee": "objectFieldToString"},
 		"folderless_list": {"assignee": "objectFieldToString"},
 		"goal":            {"owners": "userObjectsToIntList"},
+	}
+
+	// parentOverrides maps a resource's parent attribute to its path in the
+	// read response, so that an import can recover it.
+	parentOverrides = map[string]map[string]string{
+		"task":            {"list_id": "list.id"},
+		"list":            {"folder_id": "folder.id"},
+		"folderless_list": {"space_id": "space.id"},
+		"goal":            {"team_id": "team_id"},
 	}
 
 	readResponseRootOverrides = map[string]string{
@@ -146,6 +156,7 @@ func buildResourceSpec(name string, cfg map[string]any, spec specDoc) (resourceS
 		updateBodyTransforms: buildUpdateTransforms(updateOp),
 		readTransforms:       readTransforms,
 		readResponseRoot:     readResponseRootOverrides[name],
+		parentFromResponse:   parentOverrides[name],
 		schemaFunc:           fmt.Sprintf("resource_%s.%sResourceSchema", name, snakeToPascal(name)),
 	}, nil
 }
@@ -189,9 +200,16 @@ func appendViewResources(lines *[]string) {
 			createBodyTransforms: map[string]string{"filters": "parseFilterValues"},
 			updateBodyTransforms: map[string]string{"filters": "parseFilterValues"},
 			preReadTransforms:    map[string]string{"filters": "stringifyFilterValues"},
+			parentFromResponse:   viewParent(v.createPath),
 			createResponseRoot:   "view",
 			readResponseRoot:     "view",
 			schemaFunc:           "resource_view.ViewResourceSchema",
 		})
 	}
+}
+
+// viewParent maps the parent path parameter of a view to the ID of the parent
+// object in the view response.
+func viewParent(createPath string) map[string]string {
+	return map[string]string{pathParamRE.FindStringSubmatch(createPath)[1]: "parent.id"}
 }

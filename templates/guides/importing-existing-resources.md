@@ -20,7 +20,7 @@ Use an `import` block (Terraform >= 1.5, OpenTofu >= 1.6) alongside a resource c
 ```hcl
 import {
   to = clickup_space.engineering
-  id = "901234567"
+  id = "123456:901234567"
 }
 
 resource "clickup_space" "engineering" {
@@ -59,7 +59,7 @@ terraform apply
 ## Imperative Import with `terraform import`
 
 ```sh
-terraform import clickup_space.engineering 901234567
+terraform import clickup_space.engineering 123456:901234567
 terraform import clickup_task.infra_task abc123
 ```
 
@@ -69,27 +69,29 @@ Every resource page documents its import example in the **Import** section.
 
 ## Import ID Formats
 
-Most resources use a single ClickUp ID. Resources scoped under a parent use a colon-separated `parent_id:child_id` format.
+Many resources use a single ClickUp ID. Resources scoped under a parent use a colon-separated `parent_id:child_id` format.
+
+Tasks, Lists, Goals, and Views take either form: the provider reads the parent from the ClickUp API when you give only the object ID. Spaces and User Groups always need the Workspace (`team_id`) prefix, because the API does not return it.
 
 | Resource | Import ID format | Example |
 | :--- | :--- | :--- |
-| `clickup_space` | `space_id` | `901234567` |
+| `clickup_space` | `team_id:space_id` | `123456:901234567` |
 | `clickup_space_tag` | `space_id:tag_name` | `901234567:urgent` |
 | `clickup_folder` | `folder_id` | `901234567` |
-| `clickup_list` | `list_id` | `901234567` |
-| `clickup_folderless_list` | `list_id` | `901234567` |
-| `clickup_task` | `task_id` | `abc123` |
+| `clickup_list` | `list_id` or `folder_id:list_id` | `901234567` or `901234560:901234567` |
+| `clickup_folderless_list` | `list_id` or `space_id:list_id` | `901234567` or `901234560:901234567` |
+| `clickup_task` | `task_id` or `list_id:task_id` | `abc123` or `901234560:abc123` |
 | `clickup_task_checklist` | `task_id:checklist_id` | `abc123:123456` |
 | `clickup_checklist_item` | `checklist_id:checklist_item_id` | `901234567:123456` |
 | `clickup_task_comment` | `task_id:comment_id` | `abc123:123456` |
 | `clickup_list_comment` | `list_id:comment_id` | `901234567:123456` |
 | `clickup_view_comment` | `view_id:comment_id` | `view_123:123456` |
 | `clickup_comment_reply` | `parent_comment_id:comment_id` | `comment_123:123456` |
-| `clickup_view` | `view_id` | `901234567` |
-| `clickup_folder_view` | `view_id` | `901234567` |
-| `clickup_list_view` | `view_id` | `901234567` |
-| `clickup_space_view` | `view_id` | `901234567` |
-| `clickup_goal` | `goal_id` | `9a8b7c6d-1234-5678-90ab-cdef12345678` |
+| `clickup_view` | `view_id` or `team_id:view_id` | `901234567` or `123456:901234567` |
+| `clickup_folder_view` | `view_id` or `folder_id:view_id` | `901234567` or `901234560:901234567` |
+| `clickup_list_view` | `view_id` or `list_id:view_id` | `901234567` or `901234560:901234567` |
+| `clickup_space_view` | `view_id` or `space_id:view_id` | `901234567` or `901234560:901234567` |
+| `clickup_goal` | `goal_id` or `team_id:goal_id` | `9a8b7c6d-1234-5678-90ab-cdef12345678` |
 | `clickup_key_result` | `goal_id:key_result_id` | `9a8b7c6d-1234-5678-90ab-cdef12345678:123456` |
 | `clickup_time_entry` | `team_id:timer_id` | `123456:timer_123` |
 | `clickup_task_time` | `task_id:interval_id` | `abc123:123456` |
@@ -97,7 +99,18 @@ Most resources use a single ClickUp ID. Resources scoped under a parent use a co
 | `clickup_chat_channel` | `workspace_id:channel_id` | `123456:channel_abc123` |
 | `clickup_team_user` | `team_id:user_id` | `123456:123456` |
 | `clickup_team_guest` | `team_id:guest_id` | `123456:guest_123` |
-| `clickup_user_group` | `group_id` | `123456` |
+| `clickup_user_group` | `team_id:group_id` | `123456:7a8b9c0d-1234-5678-90ab-cdef12345678` |
+
+Pick the view resource that matches where the view lives: `clickup_view` (Workspace), `clickup_space_view`, `clickup_folder_view`, or `clickup_list_view`. Importing a view through the wrong one fails with an error naming the right resource.
+
+### Values the API does not return
+
+Some arguments cannot be read back from ClickUp, so the first plan after an import shows them as changes:
+
+- `clickup_checklist_item` and `clickup_time_entry`: the configured values are applied to the existing object in place.
+- `comment_markdown` on comments and replies, and `user_ids` on chat channels, force replacement when set. After an import, use `comment_text` for comments and omit `user_ids`.
+
+Always review the plan before applying an import.
 
 Association resources (`clickup_task_dependency`, `clickup_task_link`, `clickup_task_tag`, `clickup_task_custom_field`, `clickup_task_guest`, `clickup_folder_guest`, `clickup_list_guest`, and `clickup_list_task`) are created with POST and deleted with DELETE only. They do not support `terraform import`; define the association directly in configuration instead.
 

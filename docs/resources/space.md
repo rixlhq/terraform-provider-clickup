@@ -236,6 +236,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Import ID format: space_id
-terraform import clickup_space.engineering 901234567
+# Import ID format: team_id:space_id
+terraform import clickup_space.engineering 123456:901234567
 ```

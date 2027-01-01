@@ -126,6 +126,7 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Import ID format: task_id
+# Import ID format: task_id or list_id:task_id
 terraform import clickup_task.infra_task abc123
+terraform import clickup_task.infra_task 901234560:abc123
 ```
