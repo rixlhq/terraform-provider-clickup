@@ -26,6 +26,8 @@ func reconcile(ctx context.Context, base, final tftypes.Value, opts reconcileOpt
 		switch {
 		case isAddRem(final, name):
 			obj[name] = reconcileAddRem(ctx, base, value, name)
+		case name == "tags" && tagsAreDelta(base):
+			obj[name], _ = attrAt(base, name)
 		case name == "tags" || name == ownersAttr:
 			obj[name] = keepOrder(ctx, base, final, value, name)
 		case name == "custom_fields" && opts.managedFields:

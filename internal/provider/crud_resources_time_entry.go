@@ -21,7 +21,7 @@ import (
 // newTimeEntryResource returns a resource instance for managing time entries.
 func newTimeEntryResource() resource.Resource {
 	return &genericResource{
-		name:             "time_entry",
+		name:             timeEntryName,
 		createPath:       "/v2/team/{team_id}/time_entries",
 		readPath:         "/v2/team/{team_id}/time_entries/{timer_id}",
 		updatePath:       "/v2/team/{team_id}/time_entries/{timer_id}",
@@ -30,6 +30,16 @@ func newTimeEntryResource() resource.Resource {
 		createBodyFields: []string{"description", "tags", "start", "end", "billable", "duration", "assignee", "tid"},
 		updateBodyFields: []string{"description", "tags", "tag_action", "start", "end", "tid", "billable", "duration"},
 		idField:          "timer_id",
+		createBodyTransforms: map[string]func(any) any{
+			"tags": tagNamesToObjects,
+		},
+		updateBodyTransforms: map[string]func(any) any{
+			"tags": tagNamesToObjects,
+		},
+		readTransforms: map[string]func(any) any{
+			"tags": tagObjectsToStrings,
+		},
+		readResponseRoot: "data",
 		schemaFunc:       timeEntrySchema,
 	}
 }

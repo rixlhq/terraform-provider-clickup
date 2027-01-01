@@ -24,8 +24,11 @@ func (r *genericResource) diffUpdateBody(ctx context.Context, raw []byte, state,
 			diffAddRem(ctx, body, field, state, plan, config)
 		}
 	}
-	if r.name == "goal" {
+	switch r.name {
+	case "goal":
 		diffGoalOwners(ctx, body, state, plan, config)
+	case timeEntryName:
+		completeTimeEntryUpdate(body)
 	}
 	r.addClears(body, clears)
 	return json.Marshal(body)

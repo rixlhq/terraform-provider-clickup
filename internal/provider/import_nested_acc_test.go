@@ -59,9 +59,8 @@ func TestAccImport_goalsAndTime(t *testing.T) {
 			attrs: "goal_id = \"g1\"\nname = \"E\"\ntype = \"number\"\nunit = \"km\"\nowners = [1]\nsteps_start = 0\nsteps_end = 10",
 			gets:  map[string]string{"/v2/goal/g1": keyResult},
 		},
-		// The time entry read response is not mapped, so values are applied in place.
 		"time_entry": {
-			typ: "time_entry", id: "9:t1", attrs: "team_id = \"9\"\nstart = 1\nduration = 1", action: plancheck.ResourceActionUpdate,
+			typ: "time_entry", id: "9:t1", attrs: "team_id = \"9\"\nstart = 1\nduration = 1",
 			gets: map[string]string{"/v2/team/9/time_entries/t1": `{"data":{"id":"t1","start":"1","duration":"1"}}`},
 		},
 	})

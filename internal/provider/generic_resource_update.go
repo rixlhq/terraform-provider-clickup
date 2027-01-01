@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -189,6 +190,10 @@ func (r *genericResource) readModel(ctx context.Context, base tftypes.Value, id 
 	}
 
 	jv = r.unwrapReadResponse(jv)
+	if jv == nil {
+		diags.AddWarning("Not Found", fmt.Sprintf("ClickUp API returned no data for %s %s", r.name, id))
+		return tftypes.Value{}, diags
+	}
 
 	if m, ok := jv.(map[string]any); ok {
 		r.applyTransforms(m, r.preReadTransforms)
@@ -221,7 +226,8 @@ func (r *genericResource) readModel(ctx context.Context, base tftypes.Value, id 
 
 // unwrapReadResponse handles readResponseRoot. For list reads it wraps the item
 // under the root. For single-GET reads it unwraps the item if the response is
-// already wrapped under the root.
+// already wrapped under the root, either directly or as a one-element array. It
+// returns nil when the root is empty.
 func (r *genericResource) unwrapReadResponse(jv any) any {
 	if r.readResponseRoot == "" {
 		return jv
@@ -233,7 +239,14 @@ func (r *genericResource) unwrapReadResponse(jv any) any {
 
 	if m, ok := jv.(map[string]any); ok {
 		if v, ok := m[r.readResponseRoot]; ok {
-			return v
+			items, isList := v.([]any)
+			if !isList {
+				return v
+			}
+			if len(items) == 0 {
+				return nil
+			}
+			return items[0]
 		}
 	}
 
