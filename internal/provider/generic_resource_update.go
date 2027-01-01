@@ -181,7 +181,7 @@ func (r *genericResource) readModel(ctx context.Context, base tftypes.Value, id 
 		return tftypes.Value{}, diags
 	}
 
-	return final, diags
+	return r.finishRead(ctx, baseWithParam, jv, final, diags)
 }
 
 // unwrapReadResponse handles readResponseRoot. For list reads it wraps the item

@@ -44,7 +44,8 @@ func newFolderlessListResource() resource.Resource {
 			"priority": objectFieldToInt,
 			"status":   objectFieldToString,
 		},
-		schemaFunc: resource_folderless_list.FolderlessListResourceSchema,
+		parentFromResponse: map[string]string{"space_id": "space.id"},
+		schemaFunc:         resource_folderless_list.FolderlessListResourceSchema,
 	}
 }
 
@@ -62,8 +63,9 @@ func newGoalResource() resource.Resource {
 		readTransforms: map[string]func(any) any{
 			"owners": userObjectsToIntList,
 		},
-		readResponseRoot: "goal",
-		schemaFunc:       resource_goal.GoalResourceSchema,
+		parentFromResponse: map[string]string{"team_id": "team_id"},
+		readResponseRoot:   "goal",
+		schemaFunc:         resource_goal.GoalResourceSchema,
 	}
 }
 
@@ -86,7 +88,8 @@ func newListResource() resource.Resource {
 			"priority": objectFieldToInt,
 			"status":   objectFieldToString,
 		},
-		schemaFunc: resource_list.ListResourceSchema,
+		parentFromResponse: map[string]string{"folder_id": "folder.id"},
+		schemaFunc:         resource_list.ListResourceSchema,
 	}
 }
 
@@ -130,7 +133,8 @@ func newTaskResource() resource.Resource {
 			"tags":            tagObjectsToStrings,
 			"watchers":        listToAddRemObject,
 		},
-		schemaFunc: resource_task.TaskResourceSchema,
+		parentFromResponse: map[string]string{"list_id": "list.id"},
+		schemaFunc:         resource_task.TaskResourceSchema,
 	}
 }
 
@@ -154,6 +158,7 @@ func newViewResource() resource.Resource {
 		preReadTransforms: map[string]func(any) any{
 			"filters": stringifyFilterValues,
 		},
+		parentFromResponse: map[string]string{"team_id": "parent.id"},
 		createResponseRoot: "view",
 		readResponseRoot:   "view",
 		schemaFunc:         resource_view.ViewResourceSchema,
@@ -180,6 +185,7 @@ func newFolderViewResource() resource.Resource {
 		preReadTransforms: map[string]func(any) any{
 			"filters": stringifyFilterValues,
 		},
+		parentFromResponse: map[string]string{"folder_id": "parent.id"},
 		createResponseRoot: "view",
 		readResponseRoot:   "view",
 		schemaFunc:         resource_view.ViewResourceSchema,
@@ -206,6 +212,7 @@ func newListViewResource() resource.Resource {
 		preReadTransforms: map[string]func(any) any{
 			"filters": stringifyFilterValues,
 		},
+		parentFromResponse: map[string]string{"list_id": "parent.id"},
 		createResponseRoot: "view",
 		readResponseRoot:   "view",
 		schemaFunc:         resource_view.ViewResourceSchema,
@@ -232,6 +239,7 @@ func newSpaceViewResource() resource.Resource {
 		preReadTransforms: map[string]func(any) any{
 			"filters": stringifyFilterValues,
 		},
+		parentFromResponse: map[string]string{"space_id": "parent.id"},
 		createResponseRoot: "view",
 		readResponseRoot:   "view",
 		schemaFunc:         resource_view.ViewResourceSchema,

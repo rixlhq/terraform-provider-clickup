@@ -58,6 +58,10 @@ type genericResource struct {
 	// response is a list item it is wrapped *under* this root. When the response
 	// is a single-GET that already contains this root, the root is unwrapped.
 	readResponseRoot string
+	// parentFromResponse maps a parent attribute to the dotted path of its
+	// value in the read response. It only fills attributes that are null in the
+	// prior state, which is the case right after an import.
+	parentFromResponse map[string]string
 	// idField is the Terraform attribute name that holds the resource ID. When
 	// empty it is derived from the first path parameter of updatePath/deletePath
 	// or readPath.
