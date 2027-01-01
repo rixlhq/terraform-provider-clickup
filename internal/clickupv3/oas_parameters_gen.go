@@ -458,14 +458,14 @@ func decodeCreateDocPublicParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -476,14 +476,6 @@ func decodeCreateDocPublicParams(args [1]string, argsEscaped bool, r *http.Reque
 					return err
 				}
 				params.WorkspaceID = PublicDocsCreateDocPublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -621,14 +613,14 @@ func decodeCreatePagePublicParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -639,14 +631,6 @@ func decodeCreatePagePublicParams(args [2]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.WorkspaceID = PublicDocsCreatePagePublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -1689,14 +1673,14 @@ func decodeDeletePagePublicParams(args [3]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -1707,14 +1691,6 @@ func decodeDeletePagePublicParams(args [3]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.WorkspaceID = PublicDocsDeletePagePublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -2160,14 +2136,14 @@ func decodeEditPagePublicParams(args [3]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -2178,14 +2154,6 @@ func decodeEditPagePublicParams(args [3]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.WorkspaceID = PublicDocsEditPagePublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -5773,14 +5741,14 @@ func decodeGetDocPageListingPublicParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -5791,14 +5759,6 @@ func decodeGetDocPageListingPublicParams(args [2]string, argsEscaped bool, r *ht
 					return err
 				}
 				params.WorkspaceID = PublicDocsGetDocPageListingPublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6040,14 +6000,14 @@ func decodeGetDocPagesPublicParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -6058,14 +6018,6 @@ func decodeGetDocPagesPublicParams(args [2]string, argsEscaped bool, r *http.Req
 					return err
 				}
 				params.WorkspaceID = PublicDocsGetDocPagesPublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6296,14 +6248,14 @@ func decodeGetDocPublicParams(args [2]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -6314,14 +6266,6 @@ func decodeGetDocPublicParams(args [2]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 				params.WorkspaceID = PublicDocsGetDocPublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -6459,14 +6403,14 @@ func decodeGetPagePublicParams(args [3]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -6477,14 +6421,6 @@ func decodeGetPagePublicParams(args [3]string, argsEscaped bool, r *http.Request
 					return err
 				}
 				params.WorkspaceID = PublicDocsGetPagePublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -10581,14 +10517,14 @@ func decodePublicGetAclParams(args [3]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -10599,14 +10535,6 @@ func decodePublicGetAclParams(args [3]string, argsEscaped bool, r *http.Request)
 					return err
 				}
 				params.WorkspaceID = UserAclPublicControllerPublicGetAclWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -10801,14 +10729,14 @@ func decodePublicGetAclEntriesParams(args [3]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -10819,14 +10747,6 @@ func decodePublicGetAclEntriesParams(args [3]string, argsEscaped bool, r *http.R
 					return err
 				}
 				params.WorkspaceID = UserAclPublicControllerPublicGetAclEntriesWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -11107,14 +11027,14 @@ func decodePublicGetEffectiveAclParams(args [3]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -11125,14 +11045,6 @@ func decodePublicGetEffectiveAclParams(args [3]string, argsEscaped bool, r *http
 					return err
 				}
 				params.WorkspaceID = UserAclPublicControllerPublicGetEffectiveAclWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -11327,14 +11239,14 @@ func decodePublicGetEffectiveAclEntriesParams(args [3]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -11345,14 +11257,6 @@ func decodePublicGetEffectiveAclEntriesParams(args [3]string, argsEscaped bool, 
 					return err
 				}
 				params.WorkspaceID = UserAclPublicControllerPublicGetEffectiveAclEntriesWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -12163,14 +12067,14 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -12181,14 +12085,6 @@ func decodePublicPatchAclParams(args [3]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 				params.WorkspaceID = UserAclPublicControllerPublicPatchAclWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -12892,14 +12788,14 @@ func decodeQueryAuditLogParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -12910,14 +12806,6 @@ func decodeQueryAuditLogParams(args [1]string, argsEscaped bool, r *http.Request
 					return err
 				}
 				params.WorkspaceID = AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err
@@ -13540,14 +13428,14 @@ func decodeSearchDocsPublicParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIDVal float64
+				var paramsDotWorkspaceIDVal int64
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToFloat64(val)
+					c, err := conv.ToInt64(val)
 					if err != nil {
 						return err
 					}
@@ -13558,14 +13446,6 @@ func decodeSearchDocsPublicParams(args [1]string, argsEscaped bool, r *http.Requ
 					return err
 				}
 				params.WorkspaceID = PublicDocsSearchDocsPublicWorkspaceIdPath(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
 				return nil
 			}(); err != nil {
 				return err

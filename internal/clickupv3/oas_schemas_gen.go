@@ -3530,7 +3530,7 @@ func (s *AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLog200Response) 
 
 type AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogLimitQuery int
 
-type AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogWorkspaceIdPath float64
+type AutoAuditlogWorkspaceAuditLogPublicControllerQueryAuditLogWorkspaceIdPath int64
 
 // Ref: #/components/schemas/BillingUsageAiCreditUsageLinks
 type BillingUsageAiCreditUsageLinks struct {
@@ -15996,17 +15996,17 @@ func (s *PublicDocsAvatarDto) SetValue(val OptString) {
 	s.Value = val
 }
 
-type PublicDocsCreateDocPublicWorkspaceIdPath float64
+type PublicDocsCreateDocPublicWorkspaceIdPath int64
 
 type PublicDocsCreatePagePublicDocIdPath string
 
-type PublicDocsCreatePagePublicWorkspaceIdPath float64
+type PublicDocsCreatePagePublicWorkspaceIdPath int64
 
 type PublicDocsDeletePagePublicDocIdPath string
 
 type PublicDocsDeletePagePublicPageIdPath string
 
-type PublicDocsDeletePagePublicWorkspaceIdPath float64
+type PublicDocsDeletePagePublicWorkspaceIdPath int64
 
 // Ref: #/components/schemas/PublicDocsDocCoreDto
 type PublicDocsDocCoreDto struct {
@@ -16482,7 +16482,7 @@ type PublicDocsEditPagePublicDocIdPath string
 
 type PublicDocsEditPagePublicPageIdPath string
 
-type PublicDocsEditPagePublicWorkspaceIdPath float64
+type PublicDocsEditPagePublicWorkspaceIdPath int64
 
 type PublicDocsGetDocPageListingPublic200Response []PublicDocsPageV3ReferenceDto
 
@@ -16494,7 +16494,7 @@ type PublicDocsGetDocPageListingPublicMaxPageDepthQuery int
 
 type PublicDocsGetDocPageListingPublicTargetPageIdQuery string
 
-type PublicDocsGetDocPageListingPublicWorkspaceIdPath float64
+type PublicDocsGetDocPageListingPublicWorkspaceIdPath int64
 
 type PublicDocsGetDocPagesPublic200Response []PublicDocsPublicPageDto
 
@@ -16546,11 +16546,11 @@ type PublicDocsGetDocPagesPublicDocIdPath string
 
 type PublicDocsGetDocPagesPublicMaxPageDepthQuery int
 
-type PublicDocsGetDocPagesPublicWorkspaceIdPath float64
+type PublicDocsGetDocPagesPublicWorkspaceIdPath int64
 
 type PublicDocsGetDocPublicDocIdPath string
 
-type PublicDocsGetDocPublicWorkspaceIdPath float64
+type PublicDocsGetDocPublicWorkspaceIdPath int64
 
 // Ref: #/components/schemas/PublicDocsGetPagePublicContentFormatQuery
 type PublicDocsGetPagePublicContentFormatQuery string
@@ -16598,7 +16598,7 @@ type PublicDocsGetPagePublicDocIdPath string
 
 type PublicDocsGetPagePublicPageIdPath string
 
-type PublicDocsGetPagePublicWorkspaceIdPath float64
+type PublicDocsGetPagePublicWorkspaceIdPath int64
 
 // Ref: #/components/schemas/PublicDocsPageCoverDto
 type PublicDocsPageCoverDto struct {
@@ -18199,7 +18199,7 @@ func (s *PublicDocsSearchDocsPublicParentTypeQuery) UnmarshalText(data []byte) e
 	}
 }
 
-type PublicDocsSearchDocsPublicWorkspaceIdPath float64
+type PublicDocsSearchDocsPublicWorkspaceIdPath int64
 
 type PublicGetAclBadRequest UserPublicApiErrorResponse
 
@@ -19890,9 +19890,9 @@ func (*UserAclPublicControllerPublicGetAclEntries200Response) publicGetAclEntrie
 
 type UserAclPublicControllerPublicGetAclEntriesLimitQuery int
 
-type UserAclPublicControllerPublicGetAclEntriesWorkspaceIdPath float64
+type UserAclPublicControllerPublicGetAclEntriesWorkspaceIdPath int64
 
-type UserAclPublicControllerPublicGetAclWorkspaceIdPath float64
+type UserAclPublicControllerPublicGetAclWorkspaceIdPath int64
 
 // The effective privacy of the object.
 // Ref: #/components/schemas/UserAclPublicControllerPublicGetEffectiveAcl200Response
@@ -19945,11 +19945,11 @@ func (*UserAclPublicControllerPublicGetEffectiveAclEntries200Response) publicGet
 
 type UserAclPublicControllerPublicGetEffectiveAclEntriesLimitQuery int
 
-type UserAclPublicControllerPublicGetEffectiveAclEntriesWorkspaceIdPath float64
+type UserAclPublicControllerPublicGetEffectiveAclEntriesWorkspaceIdPath int64
 
-type UserAclPublicControllerPublicGetEffectiveAclWorkspaceIdPath float64
+type UserAclPublicControllerPublicGetEffectiveAclWorkspaceIdPath int64
 
-type UserAclPublicControllerPublicPatchAclWorkspaceIdPath float64
+type UserAclPublicControllerPublicPatchAclWorkspaceIdPath int64
 
 // Ref: #/components/schemas/UserPatchAclApiRequest
 type UserPatchAclApiRequest struct {
