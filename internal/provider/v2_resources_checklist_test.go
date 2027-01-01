@@ -142,6 +142,8 @@ func TestAccTaskTag_basic(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	})
 
+	ts.RegisterStatic("GET", "/v2/task/123", http.StatusOK, map[string]any{"tags": []any{map[string]any{"name": "red"}}})
+
 	cfg := fmt.Sprintf(`
 provider "clickup" {
   base_url  = "%s"
@@ -177,6 +179,8 @@ func TestAccTaskDependency_basic(t *testing.T) {
 	ts.Register("DELETE", "/v2/task/123/dependency", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
+
+	ts.RegisterStatic("GET", "/v2/task/123", http.StatusOK, map[string]any{"dependencies": []any{map[string]any{"task_id": "123", "depends_on": "456"}}})
 
 	cfg := fmt.Sprintf(`
 provider "clickup" {
