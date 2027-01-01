@@ -48,7 +48,8 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	body, err = r.diffUpdateBody(ctx, body, req.State.Raw, req.Plan.Raw, req.Config.Raw)
+	clears := r.pendingClears(req.Config.Raw, configured)
+	body, err = r.diffUpdateBody(ctx, body, req.State.Raw, req.Plan.Raw, req.Config.Raw, clears)
 	if err != nil {
 		resp.Diagnostics.AddError("Update Body Error", err.Error())
 		return
@@ -91,17 +92,18 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	mergedWithID = withNullAttributes(mergedWithID, clears)
 	if r.skipRead {
 		resp.State.Raw = resolveUnknownsToNull(mergedWithID)
 		return
 	}
 	resp.State.Raw = mergedWithID
 
-	r.readBackUpdate(ctx, req.Config.Raw, mergedWithID, newID, resp)
+	r.readBackUpdate(ctx, req.Config.Raw, mergedWithID, newID, clears, resp)
 }
 
 // readBackUpdate refreshes the state after an update.
-func (r *genericResource) readBackUpdate(ctx context.Context, config, mergedWithID tftypes.Value, id string, resp *resource.UpdateResponse) {
+func (r *genericResource) readBackUpdate(ctx context.Context, config, mergedWithID tftypes.Value, id string, clears []string, resp *resource.UpdateResponse) {
 	final, diags := r.readModel(ctx, mergedWithID, id)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -119,6 +121,9 @@ func (r *genericResource) readBackUpdate(ctx context.Context, config, mergedWith
 	}
 	_, managed := attrAt(config, "custom_fields")
 	resp.State.Raw = reconcile(ctx, mergedWithID, final, reconcileOpts{managedFields: managed, written: true})
+	remaining, diags := uncleared(final, clears)
+	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(recordConfigured(ctx, resp.Private, config, remaining)...)
 }
 
 // sendUpdate sends the update body with the configured method.

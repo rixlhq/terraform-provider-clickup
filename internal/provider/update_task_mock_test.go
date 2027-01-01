@@ -23,7 +23,10 @@ func (m *updMock) check(ok func([]string) bool, want []string) resource.TestChec
 	}
 }
 
-const attrDescription = "description"
+const (
+	attrAssignee    = "assignee"
+	attrDescription = "description"
+)
 
 // newTaskMock behaves like the ClickUp task endpoints, including returning
 // custom fields that have no value.

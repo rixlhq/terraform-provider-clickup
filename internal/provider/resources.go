@@ -44,6 +44,13 @@ func newFolderlessListResource() resource.Resource {
 			"priority": objectFieldToInt,
 			"status":   objectFieldToString,
 		},
+		clearRules: map[string]clearRule{
+			"assignee": {value: "none"},
+			"content":  {value: "", unless: "markdown_content"},
+			"due_date": {},
+			"priority": {},
+			"status":   {bodyKey: "unset_status", value: true},
+		},
 		schemaFunc: resource_folderless_list.FolderlessListResourceSchema,
 	}
 }
@@ -85,6 +92,13 @@ func newListResource() resource.Resource {
 			"assignee": objectFieldToString,
 			"priority": objectFieldToInt,
 			"status":   objectFieldToString,
+		},
+		clearRules: map[string]clearRule{
+			"assignee": {value: "none"},
+			"content":  {value: "", unless: "markdown_content"},
+			"due_date": {},
+			"priority": {},
+			"status":   {bodyKey: "unset_status", value: true},
 		},
 		schemaFunc: resource_list.ListResourceSchema,
 	}
@@ -129,6 +143,14 @@ func newTaskResource() resource.Resource {
 			"status":          objectFieldToString,
 			"tags":            tagObjectsToStrings,
 			"watchers":        listToAddRemObject,
+		},
+		clearRules: map[string]clearRule{
+			"description":   {value: " ", unless: "markdown_content"},
+			"due_date":      {},
+			"points":        {},
+			"priority":      {},
+			"start_date":    {},
+			"time_estimate": {},
 		},
 		schemaFunc: resource_task.TaskResourceSchema,
 	}

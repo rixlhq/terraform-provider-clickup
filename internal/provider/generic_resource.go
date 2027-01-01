@@ -66,6 +66,9 @@ type genericResource struct {
 	// Create/Update resolve unknown attributes to null and persist state
 	// without issuing a follow-up GET, and Read returns state as-is.
 	skipRead bool
+	// clearRules maps attributes that are cleared in ClickUp when removed from
+	// config to the way of clearing them.
+	clearRules map[string]clearRule
 }
 
 // Metadata sets the resource type name.

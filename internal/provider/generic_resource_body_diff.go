@@ -9,8 +9,8 @@ import (
 )
 
 // diffUpdateBody rewrites the update body for the endpoints that take changes
-// rather than desired values.
-func (r *genericResource) diffUpdateBody(ctx context.Context, raw []byte, state, plan, config tftypes.Value) ([]byte, error) {
+// rather than desired values, and adds the clear values.
+func (r *genericResource) diffUpdateBody(ctx context.Context, raw []byte, state, plan, config tftypes.Value, clears []string) ([]byte, error) {
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
 	body := map[string]any{}
@@ -25,6 +25,7 @@ func (r *genericResource) diffUpdateBody(ctx context.Context, raw []byte, state,
 	if r.name == "goal" {
 		diffGoalOwners(ctx, body, state, plan, config)
 	}
+	r.addClears(body, clears)
 	return json.Marshal(body)
 }
 
